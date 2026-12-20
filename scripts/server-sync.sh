@@ -13,11 +13,11 @@ cd "$APP_DIR"
 git fetch -q origin deploy
 
 LOCAL_SHA="$(git rev-parse HEAD)"
-REMOTE_SHA="$(git rev-parse origin/deploy)"
+REMOTE_SHA="$(git rev-parse FETCH_HEAD)"
 
 if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
   echo "[$(date -Iseconds)] New deploy detected: $LOCAL_SHA -> $REMOTE_SHA"
-  git reset --hard origin/deploy
+  git reset --hard FETCH_HEAD
 
   if [ -f "$APP_DIR/backend/.env" ]; then
     "$PHP_BIN" "$APP_DIR/backend/artisan" migrate --force --no-interaction
