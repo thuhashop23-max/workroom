@@ -1,0 +1,115 @@
+name: NexCall AI One-Push CI/CD Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Run Backend & Frontend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, pdo_mysql, gd, zip, xml, curl, bcmath, intl
+          coverage: none
+
+      - name: Install Backend Dependencies & Run PHPUnit
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies & Run Vitest
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+
+  build-deploy-branch:
+    name: Build Production Bundle & Publish deploy Branch
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql, gd, zip, xml, curl, bcmath, intl
+          coverage: none
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build React Production SPA for workroom.thuhashop.com
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: https://workroom.thuhashop.com/api
+          VITE_APP_NAME: NexCall AI
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Laravel Production Dependencies (no-dev)
+        working-directory: backend
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Assemble Clean Production Artifact Tree
+        run: |
+          mkdir -p /tmp/deploy_bundle/public
+          mkdir -p /tmp/deploy_bundle/backend
+          cp .htaccess /tmp/deploy_bundle/.htaccess
+          cp -r frontend/dist/. /tmp/deploy_bundle/public/
+          rsync -a \
+            --exclude='.env' \
+            --exclude='tests' \
+            --exclude='node_modules' \
+            --exclude='.git' \
+            --exclude='storage/logs/*.log' \
+            --exclude='storage/framework/cache/data/*' \
+            --exclude='storage/framework/sessions/*' \
+            --exclude='storage/framework/views/*' \
+            --exclude='bootstrap/cache/*.php' \
+            --exclude='database/database.sqlite' \
+            backend/ /tmp/deploy_bundle/backend/
+          mkdir -p /tmp/deploy_bundle/backend/storage/framework/{cache/data,sessions,views} \
+                   /tmp/deploy_bundle/backend/storage/logs \
+                   /tmp/deploy_bundle/backend/storage/app/{imports,exports} \
+                   /tmp/deploy_bundle/backend/bootstrap/cache
+          touch /tmp/deploy_bundle/backend/storage/logs/.gitkeep
+
+      - name: Push Ready-to-Serve Bundle to deploy Branch (Triggers Hostinger Auto-Deploy)
+        run: |
+          cd /tmp/deploy_bundle
+          git init -b deploy
+          git config user.name "NexCall AI Deploy Bot"
+          git config user.email "deploy-bot@thuhashop.com"
+          git add -A
+          git commit -m "deploy: production build from ${{ github.sha }}"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin deploy
