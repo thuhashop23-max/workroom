@@ -7,8 +7,8 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Block direct external access to dotfiles, source folders, docs, and Laravel internals
-    RewriteRule ^(\.git|\.github|\.env|composer\.(json|lock)|IMPLEMENTATION_CHECKLIST\.md|README\.md|push\.(ps1|sh)|docs/|frontend/|backend/(?!public/index\.php)) - [F,L,NC]
+    # Block direct external access to dotfiles, source folders, docs, scripts, and Laravel internals
+    RewriteRule ^(\.git|\.github|\.env|composer\.(json|lock)|IMPLEMENTATION_CHECKLIST\.md|README\.md|push\.(ps1|sh)|scripts/|docs/|frontend/|backend/(?!public/index\.php)) - [F,L,NC]
 
     # Route Laravel REST API, Sanctum, and health endpoint to backend/public/index.php
     RewriteRule ^(api|sanctum|up)(/.*)?$ backend/public/index.php [L,QSA]

@@ -83,7 +83,10 @@ jobs:
         run: |
           mkdir -p /tmp/deploy_bundle/public
           mkdir -p /tmp/deploy_bundle/backend
+          mkdir -p /tmp/deploy_bundle/scripts
           cp .htaccess /tmp/deploy_bundle/.htaccess
+          cp -r scripts/. /tmp/deploy_bundle/scripts/
+          chmod +x /tmp/deploy_bundle/scripts/*.sh
           cp -r frontend/dist/. /tmp/deploy_bundle/public/
           rsync -a \
             --exclude='.env' \
