@@ -1,0 +1,61 @@
+{
+  "info": {
+    "name": "NexCall AI REST API",
+    "description": "Application REST API collection for NovoNex NexCall AI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": { "mode": "raw", "raw": "{\"email\":\"admin@novonex.local\",\"password\":\"NexCall@Dev2026!\"}" }
+      }
+    },
+    {
+      "name": "Dashboard - Stats",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/dashboard/stats?range=30d"
+      }
+    },
+    {
+      "name": "Students - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/students"
+      }
+    },
+    {
+      "name": "Campaigns - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/campaigns"
+      }
+    },
+    {
+      "name": "ePBX - Test Connection",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/integrations/epbx/test"
+      }
+    },
+    {
+      "name": "Webhook - Simulated GET Callback",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/webhooks/epbx?attempt_id=ATTEMPT_UUID&token=RAW_TOKEN&phone=01712345678&status=confirmed&digit=1"
+      }
+    }
+  ]
+}

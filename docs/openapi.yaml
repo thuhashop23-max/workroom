@@ -1,0 +1,188 @@
+openapi: 3.0.3
+info:
+  title: NexCall AI REST API
+  version: 1.0.0
+  description: Application REST API for NovoNex NexCall AI Voice Marketing & Student Campaign Management System.
+servers:
+  - url: http://localhost:8000/api
+    description: Local Development
+  - url: https://nexcall.novonex.tech/api
+    description: Production Example
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum
+paths:
+  /health:
+    get:
+      summary: Application health & active ePBX mode
+      responses:
+        '200': { description: OK }
+  /auth/login:
+    post:
+      summary: Authenticate administrator
+      responses:
+        '200': { description: Token & user profile }
+        '422': { description: Validation error }
+        '429': { description: Rate limit exceeded }
+  /auth/me:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Current authenticated user with roles and permissions
+      responses:
+        '200': { description: OK }
+  /auth/logout:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Revoke current Sanctum token
+      responses:
+        '200': { description: Logged out }
+  /dashboard/stats:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Dashboard KPIs, 5 chart datasets, and queue/integration health
+      responses:
+        '200': { description: OK }
+  /dashboard/activity:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Recent campaigns, calls, and follow-up tasks
+      responses:
+        '200': { description: OK }
+  /students:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Paginated, filterable student CRM list
+      responses:
+        '200': { description: OK }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create student with BD phone normalization & duplicate detection
+      responses:
+        '201': { description: Created }
+  /students/{id}:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Full student profile, groups, consents, campaign & call history
+      responses:
+        '200': { description: OK }
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Update student record
+      responses:
+        '200': { description: Updated }
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Archive student
+      responses:
+        '200': { description: Archived }
+  /imports/students/preview:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Upload CSV/XLSX and preview/validate rows
+      responses:
+        '201': { description: Preview created }
+  /imports/students/confirm:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Confirm duplicate strategy and enqueue chunked import job
+      responses:
+        '200': { description: Queued }
+  /groups:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List active student groups
+      responses:
+        '200': { description: OK }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create student group
+      responses:
+        '201': { description: Created }
+  /voice-templates:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List Bangla & English voice templates
+      responses:
+        '200': { description: OK }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create voice template
+      responses:
+        '201': { description: Created }
+  /campaigns:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List campaigns
+      responses:
+        '200': { description: OK }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create campaign draft
+      responses:
+        '201': { description: Draft created }
+  /campaigns/{id}/launch:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Snapshot eligible audience & launch/schedule campaign (requires confirm_launch=true)
+      responses:
+        '200': { description: Launched or scheduled }
+  /campaigns/{id}/pause:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Pause future dispatches
+      responses:
+        '200': { description: Paused }
+  /campaigns/{id}/resume:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Resume paused campaign
+      responses:
+        '200': { description: Resumed }
+  /campaigns/{id}/stop:
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Stop future calls
+      responses:
+        '200': { description: Stopped }
+  /campaigns/{id}/analytics:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Detailed campaign analytics with exact denominator formulas
+      responses:
+        '200': { description: OK }
+  /calls:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Paginated call attempt history
+      responses:
+        '200': { description: OK }
+  /follow-ups:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Interested students & follow-up CRM leads
+      responses:
+        '200': { description: OK }
+  /integrations/epbx:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Read masked ePBX configuration (Super Admin)
+      responses:
+        '200': { description: OK }
+    put:
+      security: [{ bearerAuth: [] }]
+      summary: Update encrypted ePBX configuration with SSRF host validation
+      responses:
+        '200': { description: Updated }
+  /webhooks/epbx:
+    get:
+      summary: Public ePBX GET callback receiver (per-attempt token-hash authenticated)
+      responses:
+        '200': { description: Processed or idempotent duplicate }
+        '401': { description: Invalid callback token }
+    post:
+      summary: Public ePBX POST JSON/form callback receiver
+      responses:
+        '200': { description: Processed }

@@ -1,0 +1,107 @@
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { ToastProvider } from './contexts/ToastContext';
+import DashboardLayout from './layouts/DashboardLayout';
+import LoginPage from './pages/LoginPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import DashboardPage from './pages/DashboardPage';
+import StudentsPage from './pages/StudentsPage';
+import StudentDetailPage from './pages/StudentDetailPage';
+import StudentGroupsPage from './pages/StudentGroupsPage';
+import ImportStudentsPage from './pages/ImportStudentsPage';
+import SuppressionListPage from './pages/SuppressionListPage';
+import VoiceTemplatesPage from './pages/VoiceTemplatesPage';
+import CampaignsPage from './pages/CampaignsPage';
+import CreateCampaignPage from './pages/CreateCampaignPage';
+import CampaignDetailPage from './pages/CampaignDetailPage';
+import CallHistoryPage from './pages/CallHistoryPage';
+import FollowUpsPage from './pages/FollowUpsPage';
+import AnalyticsReportsPage from './pages/AnalyticsReportsPage';
+import EpbxIntegrationPage from './pages/EpbxIntegrationPage';
+import WalletUsagePage from './pages/WalletUsagePage';
+import TeamMembersPage from './pages/TeamMembersPage';
+import ActivityLogsPage from './pages/ActivityLogsPage';
+import SettingsPage from './pages/SettingsPage';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+function ProtectedRoute({ children, permission }) {
+  const { user, loading, hasPermission } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm text-[#64748B]">
+        Loading NexCall AI...
+      </div>
+    );
+  }
+  if (!user) return <Navigate to="/login" replace />;
+  if (permission && !hasPermission(permission)) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+}
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<DashboardPage />} />
+        <Route path="students" element={<ProtectedRoute permission="students.view"><StudentsPage /></ProtectedRoute>} />
+        <Route path="students/:id" element={<ProtectedRoute permission="students.view"><StudentDetailPage /></ProtectedRoute>} />
+        <Route path="groups" element={<ProtectedRoute permission="groups.view"><StudentGroupsPage /></ProtectedRoute>} />
+        <Route path="import-students" element={<ProtectedRoute permission="students.import"><ImportStudentsPage /></ProtectedRoute>} />
+        <Route path="suppression" element={<ProtectedRoute permission="suppression.view"><SuppressionListPage /></ProtectedRoute>} />
+        <Route path="campaigns" element={<ProtectedRoute permission="campaigns.view"><CampaignsPage /></ProtectedRoute>} />
+        <Route path="campaigns/create" element={<ProtectedRoute permission="campaigns.manage"><CreateCampaignPage /></ProtectedRoute>} />
+        <Route path="campaigns/:id" element={<ProtectedRoute permission="campaigns.view"><CampaignDetailPage /></ProtectedRoute>} />
+        <Route path="voice-templates" element={<ProtectedRoute permission="templates.view"><VoiceTemplatesPage /></ProtectedRoute>} />
+        <Route path="calls" element={<ProtectedRoute permission="calls.view"><CallHistoryPage /></ProtectedRoute>} />
+        <Route path="interested-students" element={<ProtectedRoute permission="followups.view"><FollowUpsPage defaultTab="leads" /></ProtectedRoute>} />
+        <Route path="follow-up-tasks" element={<ProtectedRoute permission="followups.view"><FollowUpsPage defaultTab="tasks" /></ProtectedRoute>} />
+        <Route path="analytics" element={<ProtectedRoute permission="analytics.view"><AnalyticsReportsPage mode="analytics" /></ProtectedRoute>} />
+        <Route path="reports" element={<ProtectedRoute permission="analytics.view"><AnalyticsReportsPage mode="reports" /></ProtectedRoute>} />
+        <Route path="integrations/epbx" element={<ProtectedRoute permission="integrations.manage"><EpbxIntegrationPage /></ProtectedRoute>} />
+        <Route path="wallet" element={<ProtectedRoute permission="wallet.view"><WalletUsagePage /></ProtectedRoute>} />
+        <Route path="team" element={<ProtectedRoute permission="users.manage"><TeamMembersPage /></ProtectedRoute>} />
+        <Route path="activity-logs" element={<ProtectedRoute permission="activity_logs.view"><ActivityLogsPage /></ProtectedRoute>} />
+        <Route path="settings" element={<SettingsPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  );
+}

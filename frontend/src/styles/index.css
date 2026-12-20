@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --nx-primary: #6366f1;
+  --nx-primary-dark: #4338ca;
+  --nx-bg: #f8fafc;
+  --nx-surface: #ffffff;
+  --nx-ink: #0f172a;
+  --nx-muted: #64748b;
+  --nx-success: #16a34a;
+  --nx-danger: #dc2626;
+  --nx-warning: #d97706;
+  --nx-border: #e2e8f0;
+}
+
+.dark {
+  --nx-bg: #020617;
+  --nx-surface: #0f172a;
+  --nx-ink: #f8fafc;
+  --nx-muted: #94a3b8;
+  --nx-border: #1e293b;
+}
+
+body {
+  font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  background-color: var(--nx-bg);
+  color: var(--nx-ink);
+}
+
+.font-bengali {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', sans-serif;
+  line-height: 1.65;
+}
+
+/* Accessible visible focus rings */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--nx-primary);
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
