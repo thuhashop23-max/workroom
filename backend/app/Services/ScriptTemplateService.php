@@ -85,10 +85,18 @@ class ScriptTemplateService
         }
 
         $values = [
-            'student_name' => $context['student_name'] ?? $student?->full_name ?? 'Student',
-            'course_name' => $context['course_name'] ?? $student?->interested_course ?? '',
-            'university' => $context['university'] ?? $student?->university ?? '',
-            'batch' => $context['batch'] ?? $student?->batch ?? '',
+            'student_name' => ($student && trim((string) $student->full_name) !== '')
+                ? $student->full_name
+                : ($context['student_name'] ?? 'Student'),
+            'course_name' => ($student && trim((string) $student->interested_course) !== '')
+                ? $student->interested_course
+                : ($context['course_name'] ?? ''),
+            'university' => ($student && trim((string) $student->university) !== '')
+                ? $student->university
+                : ($context['university'] ?? ''),
+            'batch' => ($student && trim((string) $student->batch) !== '')
+                ? $student->batch
+                : ($context['batch'] ?? ''),
             'campaign_name' => $context['campaign_name'] ?? '',
             'organization_name' => $context['organization_name'] ?? config('nexcall.organization_name', 'NovoNex'),
             'event_date' => $context['event_date'] ?? '',

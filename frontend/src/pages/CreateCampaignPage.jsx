@@ -52,7 +52,7 @@ export default function CreateCampaignPage() {
     group_ids: preselectedGroupId ? [Number(preselectedGroupId)] : [],
     student_ids: [],
     exclude_student_ids: [],
-    course_name: 'Full-Stack Web Engineering',
+    course_name: '',
     event_date: '',
     launch_timing: 'now',
     scheduled_at: '',
@@ -312,7 +312,8 @@ export default function CreateCampaignPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
-              label="Course / Program Name (for {{course_name}})"
+              label="Fallback Course Name (if student's own course is empty)"
+              placeholder="Leave blank to use each student's own course"
               value={form.course_name}
               onChange={(e) => setForm({ ...form, course_name: e.target.value })}
             />
