@@ -19,6 +19,15 @@ if [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
   echo "[$(date -Iseconds)] New deploy detected: $LOCAL_SHA -> $REMOTE_SHA"
   git reset --hard FETCH_HEAD
 
+  mkdir -p "$APP_DIR/backend/bootstrap/cache" \
+           "$APP_DIR/backend/storage/framework/cache/data" \
+           "$APP_DIR/backend/storage/framework/sessions" \
+           "$APP_DIR/backend/storage/framework/views" \
+           "$APP_DIR/backend/storage/logs" \
+           "$APP_DIR/backend/storage/app/imports" \
+           "$APP_DIR/backend/storage/app/exports"
+  chmod -R 775 "$APP_DIR/backend/bootstrap/cache" "$APP_DIR/backend/storage"
+
   if [ -f "$APP_DIR/backend/.env" ]; then
     "$PHP_BIN" "$APP_DIR/backend/artisan" migrate --force --no-interaction
     "$PHP_BIN" "$APP_DIR/backend/artisan" config:cache --no-interaction

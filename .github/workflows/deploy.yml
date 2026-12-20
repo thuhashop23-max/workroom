@@ -107,7 +107,11 @@ jobs:
                    /tmp/deploy_bundle/backend/storage/logs \
                    /tmp/deploy_bundle/backend/storage/app/{imports,exports} \
                    /tmp/deploy_bundle/backend/bootstrap/cache
-          touch /tmp/deploy_bundle/backend/storage/logs/.gitkeep
+          touch /tmp/deploy_bundle/backend/storage/logs/.gitkeep \
+                /tmp/deploy_bundle/backend/storage/framework/cache/data/.gitkeep \
+                /tmp/deploy_bundle/backend/storage/framework/sessions/.gitkeep \
+                /tmp/deploy_bundle/backend/storage/framework/views/.gitkeep \
+                /tmp/deploy_bundle/backend/bootstrap/cache/.gitkeep
 
       - name: Push Fast-Forward Production Bundle to deploy Branch (Triggers Auto-Deploy)
         run: |
