@@ -7,6 +7,7 @@ import { ToastProvider } from './contexts/ToastContext';
 import DashboardLayout from './layouts/DashboardLayout';
 import LoginPage from './pages/LoginPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResultLookupPage from './pages/ResultLookupPage';
 import DashboardPage from './pages/DashboardPage';
 import StudentsPage from './pages/StudentsPage';
 import StudentDetailPage from './pages/StudentDetailPage';
@@ -54,6 +55,8 @@ function ProtectedRoute({ children, permission }) {
 export function AppRoutes() {
   return (
     <Routes>
+      <Route path="/result" element={<ResultLookupPage />} />
+      <Route path="/medical-result" element={<Navigate to="/result" replace />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route
