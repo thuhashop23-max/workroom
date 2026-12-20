@@ -1,0 +1,31 @@
+# Root ignores
+.DS_Store
+Thumbs.db
+*.log
+
+# Backend
+backend/vendor/
+backend/.env
+backend/.env.backup
+backend/.env.production
+backend/.phpunit.result.cache
+backend/storage/*.key
+backend/storage/app/imports/*
+!backend/storage/app/imports/.gitkeep
+backend/storage/app/exports/*
+!backend/storage/app/exports/.gitkeep
+backend/storage/logs/*.log
+backend/bootstrap/cache/*.php
+backend/public/hot
+backend/public/storage
+backend/database/database.sqlite
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.production
+frontend/playwright-report/
+frontend/test-results/
+frontend/coverage/
