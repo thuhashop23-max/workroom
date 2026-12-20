@@ -15,6 +15,9 @@ fi
 
 cd "$BACKEND_DIR"
 
+mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/imports storage/app/exports
+chmod -R 775 bootstrap/cache storage
+
 if [ ! -f .env ]; then
   cp .env.production.template .env
   chmod 600 .env
