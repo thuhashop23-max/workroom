@@ -14,6 +14,7 @@ vi.mock('../services/api', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
+    ensureCsrfCookie: vi.fn().mockResolvedValue(undefined),
     default: {
       get: vi.fn(),
       post: vi.fn(),

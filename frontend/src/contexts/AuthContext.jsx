@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import api from '../services/api';
+import api, { ensureCsrfCookie } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -36,6 +36,7 @@ export function AuthProvider({ children }) {
   }, [fetchMe]);
 
   const login = async (email, password) => {
+    await ensureCsrfCookie();
     const { data } = await api.post('/auth/login', { email, password });
     localStorage.setItem('nexcall_token', data.data.token);
     setUser(data.data.user);

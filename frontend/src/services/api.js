@@ -1,15 +1,27 @@
 import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const CSRF_URL = API_BASE_URL.replace(/\/api\/?$/, '') + '/sanctum/csrf-cookie';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  withXSRFToken: true,
+  xsrfCookieName: 'XSRF-TOKEN',
+  xsrfHeaderName: 'X-XSRF-TOKEN',
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
   },
 });
+
+export async function ensureCsrfCookie() {
+  try {
+    await axios.get(CSRF_URL, { withCredentials: true });
+  } catch {
+    // Allow Bearer-only/test environments without /sanctum/csrf-cookie
+  }
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('nexcall_token');
@@ -21,7 +33,13 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const original = error.config;
+    if (error.response?.status === 419 && original && !original._csrfRetried) {
+      original._csrfRetried = true;
+      await ensureCsrfCookie();
+      return api(original);
+    }
     if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
       localStorage.removeItem('nexcall_token');
       window.dispatchEvent(new CustomEvent('nexcall:unauthorized'));
