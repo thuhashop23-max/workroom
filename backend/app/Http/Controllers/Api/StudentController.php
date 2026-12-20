@@ -256,6 +256,37 @@ class StudentController extends Controller
         ]);
     }
 
+    public function bulkVerifyConsent(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'student_ids' => ['required', 'array', 'min:1'],
+            'student_ids.*' => ['integer', 'exists:students,id'],
+            'consent_source' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $source = $validated['consent_source'] ?? 'Admin Bulk Verification';
+        $students = Student::query()->whereIn('id', $validated['student_ids'])->get();
+        $updated = 0;
+
+        foreach ($students as $student) {
+            if ($student->isSuppressed()) {
+                continue;
+            }
+            $this->studentService->update($student, [
+                'consent_status' => ConsentStatus::VERIFIED->value,
+                'consent_source' => $source,
+                'consent_notes' => 'Verified via bulk admin approval.',
+            ], $request->user());
+            $updated++;
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$updated} student(s) marked as Verified & Eligible.",
+            'data' => ['verified_count' => $updated],
+        ]);
+    }
+
     public function merge(Request $request, Student $student): JsonResponse
     {
         $validated = $request->validate([
