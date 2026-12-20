@@ -62,6 +62,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/export', [StudentController::class, 'export'])->middleware('permission:reports.export');
         Route::post('/', [StudentController::class, 'store'])->middleware('permission:students.manage');
         Route::post('/bulk-archive', [StudentController::class, 'bulkArchive'])->middleware('permission:students.manage');
+        Route::post('/bulk-verify-consent', [StudentController::class, 'bulkVerifyConsent'])->middleware('permission:students.manage');
         Route::get('/{student}', [StudentController::class, 'show'])->middleware('permission:students.view');
         Route::put('/{student}', [StudentController::class, 'update'])->middleware('permission:students.manage');
         Route::delete('/{student}', [StudentController::class, 'destroy'])->middleware('permission:students.manage');

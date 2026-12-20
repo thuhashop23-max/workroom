@@ -104,6 +104,16 @@ export default function StudentsPage() {
     onError: (err) => toast.error(extractErrorMessage(err)),
   });
 
+  const bulkVerifyMutation = useMutation({
+    mutationFn: async (ids) => api.post('/students/bulk-verify-consent', { student_ids: ids, consent_source: 'Admin Bulk Verification' }),
+    onSuccess: (res) => {
+      toast.success(res.data.message);
+      setSelectedIds([]);
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+    },
+    onError: (err) => toast.error(extractErrorMessage(err)),
+  });
+
   const mergeMutation = useMutation({
     mutationFn: async () => api.post(`/students/${mergePrimaryId}/merge`, { secondary_student_id: Number(mergeSecondaryId) }),
     onSuccess: () => {
@@ -259,6 +269,14 @@ export default function StudentsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] dark:border-slate-800">
             <span className="text-xs font-medium text-[#6366F1]">{selectedIds.length} student(s) selected</span>
             <div className="flex items-center gap-2">
+              <Button
+                size="xs"
+                variant="success"
+                loading={bulkVerifyMutation.isPending}
+                onClick={() => bulkVerifyMutation.mutate(selectedIds)}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" /> Verify Consent (Make Eligible)
+              </Button>
               {selectedIds.length === 2 && (
                 <Button
                   size="xs"
