@@ -107,13 +107,26 @@ jobs:
                    /tmp/deploy_bundle/backend/bootstrap/cache
           touch /tmp/deploy_bundle/backend/storage/logs/.gitkeep
 
-      - name: Push Ready-to-Serve Bundle to deploy Branch (Triggers Hostinger Auto-Deploy)
+      - name: Push Fast-Forward Production Bundle to deploy Branch (Triggers Auto-Deploy)
         run: |
-          cd /tmp/deploy_bundle
-          git init -b deploy
+          REPO_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          rm -rf /tmp/deploy_repo
+          if git ls-remote --exit-code --heads "$REPO_URL" deploy >/dev/null 2>&1; then
+            git clone --depth=1 --branch deploy "$REPO_URL" /tmp/deploy_repo
+            find /tmp/deploy_repo -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          else
+            mkdir -p /tmp/deploy_repo
+            git -C /tmp/deploy_repo init -b deploy
+            git -C /tmp/deploy_repo remote add origin "$REPO_URL"
+          fi
+          cp -a /tmp/deploy_bundle/. /tmp/deploy_repo/
+          cd /tmp/deploy_repo
           git config user.name "NexCall AI Deploy Bot"
           git config user.email "deploy-bot@thuhashop.com"
           git add -A
-          git commit -m "deploy: production build from ${{ github.sha }}"
-          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          git push --force origin deploy
+          if ! git diff --cached --quiet; then
+            git commit -m "deploy: production build from ${{ github.sha }}"
+            git push origin deploy
+          else
+            echo "No changes in production build."
+          fi
