@@ -86,6 +86,7 @@ jobs:
           mkdir -p /tmp/deploy_bundle/scripts
           cp .htaccess /tmp/deploy_bundle/.htaccess
           cp -r scripts/. /tmp/deploy_bundle/scripts/
+          sed -i 's/\r$//' /tmp/deploy_bundle/scripts/*.sh
           chmod +x /tmp/deploy_bundle/scripts/*.sh
           cp -r frontend/dist/. /tmp/deploy_bundle/public/
           rsync -a \
