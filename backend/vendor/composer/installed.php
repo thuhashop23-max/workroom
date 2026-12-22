@@ -3,7 +3,7 @@
         'name' => 'novonex/nexcall-ai-backend',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'c145ed582d50c03facc2d02578f268af7f9d9037',
+        'reference' => 'd623272bc813c66de34b0640f9a1675252a24102',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -568,7 +568,7 @@
         'novonex/nexcall-ai-backend' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'c145ed582d50c03facc2d02578f268af7f9d9037',
+            'reference' => 'd623272bc813c66de34b0640f9a1675252a24102',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
