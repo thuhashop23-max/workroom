@@ -5,6 +5,7 @@ import {
   Megaphone, PlusCircle, FileAudio, PhoneCall,
   UserCheck, ClipboardList, BarChart3, FileSpreadsheet,
   Plug, Wallet, UserCog, ScrollText, Settings,
+  MessageSquare, MessageCircle, Bookmark, Share2, Award,
   ChevronLeft, ChevronRight, Sun, Moon, LogOut, Menu, X, Radio
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -15,6 +16,16 @@ const NAV_SECTIONS = [
     title: 'Overview',
     items: [
       { to: '/', label: 'Dashboard', icon: LayoutDashboard, perm: 'dashboard.view', end: true },
+    ],
+  },
+  {
+    title: 'Omnichannel Inbox',
+    items: [
+      { to: '/inbox', label: 'Unified Inbox', icon: MessageSquare, perm: 'inbox.view' },
+      { to: '/moderator-performance', label: 'Moderator Replies', icon: Award, perm: 'moderators.view' },
+      { to: '/comments', label: 'Social Comments', icon: MessageCircle, perm: 'comments.manage' },
+      { to: '/saved-messages', label: 'Saved Messages', icon: Bookmark, perm: 'saved_messages.manage' },
+      { to: '/social-connections', label: 'Social Channels', icon: Share2, perm: 'channels.manage' },
     ],
   },
   {

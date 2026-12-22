@@ -18,6 +18,7 @@ class User extends Authenticatable
         'name',
         'email',
         'phone',
+        'avatar_url',
         'password',
         'is_active',
         'timezone',
@@ -55,6 +56,32 @@ class User extends Authenticatable
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);
+    }
+
+    public function assignedSocialAccounts(): BelongsToMany
+    {
+        return $this->belongsToMany(SocialAccount::class, 'social_account_assignments');
+    }
+
+    public function assignedConversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'assigned_to_user_id');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'user_id');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole([UserRole::SUPER_ADMIN->value, UserRole::CAMPAIGN_MANAGER->value]);
+    }
+
+    public function isModerator(): bool
+    {
+        return $this->hasRole(UserRole::FOLLOW_UP_AGENT->value)
+            && ! $this->hasRole([UserRole::SUPER_ADMIN->value, UserRole::CAMPAIGN_MANAGER->value]);
     }
 
     public function primaryRole(): ?Role

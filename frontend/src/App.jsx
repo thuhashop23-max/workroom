@@ -26,6 +26,11 @@ import WalletUsagePage from './pages/WalletUsagePage';
 import TeamMembersPage from './pages/TeamMembersPage';
 import ActivityLogsPage from './pages/ActivityLogsPage';
 import SettingsPage from './pages/SettingsPage';
+import UnifiedInboxPage from './pages/inbox/UnifiedInboxPage';
+import ModeratorPerformancePage from './pages/team/ModeratorPerformancePage';
+import SocialConnectionsPage from './pages/connections/SocialConnectionsPage';
+import SavedMessagesPage from './pages/shortcuts/SavedMessagesPage';
+import CommentAutomationPage from './pages/automation/CommentAutomationPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -87,6 +92,11 @@ export function AppRoutes() {
         <Route path="team" element={<ProtectedRoute permission="users.manage"><TeamMembersPage /></ProtectedRoute>} />
         <Route path="activity-logs" element={<ProtectedRoute permission="activity_logs.view"><ActivityLogsPage /></ProtectedRoute>} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="inbox" element={<ProtectedRoute permission="inbox.view"><UnifiedInboxPage /></ProtectedRoute>} />
+        <Route path="moderator-performance" element={<ProtectedRoute permission="moderators.view"><ModeratorPerformancePage /></ProtectedRoute>} />
+        <Route path="comments" element={<ProtectedRoute permission="comments.manage"><CommentAutomationPage /></ProtectedRoute>} />
+        <Route path="saved-messages" element={<ProtectedRoute permission="saved_messages.manage"><SavedMessagesPage /></ProtectedRoute>} />
+        <Route path="social-connections" element={<ProtectedRoute permission="channels.manage"><SocialConnectionsPage /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

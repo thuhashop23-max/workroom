@@ -31,4 +31,11 @@ return [
         ],
     ],
 
+    'meta' => [
+        'app_id' => env('META_APP_ID'),
+        'app_secret' => env('META_APP_SECRET'),
+        'verify_token' => env('META_WEBHOOK_VERIFY_TOKEN', 'nexflow_secure_webhook_token_2026'),
+        'graph_version' => env('META_GRAPH_VERSION', 'v19.0'),
+    ],
+
 ];
