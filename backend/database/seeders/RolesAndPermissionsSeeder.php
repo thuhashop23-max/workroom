@@ -48,6 +48,14 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'users.manage', 'group' => 'admin', 'display_name' => 'Manage Team Members & Roles'],
             ['name' => 'activity_logs.view', 'group' => 'admin', 'display_name' => 'View System Activity Logs'],
             ['name' => 'settings.manage', 'group' => 'admin', 'display_name' => 'Manage System Settings'],
+
+            // Omnichannel Inbox & Moderator Performance
+            ['name' => 'inbox.view', 'group' => 'inbox', 'display_name' => 'View Unified Inbox & Conversations'],
+            ['name' => 'inbox.reply', 'group' => 'inbox', 'display_name' => 'Send Replies & Manage Conversations'],
+            ['name' => 'channels.manage', 'group' => 'inbox', 'display_name' => 'Connect & Manage Social Channels'],
+            ['name' => 'comments.manage', 'group' => 'inbox', 'display_name' => 'View & Reply to Social Comments'],
+            ['name' => 'saved_messages.manage', 'group' => 'inbox', 'display_name' => 'Manage Quick Replies & Saved Messages'],
+            ['name' => 'moderators.view', 'group' => 'inbox', 'display_name' => 'View Moderator Performance & Reply Stats'],
         ];
 
         $permissionIds = [];
@@ -91,6 +99,12 @@ class RolesAndPermissionsSeeder extends Seeder
                     'followups.manage',
                     'followups.assign',
                     'wallet.view',
+                    'inbox.view',
+                    'inbox.reply',
+                    'channels.manage',
+                    'comments.manage',
+                    'saved_messages.manage',
+                    'moderators.view',
                 ],
             ],
             UserRole::FOLLOW_UP_AGENT->value => [
@@ -102,6 +116,10 @@ class RolesAndPermissionsSeeder extends Seeder
                     'calls.view',
                     'followups.view',
                     'followups.manage',
+                    'inbox.view',
+                    'inbox.reply',
+                    'comments.manage',
+                    'saved_messages.manage',
                 ],
             ],
             UserRole::VIEWER->value => [
@@ -114,6 +132,8 @@ class RolesAndPermissionsSeeder extends Seeder
                     'calls.view',
                     'students.view',
                     'groups.view',
+                    'inbox.view',
+                    'moderators.view',
                 ],
             ],
         ];

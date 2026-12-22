@@ -4,10 +4,17 @@ use App\Http\Controllers\Api\AnalyticsReportController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CallHistoryController;
 use App\Http\Controllers\Api\CampaignController;
+use App\Http\Controllers\Api\CommentAutomationController;
+use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FollowUpController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\IntegrationController;
+use App\Http\Controllers\Api\MetaWebhookController;
+use App\Http\Controllers\Api\ModeratorAnalyticsController;
+use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\SavedMessageController;
+use App\Http\Controllers\Api\SocialAccountController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentGroupController;
 use App\Http\Controllers\Api\SuppressionController;
@@ -37,6 +44,14 @@ Route::prefix('auth')->group(function () {
 // Public ePBX Webhook Endpoint (GET & POST, token-hash authenticated, no browser CSRF)
 Route::match(['get', 'post'], '/webhooks/epbx', [WebhookController::class, 'handleEpbx'])
     ->middleware('throttle:240,1');
+
+// Public Meta Webhooks (Facebook, Instagram, WhatsApp)
+Route::get('/webhooks/facebook', [MetaWebhookController::class, 'verify']);
+Route::post('/webhooks/facebook', [MetaWebhookController::class, 'handleFacebook']);
+Route::get('/webhooks/instagram', [MetaWebhookController::class, 'verify']);
+Route::post('/webhooks/instagram', [MetaWebhookController::class, 'handleFacebook']);
+Route::get('/webhooks/whatsapp', [MetaWebhookController::class, 'verify']);
+Route::post('/webhooks/whatsapp', [MetaWebhookController::class, 'handleFacebook']);
 
 // Authenticated Application Routes
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
@@ -173,4 +188,85 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('/activity-logs', [SystemAdminController::class, 'activityLogs'])->middleware('permission:activity_logs.view');
     Route::get('/settings', [SystemAdminController::class, 'getSettings'])->middleware('permission:settings.manage');
     Route::put('/settings', [SystemAdminController::class, 'updateSettings'])->middleware('permission:settings.manage');
+
+    // === Omnichannel Inbox, Social Channels, Comments & Moderator Analytics (ported from NexFlow) ===
+
+    // Social Accounts & Channels
+    Route::post('/social-accounts/verify-all-tokens', [SocialAccountController::class, 'verifyAllTokens'])->middleware('permission:channels.manage');
+    Route::get('/social-accounts', [SocialAccountController::class, 'index'])->middleware('permission:inbox.view');
+    Route::post('/social-accounts', [SocialAccountController::class, 'store'])->middleware('permission:channels.manage');
+    Route::get('/social-accounts/{socialAccount}', [SocialAccountController::class, 'show'])->middleware('permission:inbox.view');
+    Route::put('/social-accounts/{socialAccount}', [SocialAccountController::class, 'update'])->middleware('permission:channels.manage');
+    Route::delete('/social-accounts/{socialAccount}', [SocialAccountController::class, 'destroy'])->middleware('permission:channels.manage');
+    Route::get('/social-accounts/{socialAccount}/diagnostics', [SocialAccountController::class, 'diagnostics'])->middleware('permission:channels.manage');
+    Route::post('/social-accounts/{socialAccount}/disconnect', [SocialAccountController::class, 'disconnect'])->middleware('permission:channels.manage');
+    Route::post('/social-accounts/{socialAccount}/reconnect', [SocialAccountController::class, 'reconnect'])->middleware('permission:channels.manage');
+    Route::post('/social-accounts/{socialAccount}/subscribe-webhooks', [SocialAccountController::class, 'subscribeWebhooks'])->middleware('permission:channels.manage');
+
+    // Unified Omnichannel Inbox
+    Route::middleware('permission:inbox.view')->group(function () {
+        Route::post('/conversations/sync-names', [ConversationController::class, 'syncNames']);
+        Route::get('/conversations', [ConversationController::class, 'index']);
+        Route::get('/conversations/{conversation}', [ConversationController::class, 'show']);
+        Route::get('/conversations/{conversation}/latest-messages', [ConversationController::class, 'latestMessages']);
+        Route::post('/conversations/{conversation}/sync', [ConversationController::class, 'sync']);
+    });
+    Route::middleware('permission:inbox.reply')->group(function () {
+        Route::post('/conversations/{conversation}/messages', [ConversationController::class, 'sendMessage']);
+        Route::post('/conversations/{conversation}/messages/{message}/react', [ConversationController::class, 'reactMessage']);
+        Route::post('/conversations/{conversation}/suggest-reply', [ConversationController::class, 'suggestReply']);
+        Route::post('/conversations/{conversation}/takeover', [ConversationController::class, 'toggleTakeover']);
+        Route::put('/conversations/{conversation}/status', [ConversationController::class, 'updateStatus']);
+        Route::post('/conversations/{conversation}/assign', [ConversationController::class, 'assign']);
+    });
+
+    // Shortcuts & Saved Messages / Quick Replies
+    Route::get('/saved-messages', [SavedMessageController::class, 'index'])->middleware('permission:inbox.view');
+    Route::get('/saved-messages/{savedMessage}', [SavedMessageController::class, 'show'])->middleware('permission:inbox.view');
+    Route::post('/saved-messages/{savedMessage}/use', [SavedMessageController::class, 'incrementUsage'])->middleware('permission:inbox.reply');
+    Route::middleware('permission:saved_messages.manage')->group(function () {
+        Route::post('/saved-messages', [SavedMessageController::class, 'store']);
+        Route::post('/saved-messages/upload-image', [SavedMessageController::class, 'uploadImage']);
+        Route::put('/saved-messages/{savedMessage}', [SavedMessageController::class, 'update']);
+        Route::delete('/saved-messages/{savedMessage}', [SavedMessageController::class, 'destroy']);
+    });
+
+    // Social Posts & Comment Replies
+    Route::middleware('permission:comments.manage')->group(function () {
+        Route::get('/posts', [CommentAutomationController::class, 'posts']);
+        Route::post('/posts/sync', [CommentAutomationController::class, 'syncPosts']);
+        Route::put('/posts/{post}', [CommentAutomationController::class, 'updatePost']);
+        Route::get('/comments', [CommentAutomationController::class, 'comments']);
+        Route::post('/comments/{comment}/reply', [CommentAutomationController::class, 'replyToComment']);
+        Route::post('/comments/{comment}/approve', [CommentAutomationController::class, 'approveReply']);
+        Route::get('/automation/comment-instructions', [CommentAutomationController::class, 'getCommentInstructions']);
+        Route::post('/automation/comment-instructions', [CommentAutomationController::class, 'updateCommentInstructions']);
+    });
+
+    // System Notifications
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
+    Route::put('/notifications/{notification}/read', [NotificationController::class, 'markAsRead']);
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
+
+    // Moderator Reply Tracking & Performance Analytics
+    Route::get('/analytics/moderators', [ModeratorAnalyticsController::class, 'moderatorPerformance'])->middleware('permission:moderators.view');
+    Route::get('/system/meta-webhooks', [ModeratorAnalyticsController::class, 'webhookEvents'])->middleware('permission:channels.manage');
+
+    // Agent list for Inbox assignment dropdown (non-sensitive fields only)
+    Route::get('/users', function () {
+        $users = \App\Models\User::with('roles')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'role' => $u->primaryRole()?->name ?? 'staff',
+                'avatar_url' => $u->avatar_url,
+            ]);
+
+        return response()->json(['status' => 'success', 'data' => $users]);
+    })->middleware('permission:inbox.view');
 });
