@@ -54,7 +54,7 @@ export function Card({ children, className }) {
   return (
     <div
       className={clsx(
-        'bg-white dark:bg-[#10131C] border border-[#D2D6E0] dark:border-[#262B3B] rounded-2xl shadow-sm',
+        'bg-white dark:bg-[#11141D] border border-[#E7E9EF] dark:border-[#1E2330] rounded-2xl elevated-card transition-colors',
         className
       )}
     >
@@ -67,8 +67,8 @@ export function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">{title}</h1>
-        {subtitle && <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1">{subtitle}</p>}
+        <h1 className="text-[22px] sm:text-2xl font-bold tracking-[-0.025em] text-[#0C0E14] dark:text-white">{title}</h1>
+        {subtitle && <p className="text-[13px] text-[#5A6475] dark:text-[#8B93A9] mt-1">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

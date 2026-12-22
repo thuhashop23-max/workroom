@@ -7,7 +7,8 @@ import {
 } from 'recharts';
 import {
   Users, Megaphone, PhoneCall, CheckCircle2, XCircle, TrendingUp,
-  Percent, Wallet, AlertTriangle, Server, Plug, RefreshCw, PlusCircle, Info
+  Percent, Wallet, AlertTriangle, Server, Plug, RefreshCw, PlusCircle, Info,
+  MessageSquare, Award, Bot, PhoneOutgoing, ArrowUpRight
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
@@ -198,6 +199,38 @@ export default function DashboardPage() {
         </Card>
       )}
 
+      {/* Quick Workspace Shortcuts */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { to: '/inbox', label: 'Unified Inbox', sub: 'FB, IG & WhatsApp', icon: MessageSquare, perm: 'inbox.view' },
+          { to: '/moderator-performance', label: 'Moderator Replies', sub: 'Speed & reply counts', icon: Award, perm: 'moderators.view' },
+          { to: '/ai-calling', label: 'AI Calling Studio', sub: 'TTS scripts & tests', icon: Bot, perm: 'calls.view' },
+          { to: '/ip-call', label: 'IP Dialer', sub: 'WebRTC & Click-to-Call', icon: PhoneOutgoing, perm: 'calls.view' },
+        ]
+          .filter((item) => hasPermission(item.perm))
+          .map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="group flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#11141D] border border-[#E7E9EF] dark:border-[#1E2330] hover:border-[#FFC5D3] dark:hover:border-[#E81140]/40 px-4 py-3.5 elevated-card transition-all duration-150 hover:-translate-y-0.5"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFF1F4] dark:bg-[#E81140]/15 text-[#E81140] dark:text-[#FF5D88] flex items-center justify-center shrink-0 group-hover:bg-[#E81140] group-hover:text-white transition-colors">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-[#0C0E14] dark:text-white truncate">{item.label}</p>
+                    <p className="text-[11px] text-[#647084] dark:text-[#7D869C] truncate">{item.sub}</p>
+                  </div>
+                </div>
+                <ArrowUpRight className="w-4 h-4 text-[#B0B7C6] group-hover:text-[#E81140] shrink-0 transition-colors" />
+              </Link>
+            );
+          })}
+      </div>
+
       {/* 8 Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {isLoading
@@ -205,20 +238,23 @@ export default function DashboardPage() {
           : kpiCards.map((kpi) => {
               const Icon = kpi.icon;
               return (
-                <Card key={kpi.label} className="p-5 flex items-start justify-between gap-3">
+                <Card
+                  key={kpi.label}
+                  className="p-5 flex items-start justify-between gap-3 hover:border-[#FFC5D3] dark:hover:border-[#E81140]/35 hover:-translate-y-0.5 transition-all duration-150"
+                >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B] dark:text-slate-400">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#647084] dark:text-[#8B93A9]">
                       {kpi.label}
                     </p>
-                    <p className="text-2xl font-bold text-[#0F172A] dark:text-white mt-1.5 truncate">
+                    <p className="text-2xl font-bold tracking-[-0.02em] tabular-nums text-[#0C0E14] dark:text-white mt-1.5 truncate">
                       {kpi.value}
                     </p>
-                    <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 truncate" title={kpi.sub}>
+                    <p className="text-[11px] text-[#647084] dark:text-[#7D869C] mt-1 truncate" title={kpi.sub}>
                       {kpi.sub}
                     </p>
                   </div>
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${kpi.accent}`}>
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-[18px] h-[18px]" />
                   </div>
                 </Card>
               );
