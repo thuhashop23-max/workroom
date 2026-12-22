@@ -26,11 +26,11 @@ import WalletUsagePage from './pages/WalletUsagePage';
 import TeamMembersPage from './pages/TeamMembersPage';
 import ActivityLogsPage from './pages/ActivityLogsPage';
 import SettingsPage from './pages/SettingsPage';
-import UnifiedInboxPage from './pages/inbox/UnifiedInboxPage';
-import ModeratorPerformancePage from './pages/team/ModeratorPerformancePage';
-import SocialConnectionsPage from './pages/connections/SocialConnectionsPage';
-import SavedMessagesPage from './pages/shortcuts/SavedMessagesPage';
-import CommentAutomationPage from './pages/automation/CommentAutomationPage';
+import { UnifiedInboxPage } from './pages/inbox/UnifiedInboxPage';
+import { ModeratorPerformancePage } from './pages/team/ModeratorPerformancePage';
+import { SocialConnectionsPage } from './pages/connections/SocialConnectionsPage';
+import { SavedMessagesPage } from './pages/shortcuts/SavedMessagesPage';
+import { CommentAutomationPage } from './pages/automation/CommentAutomationPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
