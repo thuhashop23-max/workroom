@@ -88,7 +88,7 @@ describe('NexCall AI Frontend Suite', () => {
     await user.click(screen.getByRole('button', { name: /Sign In/i }));
     expect(await screen.findByText(/Enter a valid email address/i)).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText('admin@novonex.tech'), 'admin@novonex.local');
+    await user.type(screen.getByPlaceholderText('name@thuhashop.com'), 'admin@novonex.local');
     await user.type(screen.getByPlaceholderText('••••••••••••'), 'NexCall@Dev2026!');
     await user.click(screen.getByRole('button', { name: /Sign In/i }));
 
