@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\ModeratorAnalyticsController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\SavedMessageController;
 use App\Http\Controllers\Api\SocialAccountController;
+use App\Http\Controllers\Api\SocialPublisherController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentGroupController;
 use App\Http\Controllers\Api\SuppressionController;
@@ -291,5 +292,16 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::middleware('permission:integrations.manage')->group(function () {
         Route::post('/call-center/settings', [CallCenterController::class, 'saveSettings']);
         Route::post('/call-center/test-connection', [CallCenterController::class, 'testConnection']);
+    });
+
+    // === Multi-Platform Social Publisher (Facebook, Instagram & YouTube) ===
+    Route::middleware('permission:channels.manage')->group(function () {
+        Route::get('/publisher/accounts', [SocialPublisherController::class, 'accounts']);
+        Route::post('/publisher/youtube', [SocialPublisherController::class, 'connectYoutube']);
+        Route::delete('/publisher/youtube/{youtubeAccount}', [SocialPublisherController::class, 'deleteYoutube']);
+        Route::get('/publisher/posts', [SocialPublisherController::class, 'index']);
+        Route::post('/publisher/posts', [SocialPublisherController::class, 'store']);
+        Route::post('/publisher/posts/{publishedPost}/publish', [SocialPublisherController::class, 'publish']);
+        Route::delete('/publisher/posts/{publishedPost}', [SocialPublisherController::class, 'destroy']);
     });
 });

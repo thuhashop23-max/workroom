@@ -1,0 +1,288 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\PublishedPost;
+use App\Models\PublishedPostTarget;
+use App\Models\SocialAccount;
+use App\Models\YoutubeAccount;
+use App\Services\SocialPublisherService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
+class SocialPublisherController extends Controller
+{
+    public function __construct(protected SocialPublisherService $publisherService) {}
+
+    /**
+     * List connected Facebook Pages, Instagram accounts & YouTube Channels.
+     */
+    public function accounts(): JsonResponse
+    {
+        $metaAccounts = SocialAccount::where('is_active', true)
+            ->whereIn('platform', ['facebook_page', 'instagram_business'])
+            ->orderBy('platform')
+            ->orderBy('name')
+            ->get(['id', 'platform', 'account_id', 'name', 'username', 'profile_picture_url', 'status']);
+
+        $ytAccounts = YoutubeAccount::where('is_active', true)
+            ->orderBy('channel_title')
+            ->get(['id', 'channel_id', 'channel_title', 'thumbnail_url', 'is_active', 'last_error']);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'facebook' => $metaAccounts->where('platform', 'facebook_page')->values(),
+                'instagram' => $metaAccounts->where('platform', 'instagram_business')->values(),
+                'youtube' => $ytAccounts,
+            ],
+        ]);
+    }
+
+    /**
+     * Connect or update a YouTube Channel using OAuth 2.0 refresh token.
+     */
+    public function connectYoutube(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'channel_title' => 'required|string|max:255',
+            'channel_id' => 'nullable|string|max:100',
+            'client_id' => 'required|string',
+            'client_secret' => 'required|string',
+            'refresh_token' => 'required|string',
+        ]);
+
+        // Validate refresh token with Google OAuth
+        $tokenRes = Http::asForm()->timeout(15)->post('https://oauth2.googleapis.com/token', [
+            'client_id' => $validated['client_id'],
+            'client_secret' => $validated['client_secret'],
+            'refresh_token' => $validated['refresh_token'],
+            'grant_type' => 'refresh_token',
+        ]);
+
+        if (! $tokenRes->successful() || empty($tokenRes->json('access_token'))) {
+            $err = $tokenRes->json('error_description') ?? $tokenRes->json('error') ?? 'Invalid Google OAuth credentials or refresh token.';
+            return response()->json([
+                'status' => 'error',
+                'message' => 'YouTube connection failed: ' . $err,
+            ], 422);
+        }
+
+        $accessToken = (string) $tokenRes->json('access_token');
+        $channelId = $validated['channel_id'] ?? null;
+        $channelTitle = $validated['channel_title'];
+        $thumbnail = null;
+
+        // Fetch channel info from YouTube Data API v3
+        try {
+            $chRes = Http::withToken($accessToken)->timeout(10)->get('https://www.googleapis.com/youtube/v3/channels', [
+                'part' => 'snippet',
+                'mine' => 'true',
+            ]);
+            if ($chRes->successful() && ! empty($chRes->json('items.0.id'))) {
+                $item = $chRes->json('items.0');
+                $channelId = $item['id'];
+                $channelTitle = $item['snippet']['title'] ?? $channelTitle;
+                $thumbnail = $item['snippet']['thumbnails']['default']['url'] ?? null;
+            }
+        } catch (\Throwable) {
+            // Keep provided title/id
+        }
+
+        $channelId = $channelId ?: ('yt_' . Str::random(10));
+
+        $yt = YoutubeAccount::updateOrCreate(
+            ['channel_id' => $channelId],
+            [
+                'channel_title' => $channelTitle,
+                'thumbnail_url' => $thumbnail,
+                'client_id' => $validated['client_id'],
+                'client_secret' => $validated['client_secret'],
+                'refresh_token' => $validated['refresh_token'],
+                'access_token' => $accessToken,
+                'token_expires_at' => now()->addSeconds((int) ($tokenRes->json('expires_in') ?? 3500)),
+                'is_active' => true,
+                'last_error' => null,
+            ]
+        );
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "YouTube channel '{$yt->channel_title}' connected successfully.",
+            'data' => $yt,
+        ], 201);
+    }
+
+    /**
+     * Disconnect a YouTube Channel.
+     */
+    public function deleteYoutube(YoutubeAccount $youtubeAccount): JsonResponse
+    {
+        $title = $youtubeAccount->channel_title;
+        $youtubeAccount->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "YouTube channel '{$title}' removed.",
+        ]);
+    }
+
+    /**
+     * List published/scheduled posts with per-platform results.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $posts = PublishedPost::with(['user:id,name', 'targetResults'])
+            ->orderByDesc('id')
+            ->paginate($request->integer('per_page', 15));
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $posts->items(),
+            'meta' => [
+                'current_page' => $posts->currentPage(),
+                'last_page' => $posts->lastPage(),
+                'total' => $posts->total(),
+            ],
+        ]);
+    }
+
+    /**
+     * Upload media and create/publish a multi-platform post.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => 'nullable|string|max:255',
+            'caption' => 'nullable|string|max:5000',
+            'hashtags' => 'nullable|string|max:1000',
+            'youtube_visibility' => 'nullable|in:public,unlisted,private',
+            'youtube_is_short' => 'nullable|boolean',
+            'targets' => 'required|string', // JSON array from FormData
+            'media' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,mp4,mov,webm,m4v|max:102400',
+            'publish_now' => 'nullable|boolean',
+        ]);
+
+        $targets = json_decode($validated['targets'], true);
+        if (! is_array($targets) || empty($targets)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Please select at least one destination (Facebook Page, Instagram, or YouTube).',
+            ], 422);
+        }
+
+        $mediaType = 'text';
+        $mediaUrl = null;
+        $mediaPath = null;
+
+        if ($request->hasFile('media') && $request->file('media')->isValid()) {
+            $file = $request->file('media');
+            $mime = (string) $file->getMimeType();
+            $mediaType = str_starts_with($mime, 'video/') ? 'video' : 'image';
+
+            $targetDir = public_path('uploads/publisher');
+            if (! File::isDirectory($targetDir)) {
+                File::makeDirectory($targetDir, 0755, true, true);
+            }
+
+            $ext = strtolower($file->getClientOriginalExtension() ?: ($mediaType === 'video' ? 'mp4' : 'jpg'));
+            $filename = 'pub_' . time() . '_' . Str::random(8) . '.' . $ext;
+            $file->move($targetDir, $filename);
+
+            $mediaPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
+            $mediaUrl = url("uploads/publisher/{$filename}");
+        }
+
+        if ($mediaType === 'text' && empty(trim((string) ($validated['caption'] ?? '')))) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Please enter a caption or upload an image/video.',
+            ], 422);
+        }
+
+        $post = PublishedPost::create([
+            'user_id' => $request->user()?->id,
+            'title' => $validated['title'] ?? null,
+            'caption' => $validated['caption'] ?? '',
+            'hashtags' => $validated['hashtags'] ?? null,
+            'media_type' => $mediaType,
+            'media_url' => $mediaUrl,
+            'media_path' => $mediaPath,
+            'youtube_visibility' => $validated['youtube_visibility'] ?? 'public',
+            'youtube_is_short' => $request->boolean('youtube_is_short', false),
+            'targets' => $targets,
+            'status' => 'draft',
+        ]);
+
+        foreach ($targets as $t) {
+            $platform = $t['platform'] ?? null;
+            $accountId = $t['id'] ?? null;
+            $name = $t['name'] ?? 'Unknown';
+            if (! in_array($platform, ['facebook_page', 'instagram_business', 'youtube'], true)) {
+                continue;
+            }
+
+            PublishedPostTarget::create([
+                'published_post_id' => $post->id,
+                'platform' => $platform,
+                'social_account_id' => $accountId,
+                'account_name' => $name,
+                'status' => 'pending',
+            ]);
+        }
+
+        $publishNow = $request->has('publish_now') ? $request->boolean('publish_now') : true;
+        if ($publishNow) {
+            $post = $this->publisherService->publishPost($post);
+        } else {
+            $post->load('targetResults');
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $publishNow
+                ? ($post->status === 'published'
+                    ? 'Published to all selected platforms!'
+                    : ($post->status === 'partial'
+                        ? 'Published with some warnings/failures. Check platform statuses below.'
+                        : 'Publishing finished with errors. Check platform details below.'))
+                : 'Draft saved successfully.',
+            'data' => $post,
+        ], 201);
+    }
+
+    /**
+     * Retry publishing failed or pending targets of an existing post.
+     */
+    public function publish(PublishedPost $publishedPost): JsonResponse
+    {
+        $post = $this->publisherService->publishPost($publishedPost);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Publish attempt completed.',
+            'data' => $post,
+        ]);
+    }
+
+    /**
+     * Delete a published post record and local media file.
+     */
+    public function destroy(PublishedPost $publishedPost): JsonResponse
+    {
+        if ($publishedPost->media_path && File::exists($publishedPost->media_path)) {
+            File::delete($publishedPost->media_path);
+        }
+
+        $publishedPost->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Post removed from history.',
+        ]);
+    }
+}
