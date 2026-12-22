@@ -229,10 +229,10 @@ export const CommentAutomationPage = () => {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                    <h1 className="text-2xl font-extrabold text-[#0C0E14] dark:text-white tracking-tight flex items-center gap-2">
                         Facebook Comment Automation
                     </h1>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-1">
                         AI-powered comment replies contextually grounded in verified MySQL product specs, stock & pricing.
                     </p>
                 </div>
@@ -253,17 +253,17 @@ export const CommentAutomationPage = () => {
                             value={commentInstructions}
                             onChange={(e) => setCommentInstructions(e.target.value)}
                             placeholder="এখানে আপনি যেভাবে AI রিপ্লাই দিতে চান তার বিস্তারিত নিয়মাবলি ও ইনস্ট্রাকশন লিখে দিন (কয়েক হাজার লাইন পর্যন্ত সাপোর্ট করবে)..."
-                            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 leading-relaxed resize-y min-h-[160px]"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-xl p-4 text-xs font-mono text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] dark:placeholder-slate-500 focus:outline-none focus:border-[#E81140] focus:ring-1 focus:ring-[#E81140] leading-relaxed resize-y min-h-[160px]"
                         />
                     </div>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                        <div className="flex items-center gap-3 text-xs text-slate-400">
-                            <span className="flex items-center gap-1 font-mono text-[11px] bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">
-                                <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                        <div className="flex items-center gap-3 text-xs text-[#647084] dark:text-[#8B93A9]">
+                            <span className="flex items-center gap-1 font-mono text-[11px] bg-white dark:bg-[#10131C] px-2.5 py-1 rounded-md border border-[#E2E5EC] dark:border-[#262B3B]">
+                                <FileText className="w-3.5 h-3.5 text-[#E81140] dark:text-[#FF5D88]" />
                                 {commentInstructions ? commentInstructions.split('\n').length : 0} lines · {commentInstructions.length} characters
                             </span>
                             {savedNotice && (
-                                <span className="text-emerald-400 font-semibold flex items-center gap-1 text-xs">
+                                <span className="text-[#16A34A] dark:text-emerald-400 font-semibold flex items-center gap-1 text-xs">
                                     <CheckCircle2 className="w-4 h-4" /> Instructions Saved & Active!
                                 </span>
                             )}
@@ -294,7 +294,7 @@ export const CommentAutomationPage = () => {
             {/* Posts Grid */}
             <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-slate-300">
+                    <h2 className="text-sm font-semibold text-[#374151] dark:text-[#CBD5E1]">
                         Synchronized Facebook Posts {totalPostsCount > 0 ? `(${posts.length} of ${totalPostsCount})` : `(${posts.length})`}
                     </h2>
                 </div>
@@ -305,10 +305,10 @@ export const CommentAutomationPage = () => {
                         const isPlaceholderTitle = !post.message || post.message.startsWith('Facebook Post #');
 
                         return (
-                            <Card key={post.id} className="relative hover:border-slate-700 transition-colors">
+                            <Card key={post.id} className="relative hover:border-[#D2D6E0] dark:border-[#262B3B] transition-colors">
                                 <div className="flex items-start gap-3.5">
                                     {/* Post Thumbnail with Video / Reel badge & hotlink-safe fallback */}
-                                    <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 ring-1 ring-slate-800 bg-slate-950 flex items-center justify-center group/thumb">
+                                    <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 ring-1 ring-slate-800 bg-[#F4F5F7] dark:bg-[#0C0E14] flex items-center justify-center group/thumb">
                                         {post.media_url ? (
                                             <img
                                                 src={post.media_url}
@@ -323,19 +323,19 @@ export const CommentAutomationPage = () => {
                                                 className="w-full h-full object-cover transition-transform group-hover/thumb:scale-105"
                                             />
                                         ) : null}
-                                        <div className={`post-media-fallback ${post.media_url ? 'hidden' : 'flex'} flex-col items-center justify-center w-full h-full p-2 bg-gradient-to-br from-slate-900 to-slate-950 text-slate-500 text-center`}>
+                                        <div className={`post-media-fallback ${post.media_url ? 'hidden' : 'flex'} flex-col items-center justify-center w-full h-full p-2 bg-gradient-to-br from-slate-900 to-slate-950 text-[#647084] dark:text-[#8B93A9] text-center`}>
                                             {isVideo ? (
-                                                <Video className="w-6 h-6 text-indigo-400 mb-0.5" />
+                                                <Video className="w-6 h-6 text-[#E81140] dark:text-[#FF5D88] mb-0.5" />
                                             ) : (
-                                                <Facebook className="w-6 h-6 text-blue-400 mb-0.5" />
+                                                <Facebook className="w-6 h-6 text-blue-700 dark:text-blue-400 mb-0.5" />
                                             )}
-                                            <span className="text-[9px] font-mono text-slate-400">Facebook</span>
+                                            <span className="text-[9px] font-mono text-[#647084] dark:text-[#8B93A9]">Facebook</span>
                                         </div>
 
                                         {/* Video / Reel badge overlay */}
                                         {isVideo && (
                                             <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-xs text-[9px] font-bold text-rose-300 flex items-center gap-1 shadow-sm">
-                                                <Film className="w-2.5 h-2.5 text-rose-400" />
+                                                <Film className="w-2.5 h-2.5 text-[#C70D36] dark:text-rose-400" />
                                                 <span>Reel</span>
                                             </div>
                                         )}
@@ -345,7 +345,7 @@ export const CommentAutomationPage = () => {
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-1.5 min-w-0 truncate">
-                                                <span className="text-[11px] font-semibold text-blue-400 flex items-center gap-1 truncate">
+                                                <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-400 flex items-center gap-1 truncate">
                                                     <Facebook className="w-3 h-3 shrink-0" /> {post.social_account?.name || 'Facebook Page'}
                                                 </span>
                                                 {post.permalink && (
@@ -353,7 +353,7 @@ export const CommentAutomationPage = () => {
                                                         href={post.permalink}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="text-[10px] text-slate-400 hover:text-indigo-300 inline-flex items-center gap-0.5 transition-colors shrink-0 ml-1"
+                                                        className="text-[10px] text-[#647084] dark:text-[#8B93A9] hover:text-[#C70D36] dark:text-[#FF5D88] inline-flex items-center gap-0.5 transition-colors shrink-0 ml-1"
                                                         title="View post on Facebook"
                                                     >
                                                         <span>View</span>
@@ -374,20 +374,20 @@ export const CommentAutomationPage = () => {
                                         </div>
 
                                         {/* Caption / Message */}
-                                        <p className="text-xs text-slate-200 line-clamp-3 mt-1.5 leading-relaxed selection:bg-indigo-500 selection:text-white">
+                                        <p className="text-xs text-[#171B26] dark:text-[#E9EBF0] line-clamp-3 mt-1.5 leading-relaxed selection:bg-[#E81140] selection:text-[#0C0E14] dark:text-white">
                                             {post.message || 'No caption available.'}
                                         </p>
 
                                         {/* Publication Date & Products */}
                                         <div className="flex flex-wrap items-center gap-2 mt-2">
                                             {post.published_at && (
-                                                <span className="text-[10px] text-slate-400 font-mono">
+                                                <span className="text-[10px] text-[#647084] dark:text-[#8B93A9] font-mono">
                                                     📅 {new Date(post.published_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                                                 </span>
                                             )}
                                             {post.products?.map((p) => (
-                                                <span key={p.id} className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
-                                                    <ShoppingBag className="w-2.5 h-2.5 text-indigo-400" /> {p.name} ({p.selling_price} BDT)
+                                                <span key={p.id} className="text-[10px] px-2 py-0.5 rounded-full bg-[#F4F5F7] dark:bg-[#171B26] text-[#374151] dark:text-[#CBD5E1] border border-[#D2D6E0] dark:border-[#262B3B] flex items-center gap-1">
+                                                    <ShoppingBag className="w-2.5 h-2.5 text-[#E81140] dark:text-[#FF5D88]" /> {p.name} ({p.selling_price} BDT)
                                                 </span>
                                             ))}
                                         </div>
@@ -400,8 +400,8 @@ export const CommentAutomationPage = () => {
 
                 {/* Infinite scroll loading & status */}
                 {loadingMorePosts && (
-                    <div className="py-4 flex items-center justify-center gap-2 text-xs text-indigo-400 font-medium">
-                        <Loader2 className="w-5 h-5 animate-spin text-indigo-400" />
+                    <div className="py-4 flex items-center justify-center gap-2 text-xs text-[#E81140] dark:text-[#FF5D88] font-medium">
+                        <Loader2 className="w-5 h-5 animate-spin text-[#E81140] dark:text-[#FF5D88]" />
                         <span>Loading more posts...</span>
                     </div>
                 )}
@@ -420,7 +420,7 @@ export const CommentAutomationPage = () => {
                 )}
 
                 {!hasMorePosts && posts.length > 0 && (
-                    <div className="py-4 text-center text-xs text-slate-500 flex items-center justify-center gap-1.5">
+                    <div className="py-4 text-center text-xs text-[#647084] dark:text-[#8B93A9] flex items-center justify-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                         <span>All {posts.length} posts loaded</span>
                     </div>
@@ -432,16 +432,16 @@ export const CommentAutomationPage = () => {
                 title="Customer Comments & Automated Decisions"
                 subtitle="Live stream of incoming Facebook post comments and their automated replies"
             >
-                <div className="divide-y divide-slate-800/60">
+                <div className="divide-y divide-[#E2E5EC] dark:divide-[#262B3B]/60">
                     {comments.length === 0 ? (
-                        <p className="py-8 text-center text-xs text-slate-400">No comments found.</p>
+                        <p className="py-8 text-center text-xs text-[#647084] dark:text-[#8B93A9]">No comments found.</p>
                     ) : (
                         comments.map((cmt) => (
                             <div key={cmt.id} className="py-4 space-y-2">
                                 <div className="flex items-start justify-between">
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-semibold text-slate-200">{cmt.customer_name}</span>
-                                        <span className="text-[10px] text-slate-400">
+                                        <span className="text-xs font-semibold text-[#171B26] dark:text-[#E9EBF0]">{cmt.customer_name}</span>
+                                        <span className="text-[10px] text-[#647084] dark:text-[#8B93A9]">
                                             {new Date(cmt.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                                         </span>
                                         {cmt.intent && (
@@ -461,8 +461,8 @@ export const CommentAutomationPage = () => {
 
                                 {/* Post Context Preview Box */}
                                 {cmt.post && (
-                                    <div className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-950/80 border border-slate-800/80 my-1.5">
-                                        <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-slate-900 ring-1 ring-slate-800 flex items-center justify-center">
+                                    <div className="flex items-center gap-2.5 p-2 rounded-xl bg-[#F4F5F7]/90 dark:bg-[#0C0E14]/80 border border-[#E2E5EC] dark:border-[#262B3B]/80 my-1.5">
+                                        <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-white dark:bg-[#10131C] ring-1 ring-slate-800 flex items-center justify-center">
                                             {cmt.post.media_url ? (
                                                 <img
                                                     src={cmt.post.media_url}
@@ -476,14 +476,14 @@ export const CommentAutomationPage = () => {
                                                     }}
                                                 />
                                             ) : null}
-                                            <div className={`post-thumb-fallback ${cmt.post.media_url ? 'hidden' : 'flex'} items-center justify-center w-full h-full text-blue-400`}>
+                                            <div className={`post-thumb-fallback ${cmt.post.media_url ? 'hidden' : 'flex'} items-center justify-center w-full h-full text-blue-700 dark:text-blue-400`}>
                                                 <Facebook className="w-4 h-4" />
                                             </div>
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between gap-1">
-                                                <span className="text-[10px] font-bold text-slate-400 truncate flex items-center gap-1">
-                                                    <Facebook className="w-2.5 h-2.5 text-blue-400" />
+                                                <span className="text-[10px] font-bold text-[#647084] dark:text-[#8B93A9] truncate flex items-center gap-1">
+                                                    <Facebook className="w-2.5 h-2.5 text-blue-700 dark:text-blue-400" />
                                                     <span>{cmt.post.social_account?.name || 'Facebook Post'}</span>
                                                 </span>
                                                 {cmt.post.permalink && (
@@ -491,27 +491,27 @@ export const CommentAutomationPage = () => {
                                                         href={cmt.post.permalink}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="text-[10px] text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-0.5 shrink-0"
+                                                        className="text-[10px] text-[#E81140] dark:text-[#FF5D88] hover:text-[#C70D36] dark:text-[#FF5D88] inline-flex items-center gap-0.5 shrink-0"
                                                     >
                                                         <span>View</span>
                                                         <ExternalLink className="w-2.5 h-2.5" />
                                                     </a>
                                                 )}
                                             </div>
-                                            <p className="text-[11px] text-slate-300 truncate">
+                                            <p className="text-[11px] text-[#374151] dark:text-[#CBD5E1] truncate">
                                                 {cmt.post.message || 'Facebook Post'}
                                             </p>
                                         </div>
                                     </div>
                                 )}
 
-                                <p className="text-xs text-slate-300 pl-2 border-l-2 border-indigo-500/40">
+                                <p className="text-xs text-[#374151] dark:text-[#CBD5E1] pl-2 border-l-2 border-[#FFC5D3] dark:border-[#E81140]/40">
                                     "{cmt.message}"
                                 </p>
 
                                 {cmt.reply_text ? (
-                                    <div className="mt-2 ml-4 p-3 rounded-xl bg-slate-950 border border-slate-800/80 text-xs">
-                                        <div className="flex items-center justify-between text-[11px] font-semibold text-indigo-400 mb-1">
+                                    <div className="mt-2 ml-4 p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B]/80 text-xs">
+                                        <div className="flex items-center justify-between text-[11px] font-semibold text-[#E81140] dark:text-[#FF5D88] mb-1">
                                             <span className="flex items-center gap-1">
                                                 <Sparkles className="w-3.5 h-3.5" /> Published NexFlow AI Reply
                                             </span>
@@ -525,7 +525,7 @@ export const CommentAutomationPage = () => {
                                                 </Button>
                                             )}
                                         </div>
-                                        <p className="text-slate-300">{cmt.reply_text}</p>
+                                        <p className="text-[#374151] dark:text-[#CBD5E1]">{cmt.reply_text}</p>
                                     </div>
                                 ) : (
                                     <div className="pt-1 flex items-center justify-end">

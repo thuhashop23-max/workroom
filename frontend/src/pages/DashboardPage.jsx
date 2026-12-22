@@ -53,7 +53,7 @@ export default function DashboardPage() {
       value: summary?.total_students ?? 0,
       sub: `${summary?.eligible_students ?? 0} marketing eligible`,
       icon: Users,
-      accent: 'text-[#E81140] bg-indigo-50 dark:bg-indigo-950/50',
+      accent: 'text-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/15',
     },
     {
       label: 'Active Campaigns',
@@ -177,7 +177,7 @@ export default function DashboardPage() {
       )}
 
       {statsRes?.is_simulated && (
-        <div className="flex items-center gap-2.5 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900 px-4 py-3 text-xs text-purple-800 dark:text-purple-200">
+        <div className="flex items-center gap-2.5 rounded-2xl bg-[#FFF1F4] dark:bg-[#E81140]/10 border border-[#FFC5D3] dark:border-[#E81140]/30 px-4 py-3 text-xs text-[#850D29] dark:text-[#FF98B2]">
           <Info className="w-4 h-4 shrink-0" />
           <span>
             <strong>Mock Mode Active:</strong> Metrics below reflect simulated <code>mock</code> campaign records only and are strictly separated from live telephony data.

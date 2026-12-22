@@ -199,7 +199,7 @@ export const SwipeableMessageRow = ({
         <div
             id={`msg-item-${msg.id}`}
             className={`relative flex flex-col ${isCustomer ? 'items-start' : 'items-end'} group transition-all duration-300 ${
-                isHighlighted ? 'bg-indigo-500/15 ring-2 ring-indigo-400/80 rounded-2xl p-1 shadow-lg' : ''
+                isHighlighted ? 'bg-[#FFF1F4] dark:bg-[#E81140]/15 ring-2 ring-indigo-400/80 rounded-2xl p-1 shadow-lg' : ''
             }`}
         >
             {/* Swipe to Reply Floating Indicator (Behind/Beside message) */}
@@ -216,8 +216,8 @@ export const SwipeableMessageRow = ({
                 <div
                     className={`w-7 h-7 rounded-full flex items-center justify-center shadow-lg transition-colors ${
                         swipeOffset >= 38
-                            ? 'bg-indigo-600 text-white ring-2 ring-indigo-400'
-                            : 'bg-slate-800 text-slate-300 border border-slate-700'
+                            ? 'bg-[#E81140] text-white ring-2 ring-indigo-400'
+                            : 'bg-[#F4F5F7] dark:bg-[#171B26] text-[#374151] dark:text-[#CBD5E1] border border-[#D2D6E0] dark:border-[#262B3B]'
                     }`}
                 >
                     <Reply className="w-3.5 h-3.5" />
@@ -245,17 +245,17 @@ export const SwipeableMessageRow = ({
                 <div
                     className={`msg-bubble-content max-w-md rounded-2xl px-4 py-2.5 text-xs transition-shadow select-text ${
                         isCustomer
-                            ? 'bg-slate-800 text-slate-200 rounded-bl-sm'
+                            ? 'bg-[#F4F5F7] dark:bg-[#171B26] text-[#171B26] dark:text-[#E9EBF0] rounded-bl-sm'
                             : isAi
-                            ? 'bg-gradient-to-r from-violet-900/60 to-indigo-900/60 border border-indigo-500/30 text-indigo-100 rounded-br-sm'
+                            ? 'bg-gradient-to-r from-violet-900/60 to-indigo-900/60 border border-[#FFC5D3] dark:border-[#E81140]/30 text-indigo-100 rounded-br-sm'
                             : isFailed
                             ? 'bg-rose-950/80 border border-rose-500/40 text-rose-100 rounded-br-sm shadow-md'
-                            : 'bg-indigo-600 text-white rounded-br-sm shadow-md'
+                            : 'bg-[#E81140] text-white rounded-br-sm shadow-md'
                     }`}
                 >
                     {/* Header Badges */}
                     {isAi && (
-                        <div className="flex items-center gap-1 text-[10px] font-bold text-violet-300 mb-1">
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-[#C70D36] dark:text-[#FF98B2] mb-1">
                             <Sparkles className="w-3 h-3" /> NexFlow AI Automated Reply
                         </div>
                     )}
@@ -279,7 +279,7 @@ export const SwipeableMessageRow = ({
                             }}
                             className={`mb-2 p-2 rounded-xl border-l-2 cursor-pointer transition-all text-left group/quote ${
                                 isCustomer
-                                    ? 'bg-slate-900/90 hover:bg-slate-900 border-indigo-400'
+                                    ? 'bg-white dark:bg-[#10131C]/90 hover:bg-white dark:bg-[#10131C] border-indigo-400'
                                     : 'bg-black/25 hover:bg-black/35 border-white/80'
                             }`}
                             title="Click to jump to quoted message"
@@ -328,17 +328,17 @@ export const SwipeableMessageRow = ({
                                         <div key={att.id} className="relative group/att my-1">
                                             <div
                                                 onClick={() => onOpenImageLightbox(att)}
-                                                className="block rounded-xl overflow-hidden border border-slate-700/60 hover:border-indigo-400/60 transition-all max-w-[260px] md:max-w-xs shadow-md cursor-pointer group/img relative"
+                                                className="block rounded-xl overflow-hidden border border-[#D2D6E0] dark:border-[#262B3B]/60 hover:border-indigo-400/60 transition-all max-w-[260px] md:max-w-xs shadow-md cursor-pointer group/img relative"
                                                 title="Click to view photo (Messenger style)"
                                             >
                                                 <img
                                                     src={att.file_url}
                                                     alt={att.file_name || 'Photo'}
-                                                    className="max-h-64 w-auto rounded-xl object-contain bg-slate-950/40 group-hover/img:scale-[1.02] transition-transform"
+                                                    className="max-h-64 w-auto rounded-xl object-contain bg-[#F8F9FB] dark:bg-[#0C0E14]/40 group-hover/img:scale-[1.02] transition-transform"
                                                     loading="lazy"
                                                 />
                                                 <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
-                                                    <div className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm text-white text-[11px] font-medium flex items-center gap-1 shadow-lg border border-white/10">
+                                                    <div className="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm text-[#0C0E14] dark:text-white text-[11px] font-medium flex items-center gap-1 shadow-lg border border-white/10">
                                                         <Maximize2 className="w-3.5 h-3.5" />
                                                         <span>View</span>
                                                     </div>
@@ -352,16 +352,16 @@ export const SwipeableMessageRow = ({
                                     return (
                                         <div
                                             key={att.id}
-                                            className="my-1.5 max-w-[280px] md:max-w-xs rounded-xl overflow-hidden border border-slate-700/70 bg-black/80 shadow-md"
+                                            className="my-1.5 max-w-[280px] md:max-w-xs rounded-xl overflow-hidden border border-[#D2D6E0] dark:border-[#262B3B]/70 bg-black/80 shadow-md"
                                         >
                                             <video controls preload="metadata" className="w-full max-h-72 rounded-t-xl bg-black">
                                                 <source src={att.file_url} />
                                                 Your browser does not support playing this video.
                                             </video>
                                             {att.file_name && (
-                                                <div className="flex items-center justify-between px-2.5 py-1.5 bg-slate-900/90 text-[10px] text-slate-300">
+                                                <div className="flex items-center justify-between px-2.5 py-1.5 bg-white dark:bg-[#10131C]/90 text-[10px] text-[#374151] dark:text-[#CBD5E1]">
                                                     <span className="flex items-center gap-1.5 truncate">
-                                                        <Video className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                                                        <Video className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 shrink-0" />
                                                         <span className="truncate">{att.file_name}</span>
                                                     </span>
                                                     <a
@@ -369,7 +369,7 @@ export const SwipeableMessageRow = ({
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         download={att.file_name}
-                                                        className="text-cyan-400 hover:text-cyan-300 ml-2 shrink-0 p-1"
+                                                        className="text-sky-700 dark:text-cyan-400 hover:text-sky-700 dark:text-cyan-300 ml-2 shrink-0 p-1"
                                                         title="Download video"
                                                     >
                                                         <Download className="w-3.5 h-3.5" />
@@ -384,15 +384,15 @@ export const SwipeableMessageRow = ({
                                     return (
                                         <div
                                             key={att.id}
-                                            className="my-1.5 p-2.5 rounded-xl bg-slate-900/95 border border-slate-700/70 max-w-[280px] md:max-w-xs shadow-md"
+                                            className="my-1.5 p-2.5 rounded-xl bg-white/95 dark:bg-[#10131C]/95 border border-[#D2D6E0] dark:border-[#262B3B]/70 max-w-[280px] md:max-w-xs shadow-md"
                                         >
-                                            <div className="flex items-center justify-between mb-1.5 text-[11px] text-indigo-300">
+                                            <div className="flex items-center justify-between mb-1.5 text-[11px] text-[#C70D36] dark:text-[#FF5D88]">
                                                 <span className="flex items-center gap-1.5 font-medium">
-                                                    <Mic className="w-3.5 h-3.5 text-indigo-400" />
+                                                    <Mic className="w-3.5 h-3.5 text-[#E81140] dark:text-[#FF5D88]" />
                                                     <span>Voice Note / Audio</span>
                                                 </span>
                                                 {att.file_size ? (
-                                                    <span className="text-[10px] text-slate-400">
+                                                    <span className="text-[10px] text-[#647084] dark:text-[#8B93A9]">
                                                         {(att.file_size / 1024).toFixed(0)} KB
                                                     </span>
                                                 ) : null}
@@ -412,21 +412,21 @@ export const SwipeableMessageRow = ({
                                             href={att.file_url}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex items-center gap-3 p-2.5 my-1.5 rounded-xl bg-slate-900/95 border border-rose-500/30 hover:border-rose-400/60 text-slate-200 transition-all max-w-[280px] md:max-w-xs shadow-md group/pdf"
+                                            className="flex items-center gap-3 p-2.5 my-1.5 rounded-xl bg-white/95 dark:bg-[#10131C]/95 border border-rose-500/30 hover:border-rose-400/60 text-[#171B26] dark:text-[#E9EBF0] transition-all max-w-[280px] md:max-w-xs shadow-md group/pdf"
                                             title="Open / Download PDF"
                                         >
-                                            <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/25 text-rose-400 group-hover/pdf:scale-105 transition-transform shrink-0">
+                                            <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/25 text-[#C70D36] dark:text-rose-400 group-hover/pdf:scale-105 transition-transform shrink-0">
                                                 <FileText className="w-5 h-5" />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-xs font-medium text-slate-100 truncate group-hover/pdf:text-rose-300 transition-colors">
+                                                <p className="text-xs font-medium text-[#0C0E14] dark:text-[#F4F5F7] truncate group-hover/pdf:text-rose-300 transition-colors">
                                                     {att.file_name || 'Document.pdf'}
                                                 </p>
-                                                <p className="text-[10px] text-rose-400/80">
+                                                <p className="text-[10px] text-[#C70D36] dark:text-rose-400/80">
                                                     PDF Document {att.file_size ? `· ${(att.file_size / 1024).toFixed(0)} KB` : ''}
                                                 </p>
                                             </div>
-                                            <div className="p-1.5 text-slate-400 group-hover/pdf:text-white shrink-0">
+                                            <div className="p-1.5 text-[#647084] dark:text-[#8B93A9] group-hover/pdf:text-[#0C0E14] dark:text-white shrink-0">
                                                 <Download className="w-4 h-4" />
                                             </div>
                                         </a>
@@ -439,21 +439,21 @@ export const SwipeableMessageRow = ({
                                         href={att.file_url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center gap-3 p-2.5 my-1.5 rounded-xl bg-slate-900/95 border border-cyan-500/30 hover:border-cyan-400/60 text-slate-200 transition-all max-w-[280px] md:max-w-xs shadow-md group/doc"
+                                        className="flex items-center gap-3 p-2.5 my-1.5 rounded-xl bg-white/95 dark:bg-[#10131C]/95 border border-cyan-500/30 hover:border-cyan-400/60 text-[#171B26] dark:text-[#E9EBF0] transition-all max-w-[280px] md:max-w-xs shadow-md group/doc"
                                         title="Download file"
                                     >
-                                        <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 group-hover/doc:scale-105 transition-transform shrink-0">
+                                        <div className="p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-sky-700 dark:text-cyan-400 group-hover/doc:scale-105 transition-transform shrink-0">
                                             <File className="w-5 h-5" />
                                         </div>
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-xs font-medium text-slate-100 truncate group-hover/doc:text-cyan-300 transition-colors">
+                                            <p className="text-xs font-medium text-[#0C0E14] dark:text-[#F4F5F7] truncate group-hover/doc:text-sky-700 dark:text-cyan-300 transition-colors">
                                                 {att.file_name || 'Attached File'}
                                             </p>
-                                            <p className="text-[10px] text-cyan-400/80">
+                                            <p className="text-[10px] text-sky-700 dark:text-cyan-400/80">
                                                 Attachment {att.file_size ? `· ${(att.file_size / 1024).toFixed(0)} KB` : ''}
                                             </p>
                                         </div>
-                                        <div className="p-1.5 text-slate-400 group-hover/doc:text-white shrink-0">
+                                        <div className="p-1.5 text-[#647084] dark:text-[#8B93A9] group-hover/doc:text-[#0C0E14] dark:text-white shrink-0">
                                             <Download className="w-4 h-4" />
                                         </div>
                                     </a>
@@ -478,7 +478,7 @@ export const SwipeableMessageRow = ({
                                 '📎 [Attachment]',
                                 '[Attachment]',
                             ].includes(msg.text.trim())) && (
-                            <p className="leading-relaxed whitespace-pre-wrap select-text cursor-text selection:bg-indigo-500 selection:text-white break-words">
+                            <p className="leading-relaxed whitespace-pre-wrap select-text cursor-text selection:bg-[#E81140] selection:text-[#0C0E14] dark:text-white break-words">
                                 {msg.text}
                             </p>
                         )}
@@ -507,7 +507,7 @@ export const SwipeableMessageRow = ({
 
                         return (
                             <div className="mt-2 pt-2 border-t border-rose-400/25 text-[11px] text-rose-300 flex flex-col gap-1">
-                                <div className="flex items-center gap-1.5 font-bold text-rose-400">
+                                <div className="flex items-center gap-1.5 font-bold text-[#C70D36] dark:text-rose-400">
                                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                                     <span>{isWindowError ? 'মেসেজ ডেলিভারি হয়নি (২৪ ঘণ্টা উইন্ডো শেষ)' : 'মেসেজ ডেলিভারি হয়নি (Meta Policy)'}</span>
                                 </div>
@@ -518,7 +518,7 @@ export const SwipeableMessageRow = ({
                                 </p>
                                 {isWindowError && (
                                     <div className="flex flex-wrap items-center gap-2 mt-1 pt-1.5 border-t border-rose-500/20 text-[10px]">
-                                        <span className="text-slate-300 font-semibold">বিকল্প সমাধান:</span>
+                                        <span className="text-[#374151] dark:text-[#CBD5E1] font-semibold">বিকল্প সমাধান:</span>
                                         <a
                                             href={metaInboxUrl}
                                             target="_blank"
@@ -584,7 +584,7 @@ export const SwipeableMessageRow = ({
                             <div
                                 className={`flex items-center gap-1 pt-1.5 mt-1 border-t select-none ${
                                     isCustomer
-                                        ? 'border-slate-700/60 justify-start'
+                                        ? 'border-[#D2D6E0] dark:border-[#262B3B]/60 justify-start'
                                         : 'border-white/15 justify-end'
                                 }`}
                             >
@@ -600,11 +600,11 @@ export const SwipeableMessageRow = ({
                                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium transition-all hover:scale-105 cursor-pointer shadow-xs ${
                                                 grp.hasReacted
                                                     ? isCustomer
-                                                        ? 'bg-indigo-600/40 text-indigo-200 border border-indigo-500/50'
-                                                        : 'bg-white/25 text-white border border-white/40'
+                                                        ? 'bg-[#E81140]/40 text-indigo-200 border border-[#FFC5D3] dark:border-[#E81140]/40'
+                                                        : 'bg-white/25 text-[#0C0E14] dark:text-white border border-white/40'
                                                     : isCustomer
-                                                    ? 'bg-slate-900/80 text-slate-300 hover:bg-slate-900 border border-slate-700/60'
-                                                    : 'bg-black/20 text-white/90 hover:bg-black/30 border border-white/20'
+                                                    ? 'bg-white/90 dark:bg-[#10131C]/80 text-[#374151] dark:text-[#CBD5E1] hover:bg-white dark:bg-[#10131C] border border-[#D2D6E0] dark:border-[#262B3B]/60'
+                                                    : 'bg-black/20 text-[#0C0E14] dark:text-white/90 hover:bg-black/30 border border-white/20'
                                             }`}
                                             title={`${grp.names.join(', ')} (${grp.hasReacted ? 'ক্লিক করে রিমুভ করুন' : 'ক্লিক করে রিঅ্যাক্ট দিন'})`}
                                         >
@@ -624,8 +624,8 @@ export const SwipeableMessageRow = ({
                                         }}
                                         className={`p-1 rounded-full transition-colors cursor-pointer ${
                                             isCustomer
-                                                ? 'text-slate-400 hover:text-amber-300 hover:bg-slate-700/50'
-                                                : 'text-indigo-200 hover:text-white hover:bg-white/10'
+                                                ? 'text-[#647084] dark:text-[#8B93A9] hover:text-amber-700 dark:text-amber-300 hover:bg-[#D2D6E0]/70 dark:hover:bg-[#262B3B]/50'
+                                                : 'text-indigo-200 hover:text-[#0C0E14] dark:hover:text-white hover:bg-white/10'
                                         }`}
                                         title="আরও রিঅ্যাকশন যোগ করুন"
                                     >
@@ -653,8 +653,8 @@ export const SwipeableMessageRow = ({
                             }}
                             className={`p-1.5 rounded-full transition-all cursor-pointer shadow-sm shrink-0 ${
                                 showReactionPicker
-                                    ? 'text-amber-400 bg-slate-800'
-                                    : 'text-slate-400 hover:text-amber-300 hover:bg-slate-800/80'
+                                    ? 'text-amber-700 dark:text-amber-400 bg-[#F4F5F7] dark:bg-[#171B26]'
+                                    : 'text-[#647084] dark:text-[#8B93A9] hover:text-amber-700 dark:text-amber-300 hover:bg-[#F4F5F7] dark:bg-[#171B26]/80'
                             }`}
                             title="রিঅ্যাক্ট দিন (React with Emoji)"
                         >
@@ -664,7 +664,7 @@ export const SwipeableMessageRow = ({
                         {showReactionPicker && (
                             <div
                                 onClick={(e) => e.stopPropagation()}
-                                className={`absolute -top-11 z-50 p-1 px-1.5 rounded-full bg-slate-900/95 border border-slate-700/80 shadow-2xl backdrop-blur-md flex items-center gap-1 animate-in zoom-in-95 duration-150 ${
+                                className={`absolute -top-11 z-50 p-1 px-1.5 rounded-full bg-white/95 dark:bg-[#10131C]/95 border border-[#D2D6E0] dark:border-[#262B3B]/80 shadow-2xl backdrop-blur-md flex items-center gap-1 animate-in zoom-in-95 duration-150 ${
                                     isCustomer ? 'left-0' : 'right-0'
                                 }`}
                             >
@@ -692,8 +692,8 @@ export const SwipeableMessageRow = ({
                                             }}
                                             className={`w-7 h-7 flex items-center justify-center rounded-full text-base transition-transform hover:scale-130 active:scale-95 cursor-pointer ${
                                                 isUserReacted
-                                                    ? 'bg-indigo-600/40 ring-1 ring-indigo-400'
-                                                    : 'hover:bg-slate-800'
+                                                    ? 'bg-[#E81140]/40 ring-1 ring-indigo-400'
+                                                    : 'hover:bg-[#E9EBF0] dark:hover:bg-[#171B26]'
                                             }`}
                                             title={`React with ${emoji}`}
                                         >
@@ -708,7 +708,7 @@ export const SwipeableMessageRow = ({
                     <button
                         type="button"
                         onClick={() => onReply(msg)}
-                        className="p-1.5 text-slate-400 hover:text-indigo-300 hover:bg-slate-800/80 rounded-full transition-all cursor-pointer shadow-sm shrink-0"
+                        className="p-1.5 text-[#647084] dark:text-[#8B93A9] hover:text-[#C70D36] dark:text-[#FF5D88] hover:bg-[#F4F5F7] dark:bg-[#171B26]/80 rounded-full transition-all cursor-pointer shadow-sm shrink-0"
                         title="মেসেজে রিপ্লাই করুন (Reply)"
                     >
                         <Reply className="w-3.5 h-3.5" />
@@ -719,13 +719,13 @@ export const SwipeableMessageRow = ({
                             onClick={handleCopyMessage}
                             className={`p-1.5 rounded-full transition-all cursor-pointer shadow-sm shrink-0 ${
                                 copied
-                                    ? 'text-emerald-400 bg-emerald-500/20'
-                                    : 'text-slate-400 hover:text-emerald-300 hover:bg-slate-800/80'
+                                    ? 'text-[#16A34A] dark:text-emerald-400 bg-emerald-500/20'
+                                    : 'text-[#647084] dark:text-[#8B93A9] hover:text-emerald-700 dark:text-emerald-300 hover:bg-[#F4F5F7] dark:bg-[#171B26]/80'
                             }`}
                             title={copied ? 'কপি হয়েছে (Copied!)' : 'মেসেজ কপি করুন (Copy)'}
                         >
                             {copied ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                <Check className="w-3.5 h-3.5 text-[#16A34A] dark:text-emerald-400" />
                             ) : (
                                 <Copy className="w-3.5 h-3.5" />
                             )}
@@ -735,9 +735,9 @@ export const SwipeableMessageRow = ({
             </div>
 
             {/* Timestamps & Delivery Status */}
-            <div className="flex items-center gap-1.5 mt-1 text-[10px] text-slate-400 px-1 select-none">
+            <div className="flex items-center gap-1.5 mt-1 text-[10px] text-[#647084] dark:text-[#8B93A9] px-1 select-none">
                 {isMod && (
-                    <span className="text-slate-400 font-medium">
+                    <span className="text-[#647084] dark:text-[#8B93A9] font-medium">
                         Sent by {senderName || (msg.metadata?.source === 'facebook_page_inbox' ? 'Facebook Page' : 'Moderator')} ·{' '}
                     </span>
                 )}
@@ -746,7 +746,7 @@ export const SwipeableMessageRow = ({
                 </span>
                 {msg.metadata?.tag_used && msg.metadata?.tag_used !== 'RESPONSE' && (
                     <span
-                        className="inline-flex items-center gap-1 text-[9px] text-emerald-400 font-mono bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20"
+                        className="inline-flex items-center gap-1 text-[9px] text-[#16A34A] dark:text-emerald-400 font-mono bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20"
                         title={`Sent with Meta Message Tag: ${msg.metadata.tag_used}`}
                     >
                         🏷️ {msg.metadata.tag_used}
@@ -755,13 +755,13 @@ export const SwipeableMessageRow = ({
                 {!isCustomer &&
                     (isFailed ? (
                         <span
-                            className="inline-flex items-center gap-1 text-rose-400 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/25 ml-1"
+                            className="inline-flex items-center gap-1 text-[#C70D36] dark:text-rose-400 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/25 ml-1"
                             title={msg.metadata?.error || 'Message delivery failed'}
                         >
-                            <AlertCircle className="w-3 h-3 text-rose-400" /> Delivery failed
+                            <AlertCircle className="w-3 h-3 text-[#C70D36] dark:text-rose-400" /> Delivery failed
                         </span>
                     ) : (
-                        <CheckCheck className="w-3 h-3 text-indigo-400" />
+                        <CheckCheck className="w-3 h-3 text-[#E81140] dark:text-[#FF5D88]" />
                     ))}
             </div>
         </div>

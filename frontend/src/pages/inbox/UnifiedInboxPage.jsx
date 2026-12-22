@@ -1384,7 +1384,7 @@ export const UnifiedInboxPage = () => {
                     className="mx-auto ring-2 ring-indigo-500/20"
                 />
                 <div className="mt-2">
-                    <h3 className="text-sm font-bold text-slate-100 flex items-center justify-center gap-1.5">
+                    <h3 className="text-sm font-bold text-[#0C0E14] dark:text-[#F4F5F7] flex items-center justify-center gap-1.5">
                         <span>{activeConversation?.customer?.name || 'Customer'}</span>
                         <button
                             type="button"
@@ -1394,13 +1394,13 @@ export const UnifiedInboxPage = () => {
                                 setEditingCustomer((prev) => !prev);
                             }}
                             title="Edit Customer"
-                            className="text-slate-400 hover:text-cyan-400 transition-colors p-1 rounded hover:bg-slate-800 cursor-pointer"
+                            className="text-[#647084] dark:text-[#8B93A9] hover:text-sky-700 dark:text-cyan-400 transition-colors p-1 rounded hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] cursor-pointer"
                         >
                             <Edit3 className="w-3.5 h-3.5" />
                         </button>
                     </h3>
                     {(activeConversation?.social_account?.name || activeConversation?.socialAccount?.name) && (
-                        <p className="text-xs text-cyan-400 font-semibold mt-0.5">
+                        <p className="text-xs text-sky-700 dark:text-cyan-400 font-semibold mt-0.5">
                             ({activeConversation?.social_account?.name || activeConversation?.socialAccount?.name})
                         </p>
                     )}
@@ -1408,51 +1408,51 @@ export const UnifiedInboxPage = () => {
                         <div className="mt-0.5">
                             <Link
                                 to={`/call-center/ip-call?phone=${encodeURIComponent(activeConversation.customer.phone)}`}
-                                className="inline-flex items-center gap-1.5 text-xs text-emerald-400 hover:text-emerald-300 font-mono font-bold hover:underline"
+                                className="inline-flex items-center gap-1.5 text-xs text-[#16A34A] dark:text-emerald-400 hover:text-emerald-700 dark:text-emerald-300 font-mono font-bold hover:underline"
                                 title="IP Calling ডায়ালারে কল দিন (ePBX)"
                             >
-                                <PhoneCall className="w-3 h-3 text-emerald-400" />
+                                <PhoneCall className="w-3 h-3 text-[#16A34A] dark:text-emerald-400" />
                                 <span>{activeConversation.customer.phone}</span>
                             </Link>
                         </div>
                     ) : (
-                        <p className="text-xs text-slate-400 mt-0.5">No phone recorded</p>
+                        <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-0.5">No phone recorded</p>
                     )}
                 </div>
             </div>
 
             {/* Inline Customer Edit Form */}
             {editingCustomer && (
-                <form onSubmit={handleSaveCustomer} className="p-3 bg-slate-900 border border-cyan-500/30 rounded-xl space-y-2.5">
+                <form onSubmit={handleSaveCustomer} className="p-3 bg-white dark:bg-[#10131C] border border-cyan-500/30 rounded-xl space-y-2.5">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-slate-200">Edit Customer Info</span>
+                        <span className="text-xs font-semibold text-[#171B26] dark:text-[#E9EBF0]">Edit Customer Info</span>
                         <button
                             type="button"
                             onClick={() => setEditingCustomer(false)}
-                            className="text-slate-400 hover:text-slate-200 text-xs px-1 cursor-pointer"
+                            className="text-[#647084] dark:text-[#8B93A9] hover:text-[#171B26] dark:text-[#E9EBF0] text-xs px-1 cursor-pointer"
                         >
                             ✕
                         </button>
                     </div>
                     <div>
-                        <label className="block text-[10px] font-medium text-slate-400 mb-1">Customer Name</label>
+                        <label className="block text-[10px] font-medium text-[#647084] dark:text-[#8B93A9] mb-1">Customer Name</label>
                         <input
                             type="text"
                             value={custEditName}
                             onChange={(e) => setCustEditName(e.target.value)}
                             placeholder="Enter real customer name"
-                            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-500"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#D2D6E0] dark:border-[#262B3B] rounded-lg px-2.5 py-1.5 text-xs text-[#0C0E14] dark:text-[#F4F5F7] focus:outline-none focus:border-cyan-500"
                             required
                         />
                     </div>
                     <div>
-                        <label className="block text-[10px] font-medium text-slate-400 mb-1">Phone Number</label>
+                        <label className="block text-[10px] font-medium text-[#647084] dark:text-[#8B93A9] mb-1">Phone Number</label>
                         <input
                             type="text"
                             value={custEditPhone}
                             onChange={(e) => setCustEditPhone(e.target.value)}
                             placeholder="01XXXXXXXXX"
-                            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-500"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#D2D6E0] dark:border-[#262B3B] rounded-lg px-2.5 py-1.5 text-xs text-[#0C0E14] dark:text-[#F4F5F7] focus:outline-none focus:border-cyan-500"
                         />
                     </div>
                     <div className="flex justify-end gap-2 pt-1">
@@ -1477,16 +1477,16 @@ export const UnifiedInboxPage = () => {
             )}
 
             {/* AI Human Takeover & Meta 24-Hour Window Control Section */}
-            <div className="space-y-2 border-t border-slate-800/80 pt-3">
+            <div className="space-y-2 border-t border-[#E2E5EC] dark:border-[#262B3B]/80 pt-3">
                 {/* 1. Human Takeover / AI Status Notice */}
                 {activeConversation.is_human_takeover && (
-                    <div className="p-2.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs text-amber-300 space-y-1.5 animate-fade-in shadow-sm">
+                    <div className="p-2.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs text-amber-700 dark:text-amber-300 space-y-1.5 animate-fade-in shadow-sm">
                         <div className="flex items-center justify-between gap-1.5">
                             <span className="flex items-center gap-1.5 font-bold truncate">
-                                <Bot className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                <Bot className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
                                 <span className="truncate">AI সাময়িক পজ (হিউম্যান টেকওভার সক্রিয়)</span>
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-mono font-bold uppercase shrink-0">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono font-bold uppercase shrink-0">
                                 Paused
                             </span>
                         </div>
@@ -1497,7 +1497,7 @@ export const UnifiedInboxPage = () => {
                             <button
                                 type="button"
                                 onClick={handleToggleTakeover}
-                                className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 hover:text-white border border-amber-500/30 text-[11px] font-bold cursor-pointer transition-colors"
+                                className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 hover:text-[#0C0E14] dark:hover:text-white border border-amber-500/30 text-[11px] font-bold cursor-pointer transition-colors"
                             >
                                 🤖 AI চালু করুন
                             </button>
@@ -1525,13 +1525,13 @@ export const UnifiedInboxPage = () => {
                     if (!isExpired) {
                         const remainingHours = Math.max(1, Math.round(24 - hoursElapsed));
                         return (
-                            <div className="p-2.5 bg-emerald-950/40 border border-emerald-500/25 rounded-xl text-xs text-emerald-300 space-y-1 shadow-sm">
+                            <div className="p-2.5 bg-emerald-950/40 border border-emerald-500/25 rounded-xl text-xs text-emerald-700 dark:text-emerald-300 space-y-1 shadow-sm">
                                 <div className="flex items-center justify-between gap-1.5">
                                     <span className="flex items-center gap-1.5 font-bold truncate">
                                         <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
                                         <span>মেটা ২৪ ঘণ্টা উইন্ডো সক্রিয়</span>
                                     </span>
-                                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold shrink-0">
+                                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono font-bold shrink-0">
                                         Active
                                     </span>
                                 </div>
@@ -1543,13 +1543,13 @@ export const UnifiedInboxPage = () => {
                     }
 
                     return (
-                        <div className="p-2.5 bg-amber-950/40 border border-amber-500/30 rounded-xl text-xs text-amber-300 space-y-2 animate-fade-in shadow-md">
+                        <div className="p-2.5 bg-amber-950/40 border border-amber-500/30 rounded-xl text-xs text-amber-700 dark:text-amber-300 space-y-2 animate-fade-in shadow-md">
                             <div className="flex items-center justify-between gap-1.5">
-                                <span className="flex items-center gap-1.5 font-bold text-amber-400 truncate">
+                                <span className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-400 truncate">
                                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                                     <span>২৪ ঘণ্টার উইন্ডো শেষ</span>
                                 </span>
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-mono font-bold shrink-0">
+                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono font-bold shrink-0">
                                     Expired
                                 </span>
                             </div>
@@ -1584,12 +1584,12 @@ export const UnifiedInboxPage = () => {
             </div>
 
             {/* Quick Lead Status Selector */}
-            <div className="space-y-1.5 border-t border-slate-800/80 pt-3">
-                <label className="text-xs font-semibold text-slate-300 block">Lead CRM Classification</label>
+            <div className="space-y-1.5 border-t border-[#E2E5EC] dark:border-[#262B3B]/80 pt-3">
+                <label className="text-xs font-semibold text-[#374151] dark:text-[#CBD5E1] block">Lead CRM Classification</label>
                 <select
                     value={activeConversation?.lead?.status || 'cold'}
                     onChange={(e) => handleLeadStatusChange(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 font-medium capitalize"
+                    className="w-full bg-white dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0] font-medium capitalize"
                 >
                     <option value="cold">Cold Lead (Browsing / Passive)</option>
                     <option value="warm">Warm Lead (Price / Size / Specs Inquired)</option>
@@ -1598,7 +1598,7 @@ export const UnifiedInboxPage = () => {
                     <option value="lost">Lost Lead (Declined / Cancelled)</option>
                 </select>
                 {activeConversation?.lead?.suggested_status && (
-                    <p className="text-[10px] text-violet-400 mt-1">
+                    <p className="text-[10px] text-[#C70D36] dark:text-[#FF5D88] mt-1">
                         AI Suggested: <span className="font-semibold uppercase">{activeConversation.lead.suggested_status}</span> ({(activeConversation.lead.confidence * 100).toFixed(0)}% confidence)
                     </p>
                 )}
@@ -1606,16 +1606,16 @@ export const UnifiedInboxPage = () => {
 
             {/* Mapped Product Context */}
             {activeConversation?.lead?.related_product && (
-                <div className="border border-slate-800 rounded-xl p-3 bg-slate-900/60 space-y-1.5">
-                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+                <div className="border border-[#E2E5EC] dark:border-[#262B3B] rounded-xl p-3 bg-[#F8F9FB] dark:bg-[#10131C]/60 space-y-1.5">
+                    <span className="text-[10px] font-semibold text-[#647084] dark:text-[#8B93A9] uppercase tracking-wider block">
                         Inquired Product
                     </span>
-                    <p className="text-xs font-bold text-slate-200">
+                    <p className="text-xs font-bold text-[#171B26] dark:text-[#E9EBF0]">
                         {activeConversation.lead.related_product.name}
                     </p>
-                    <div className="flex items-center justify-between text-xs text-slate-400 pt-1">
+                    <div className="flex items-center justify-between text-xs text-[#647084] dark:text-[#8B93A9] pt-1">
                         <span>Verified Price:</span>
-                        <span className="font-semibold text-emerald-400">
+                        <span className="font-semibold text-[#16A34A] dark:text-emerald-400">
                             {activeConversation.lead.related_product.selling_price} BDT
                         </span>
                     </div>
@@ -1623,7 +1623,7 @@ export const UnifiedInboxPage = () => {
             )}
 
             {/* Quick Action Buttons */}
-            <div className="space-y-2 border-t border-slate-800/80 pt-3">
+            <div className="space-y-2 border-t border-[#E2E5EC] dark:border-[#262B3B]/80 pt-3">
                 <Button
                     variant="secondary"
                     size="sm"
@@ -1636,8 +1636,8 @@ export const UnifiedInboxPage = () => {
             </div>
 
             {/* Tags */}
-            <div className="border-t border-slate-800/80 pt-3 space-y-2">
-                <span className="text-xs font-semibold text-slate-300 block">Conversation Tags</span>
+            <div className="border-t border-[#E2E5EC] dark:border-[#262B3B]/80 pt-3 space-y-2">
+                <span className="text-xs font-semibold text-[#374151] dark:text-[#CBD5E1] block">Conversation Tags</span>
                 <div className="flex flex-wrap gap-1.5">
                     {activeConversation?.tags?.map((t) => (
                         <Badge key={t.id} variant="neutral" size="xs">
@@ -1652,19 +1652,19 @@ export const UnifiedInboxPage = () => {
     return (
         <div
             ref={containerRef}
-            className="w-full h-full flex-1 flex flex-col md:flex-row bg-slate-900 border-0 md:border border-slate-800 rounded-none md:rounded-2xl overflow-hidden shadow-2xl relative min-h-0"
+            className="w-full h-full flex-1 flex flex-col md:flex-row bg-white dark:bg-[#10131C] border-0 md:border border-[#E2E5EC] dark:border-[#262B3B] rounded-none md:rounded-2xl overflow-hidden shadow-2xl relative min-h-0"
         >
             {/* COLUMN 1: Conversation List (Left Panel - Resizable & Slimmer) */}
             {(!isMobile || mobileView === 'list') && (
                 <div
                     style={isMobile ? undefined : { width: `${leftWidth}px` }}
-                    className="flex flex-col w-full md:w-auto border-r border-slate-800 bg-slate-950/60 shrink-0 relative transition-none h-full min-h-0 overflow-hidden"
+                    className="flex flex-col w-full md:w-auto border-r border-[#E2E5EC] dark:border-[#262B3B] bg-[#F8F9FB] dark:bg-[#0C0E14]/60 shrink-0 relative transition-none h-full min-h-0 overflow-hidden"
                 >
                 {/* Search & Platform Filter */}
-                <div className="p-3 border-b border-slate-800 space-y-2">
+                <div className="p-3 border-b border-[#E2E5EC] dark:border-[#262B3B] space-y-2">
                     <div className="flex items-center gap-1.5">
                         <div className="relative flex-1">
-                            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <Search className="w-3.5 h-3.5 text-[#647084] dark:text-[#8B93A9] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                                 ref={searchInputRef}
                                 type="text"
@@ -1677,7 +1677,7 @@ export const UnifiedInboxPage = () => {
                                         fetchConversations(false, true, searchQuery);
                                     }
                                 }}
-                                className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-8 py-1.5 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-indigo-500 transition-colors"
+                                className="w-full bg-white dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg pl-8 pr-8 py-1.5 text-xs text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] dark:placeholder-slate-400 focus:outline-none focus:border-[#E81140] transition-colors"
                             />
                             {searchQuery && (
                                 <button
@@ -1687,7 +1687,7 @@ export const UnifiedInboxPage = () => {
                                         searchInputRef.current?.focus();
                                         fetchConversations(false, true, '');
                                     }}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 rounded-md transition-colors cursor-pointer"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white p-1 rounded-md transition-colors cursor-pointer"
                                     title="Clear search and show all inbox"
                                 >
                                     <X className="w-3.5 h-3.5" />
@@ -1699,9 +1699,9 @@ export const UnifiedInboxPage = () => {
                             onClick={handleSyncNames}
                             disabled={syncingNames}
                             title="Sync Customer Real Names from Facebook"
-                            className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-cyan-400 transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+                            className="p-1.5 rounded-lg border border-[#E2E5EC] dark:border-[#262B3B] bg-white dark:bg-[#10131C] hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] text-[#647084] dark:text-[#8B93A9] hover:text-sky-700 dark:text-cyan-400 transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
                         >
-                            <Users className={`w-3.5 h-3.5 ${syncingNames ? 'animate-spin text-cyan-400' : ''}`} />
+                            <Users className={`w-3.5 h-3.5 ${syncingNames ? 'animate-spin text-sky-700 dark:text-cyan-400' : ''}`} />
                         </button>
                     </div>
 
@@ -1709,7 +1709,7 @@ export const UnifiedInboxPage = () => {
                         <button
                             onClick={() => setPlatformFilter('')}
                             className={`flex-1 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                                !platformFilter ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
+                                !platformFilter ? 'bg-[#F4F5F7] dark:bg-[#171B26] text-[#0C0E14] dark:text-white' : 'text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white'
                             }`}
                         >
                             All
@@ -1717,7 +1717,7 @@ export const UnifiedInboxPage = () => {
                         <button
                             onClick={() => setPlatformFilter('facebook_page')}
                             className={`flex-1 py-1 text-[11px] font-medium rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                                platformFilter === 'facebook_page' ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30' : 'text-slate-400 hover:text-white'
+                                platformFilter === 'facebook_page' ? 'bg-blue-600/20 text-blue-700 dark:text-blue-400 border border-blue-500/30' : 'text-[#647084] dark:text-[#8B93A9] hover:text-white'
                             }`}
                         >
                             <Facebook className="w-3 h-3" /> FB
@@ -1725,7 +1725,7 @@ export const UnifiedInboxPage = () => {
                         <button
                             onClick={() => setPlatformFilter('instagram_business')}
                             className={`flex-1 py-1 text-[11px] font-medium rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                                platformFilter === 'instagram_business' ? 'bg-pink-600/20 text-pink-400 border border-pink-500/30' : 'text-slate-400 hover:text-white'
+                                platformFilter === 'instagram_business' ? 'bg-pink-600/20 text-pink-400 border border-pink-500/30' : 'text-[#647084] dark:text-[#8B93A9] hover:text-white'
                             }`}
                         >
                             <Instagram className="w-3 h-3" /> IG
@@ -1733,7 +1733,7 @@ export const UnifiedInboxPage = () => {
                         <button
                             onClick={() => setPlatformFilter('whatsapp_cloud')}
                             className={`flex-1 py-1 text-[11px] font-medium rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                                platformFilter === 'whatsapp_cloud' ? 'bg-emerald-600/20 text-emerald-400 border border-emerald-500/30' : 'text-slate-400 hover:text-white'
+                                platformFilter === 'whatsapp_cloud' ? 'bg-emerald-600/20 text-[#16A34A] dark:text-emerald-400 border border-emerald-500/30' : 'text-[#647084] dark:text-[#8B93A9] hover:text-white'
                             }`}
                         >
                             <PhoneCall className="w-3 h-3" /> WA
@@ -1741,7 +1741,7 @@ export const UnifiedInboxPage = () => {
                     </div>
 
                     {/* Filter Tabs */}
-                    <div className="flex gap-1 overflow-x-auto pb-1 text-[10px] text-slate-400">
+                    <div className="flex gap-1 overflow-x-auto pb-1 text-[10px] text-[#647084] dark:text-[#8B93A9]">
                         {['all', 'unread', 'assigned_to_me', 'unassigned', 'human_takeover'].map((tab) => {
                             const unreadTabCount = conversations.filter(c => (c.unread_count || 0) > 0).length;
                             return (
@@ -1750,13 +1750,13 @@ export const UnifiedInboxPage = () => {
                                     onClick={() => setFilterTab(tab)}
                                     className={`px-2.5 py-1 rounded-full capitalize whitespace-nowrap cursor-pointer flex items-center gap-1.5 transition-colors ${
                                         filterTab === tab
-                                            ? 'bg-indigo-600 text-white font-bold shadow-sm'
-                                            : 'hover:bg-slate-800 text-slate-400 hover:text-slate-200'
+                                            ? 'bg-[#E81140] text-white font-bold shadow-sm'
+                                            : 'hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] text-[#647084] dark:text-[#8B93A9] hover:text-[#171B26] dark:text-[#E9EBF0]'
                                     }`}
                                 >
                                     {tab.replace(/_/g, ' ')}
                                     {tab === 'unread' && unreadTabCount > 0 && (
-                                        <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-bold">
+                                        <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-[#0C0E14] dark:text-white text-[9px] font-bold">
                                             {unreadTabCount}
                                         </span>
                                     )}
@@ -1769,12 +1769,12 @@ export const UnifiedInboxPage = () => {
                 {/* Conversation Items List (Infinite Scroll) */}
                 <div
                     onScroll={handleConversationListScroll}
-                    className="flex-1 overflow-y-auto divide-y divide-slate-800/40 min-h-0 overscroll-contain scroll-smooth"
+                    className="flex-1 overflow-y-auto divide-y divide-[#E2E5EC] dark:divide-[#262B3B]/40 min-h-0 overscroll-contain scroll-smooth"
                 >
                     {loadingList ? (
-                        <div className="p-8 text-center text-xs text-slate-400">Loading inbox...</div>
+                        <div className="p-8 text-center text-xs text-[#647084] dark:text-[#8B93A9]">Loading inbox...</div>
                     ) : conversations.length === 0 ? (
-                        <div className="p-8 text-center text-xs text-slate-400 space-y-2">
+                        <div className="p-8 text-center text-xs text-[#647084] dark:text-[#8B93A9] space-y-2">
                             <p>No conversations found.</p>
                             {(filterTab !== 'all' || platformFilter || searchQuery) && (
                                 <button
@@ -1784,7 +1784,7 @@ export const UnifiedInboxPage = () => {
                                         setPlatformFilter('');
                                         setSearchQuery('');
                                     }}
-                                    className="inline-block text-indigo-400 hover:text-indigo-300 underline cursor-pointer text-[11px]"
+                                    className="inline-block text-[#E81140] dark:text-[#FF5D88] hover:text-[#C70D36] dark:text-[#FF5D88] underline cursor-pointer text-[11px]"
                                 >
                                     ফিল্টার ক্লিয়ার করে সব কনভারসেশন দেখুন
                                 </button>
@@ -1819,10 +1819,10 @@ export const UnifiedInboxPage = () => {
                                     }}
                                     className={`p-2.5 flex items-start gap-2.5 transition-all cursor-pointer relative ${
                                         isSelected
-                                            ? 'bg-indigo-950/60 border-l-[3.5px] border-indigo-500 shadow-sm'
+                                            ? 'bg-indigo-950/60 border-l-[3.5px] border-[#E81140] shadow-sm'
                                             : isUnread
-                                            ? 'bg-slate-900/95 hover:bg-slate-850 border-l-[3.5px] border-indigo-400 shadow-sm'
-                                            : 'border-l-[3.5px] border-transparent hover:bg-slate-900/50 opacity-85 hover:opacity-100'
+                                            ? 'bg-[#FFF1F4]/70 dark:bg-[#171B26] hover:bg-[#FFE0E7]/60 dark:hover:bg-[#1E2433] border-l-[3.5px] border-[#E81140] shadow-sm'
+                                            : 'border-l-[3.5px] border-transparent hover:bg-[#F8F9FB] dark:bg-[#10131C]/50 opacity-85 hover:opacity-100'
                                     }`}
                                 >
                                     <div className="relative shrink-0">
@@ -1832,7 +1832,7 @@ export const UnifiedInboxPage = () => {
                                             size="sm"
                                         />
                                         <span
-                                            className={`absolute -bottom-1 -right-1 p-0.5 rounded-full text-white ${
+                                            className={`absolute -bottom-1 -right-1 p-0.5 rounded-full text-[#0C0E14] dark:text-white ${
                                                 isFB ? 'bg-blue-600' : isIG ? 'bg-pink-600' : 'bg-emerald-600'
                                             }`}
                                         >
@@ -1846,21 +1846,21 @@ export const UnifiedInboxPage = () => {
                                                 {isUnread && (
                                                     <span className="w-2 h-2 rounded-full bg-indigo-400 ring-2 ring-indigo-400/40 animate-pulse shrink-0" title="Unread Message" />
                                                 )}
-                                                <span className={`text-xs truncate ${isUnread ? 'font-bold text-white' : 'font-medium text-slate-300'}`}>
+                                                <span className={`text-xs truncate ${isUnread ? 'font-bold text-[#0C0E14] dark:text-white' : 'font-medium text-[#374151] dark:text-[#CBD5E1]'}`}>
                                                     {customerName}
                                                 </span>
                                                 {pageName && (
-                                                    <span className="text-[11px] font-semibold text-cyan-400 shrink-0">
+                                                    <span className="text-[11px] font-semibold text-sky-700 dark:text-cyan-400 shrink-0">
                                                         ({pageName})
                                                     </span>
                                                 )}
                                             </div>
-                                            <span className={`text-[10px] shrink-0 ${isUnread ? 'font-bold text-indigo-400' : 'text-slate-400'}`}>
+                                            <span className={`text-[10px] shrink-0 ${isUnread ? 'font-bold text-[#E81140] dark:text-[#FF5D88]' : 'text-[#647084] dark:text-[#8B93A9]'}`}>
                                                 {c.last_message_at ? new Date(c.last_message_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                                             </span>
                                         </div>
 
-                                        <p className={`text-[11px] truncate mt-0.5 ${isUnread ? 'font-semibold text-slate-100' : 'font-normal text-slate-400'}`}>
+                                        <p className={`text-[11px] truncate mt-0.5 ${isUnread ? 'font-semibold text-[#0C0E14] dark:text-[#F4F5F7]' : 'font-normal text-[#647084] dark:text-[#8B93A9]'}`}>
                                             {c.latest_message?.text || 'No messages yet'}
                                         </p>
 
@@ -1897,24 +1897,24 @@ export const UnifiedInboxPage = () => {
 
                     {/* Infinite Scroll Bottom Spinner & Status */}
                     {loadingMoreConversations && (
-                        <div className="p-3 text-center text-xs text-indigo-400 flex items-center justify-center gap-2 bg-slate-950/40">
-                            <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
+                        <div className="p-3 text-center text-xs text-[#E81140] dark:text-[#FF5D88] flex items-center justify-center gap-2 bg-[#F8F9FB] dark:bg-[#0C0E14]/40">
+                            <Loader2 className="w-4 h-4 animate-spin text-[#E81140] dark:text-[#FF5D88]" />
                             <span>Loading more conversations...</span>
                         </div>
                     )}
                     {hasMoreConversations && !loadingMoreConversations && conversations.length >= 30 && (
-                        <div className="p-2 text-center bg-slate-950/40">
+                        <div className="p-2 text-center bg-[#F8F9FB] dark:bg-[#0C0E14]/40">
                             <button
                                 type="button"
                                 onClick={loadMoreConversations}
-                                className="text-[11px] text-indigo-400 hover:text-indigo-300 py-1 px-3 rounded hover:bg-slate-850 transition"
+                                className="text-[11px] text-[#E81140] dark:text-[#FF5D88] hover:text-[#C70D36] py-1 px-3 rounded hover:bg-[#FFF1F4] dark:hover:bg-[#171B26] transition"
                             >
                                 Load more conversations...
                             </button>
                         </div>
                     )}
                     {!hasMoreConversations && conversations.length > 20 && (
-                        <div className="p-3 text-center text-[11px] text-slate-500 bg-slate-950/40">
+                        <div className="p-3 text-center text-[11px] text-[#647084] dark:text-[#8B93A9] bg-[#F8F9FB] dark:bg-[#0C0E14]/40">
                             ✓ All {conversations.length} conversations loaded
                         </div>
                     )}
@@ -1926,12 +1926,12 @@ export const UnifiedInboxPage = () => {
             {!isMobile && (
                 <div
                     onMouseDown={() => setIsDraggingLeft(true)}
-                    className={`hidden md:flex w-2 hover:w-2.5 bg-slate-950/90 hover:bg-indigo-500/70 cursor-col-resize items-center justify-center transition-colors group shrink-0 z-10 border-x border-slate-800/80 ${
-                        isDraggingLeft ? 'bg-indigo-500 w-2.5' : ''
+                    className={`hidden md:flex w-2 hover:w-2.5 bg-[#F4F5F7] dark:bg-[#0C0E14]/90 hover:bg-[#C70D36]/70 cursor-col-resize items-center justify-center transition-colors group shrink-0 z-10 border-x border-[#E2E5EC] dark:border-[#262B3B]/80 ${
+                        isDraggingLeft ? 'bg-[#E81140] w-2.5' : ''
                     }`}
                     title="Drag to resize customer list (মাউস দিয়ে টেনে বড়-ছোট করুন)"
                 >
-                    <div className="w-0.5 h-7 bg-slate-700 group-hover:bg-white rounded-full transition-colors" />
+                    <div className="w-0.5 h-7 bg-[#E9EBF0] dark:bg-[#262B3B] group-hover:bg-white rounded-full transition-colors" />
                 </div>
             )}
 
@@ -1940,14 +1940,14 @@ export const UnifiedInboxPage = () => {
                 <div
                     onTouchStart={handleChatTouchStart}
                     onTouchEnd={handleChatTouchEnd}
-                    className="flex-1 flex flex-col min-w-0 bg-slate-900 h-full min-h-0 overflow-hidden"
+                    className="flex-1 flex flex-col min-w-0 bg-white dark:bg-[#10131C] h-full min-h-0 overflow-hidden"
                 >
                 {activeConversation ? (
                     <>
                         {/* Conversation Header */}
-                        <div className="h-12 md:h-14 px-2 md:px-4 border-b border-slate-800 flex items-center bg-slate-950/70 shrink-0 gap-2 relative">
+                        <div className="h-12 md:h-14 px-2 md:px-4 border-b border-[#E2E5EC] dark:border-[#262B3B] flex items-center bg-[#F4F5F7] dark:bg-[#0C0E14]/70 shrink-0 gap-2 relative">
                             {/* Pinned / Fixed Left: Mobile Back Button */}
-                            <div className="md:hidden shrink-0 flex items-center pr-2 border-r border-slate-800/80 z-20">
+                            <div className="md:hidden shrink-0 flex items-center pr-2 border-r border-[#E2E5EC] dark:border-[#262B3B]/80 z-20">
                                 <button
                                     type="button"
                                     onClick={handleBackToList}
@@ -1956,9 +1956,9 @@ export const UnifiedInboxPage = () => {
                                         handleBackToList();
                                     }}
                                     title="Back to conversation list"
-                                    className="flex items-center gap-1.5 px-2 py-1 text-xs font-bold text-slate-100 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 active:scale-95 border border-slate-700/90 rounded-lg shrink-0 cursor-pointer shadow-sm select-none touch-manipulation"
+                                    className="flex items-center gap-1.5 px-2 py-1 text-xs font-bold text-[#0C0E14] dark:text-[#F4F5F7] bg-[#F4F5F7] dark:bg-[#171B26] hover:bg-[#D2D6E0]/70 dark:hover:bg-[#262B3B] active:bg-slate-600 active:scale-95 border border-[#D2D6E0] dark:border-[#262B3B]/90 rounded-lg shrink-0 cursor-pointer shadow-sm select-none touch-manipulation"
                                 >
-                                    <ArrowLeft className="w-4 h-4 text-indigo-400 shrink-0" />
+                                    <ArrowLeft className="w-4 h-4 text-[#E81140] dark:text-[#FF5D88] shrink-0" />
                                     <span>Chats</span>
                                 </button>
                             </div>
@@ -1974,7 +1974,7 @@ export const UnifiedInboxPage = () => {
                                             size="sm"
                                         />
                                         <span
-                                            className={`absolute -bottom-0.5 -right-0.5 p-0.5 rounded-full text-white text-[8px] ${
+                                            className={`absolute -bottom-0.5 -right-0.5 p-0.5 rounded-full text-[#0C0E14] dark:text-white text-[8px] ${
                                                 activeConversation.platform === 'facebook_page'
                                                     ? 'bg-blue-600'
                                                     : activeConversation.platform === 'instagram_business'
@@ -1993,23 +1993,23 @@ export const UnifiedInboxPage = () => {
                                     </div>
                                     <div className="shrink-0 max-w-[140px] xs:max-w-[180px] sm:max-w-xs">
                                         <div className="flex items-center gap-1.5 min-w-0">
-                                            <h2 className="text-xs md:text-sm font-bold text-white truncate">
+                                            <h2 className="text-xs md:text-sm font-bold text-[#0C0E14] dark:text-white truncate">
                                                 {activeConversation.customer?.name || 'Customer'}
                                             </h2>
                                             {(activeConversation.social_account?.name || activeConversation.socialAccount?.name) && (
-                                                <span className="text-[10px] md:text-xs font-semibold text-cyan-400 shrink-0 truncate hidden xs:inline">
+                                                <span className="text-[10px] md:text-xs font-semibold text-sky-700 dark:text-cyan-400 shrink-0 truncate hidden xs:inline">
                                                     ({activeConversation.social_account?.name || activeConversation.socialAccount?.name})
                                                 </span>
                                             )}
                                         </div>
-                                        <span className="text-[10px] text-slate-400 truncate block">
+                                        <span className="text-[10px] text-[#647084] dark:text-[#8B93A9] truncate block">
                                             Assigned: {activeConversation.assigned_user?.name || 'Unassigned'}
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Divider */}
-                                <div className="h-5 w-px bg-slate-800 shrink-0" />
+                                <div className="h-5 w-px bg-[#F4F5F7] dark:bg-[#171B26] shrink-0" />
 
                                 {/* Action Buttons: Guaranteed No Overlap with shrink-0 and whitespace-nowrap */}
                                 <div className="flex items-center gap-1.5 shrink-0">
@@ -2018,9 +2018,9 @@ export const UnifiedInboxPage = () => {
                                         onClick={handleSyncConversation}
                                         disabled={syncingConversation}
                                         title="Sync with Facebook / Refresh"
-                                        className="p-1.5 text-slate-400 hover:text-white rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 transition-colors shrink-0 cursor-pointer disabled:opacity-50"
+                                        className="p-1.5 text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white rounded-lg bg-white dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B] hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                                     >
-                                        <RefreshCw className={`w-3.5 h-3.5 ${syncingConversation ? 'animate-spin text-cyan-400' : ''}`} />
+                                        <RefreshCw className={`w-3.5 h-3.5 ${syncingConversation ? 'animate-spin text-sky-700 dark:text-cyan-400' : ''}`} />
                                     </button>
 
                                     <button
@@ -2028,9 +2028,9 @@ export const UnifiedInboxPage = () => {
                                         onClick={handleSyncNames}
                                         disabled={syncingNames}
                                         title="Sync Real Customer Names from Facebook"
-                                        className="p-1.5 text-slate-400 hover:text-cyan-400 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 transition-colors shrink-0 cursor-pointer disabled:opacity-50"
+                                        className="p-1.5 text-[#647084] dark:text-[#8B93A9] hover:text-sky-700 dark:text-cyan-400 rounded-lg bg-white dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B] hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] transition-colors shrink-0 cursor-pointer disabled:opacity-50"
                                     >
-                                        <Users className={`w-3.5 h-3.5 ${syncingNames ? 'animate-spin text-cyan-400' : ''}`} />
+                                        <Users className={`w-3.5 h-3.5 ${syncingNames ? 'animate-spin text-sky-700 dark:text-cyan-400' : ''}`} />
                                     </button>
 
                                     <button
@@ -2039,8 +2039,8 @@ export const UnifiedInboxPage = () => {
                                         title={activeConversation.is_human_takeover ? 'Switch to AI Auto-Reply' : 'Take over as Human Moderator'}
                                         className={`px-2 py-1 text-[11px] font-semibold rounded-lg border transition-colors flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap ${
                                             activeConversation.is_human_takeover
-                                                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                                                : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+                                                ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                                                : 'bg-[#FFE0E7] dark:bg-[#E81140]/20 text-[#C70D36] dark:text-[#FF5D88] border-[#FFC5D3] dark:border-[#E81140]/40'
                                         }`}
                                     >
                                         <Bot className="w-3.5 h-3.5 shrink-0" />
@@ -2054,16 +2054,16 @@ export const UnifiedInboxPage = () => {
                                         title="Customer Details & CRM"
                                         className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap ${
                                             mobileCrmExpanded
-                                                ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                                                : 'bg-slate-900 text-slate-300 border-slate-800 hover:text-white'
+                                                ? 'bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border-cyan-500/40'
+                                                : 'bg-white dark:bg-[#10131C] text-[#374151] dark:text-[#CBD5E1] border-[#E2E5EC] dark:border-[#262B3B] hover:text-[#0C0E14] dark:hover:text-white'
                                         }`}
                                     >
-                                        <User className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                                        <User className="w-3.5 h-3.5 text-sky-700 dark:text-cyan-400 shrink-0" />
                                         <span>CRM</span>
                                         {mobileCrmExpanded ? (
-                                            <ChevronUp className="w-3 h-3 text-cyan-400 shrink-0" />
+                                            <ChevronUp className="w-3 h-3 text-sky-700 dark:text-cyan-400 shrink-0" />
                                         ) : (
-                                            <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
+                                            <ChevronDown className="w-3 h-3 text-[#647084] dark:text-[#8B93A9] shrink-0" />
                                         )}
                                     </button>
 
@@ -2073,7 +2073,7 @@ export const UnifiedInboxPage = () => {
                                         onClick={() => setShowRightPanel((prev) => !prev)}
                                         icon={showRightPanel ? PanelRightClose : PanelRightOpen}
                                         title={showRightPanel ? 'Hide Details Panel (Expand Chat)' : 'Show Customer Details'}
-                                        className="hidden md:flex text-slate-400 hover:text-white shrink-0 whitespace-nowrap"
+                                        className="hidden md:flex text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white shrink-0 whitespace-nowrap"
                                     >
                                         {showRightPanel ? 'Hide Details' : 'Details'}
                                     </Button>
@@ -2085,7 +2085,7 @@ export const UnifiedInboxPage = () => {
                         {(activeConversation.social_account?.status === 'expired' || activeConversation.social_account?.last_error) && (
                             <div className="bg-rose-950/70 border-b border-rose-500/40 px-4 py-2.5 flex items-center justify-between text-xs text-rose-200 animate-fade-in shadow-inner">
                                 <div className="flex items-center gap-2">
-                                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                                    <AlertCircle className="w-4 h-4 text-[#C70D36] dark:text-rose-400 shrink-0" />
                                     <span>
                                         <strong>Facebook Page Token Expired:</strong> ড্যাশবোর্ড থেকে রিপ্লাই গ্রাহকের ফেসবুক মেসেঞ্জারে যাচ্ছে না। দয়া করে নতুন পেইজ টোকেন আপডেট করুন।
                                     </span>
@@ -2110,7 +2110,7 @@ export const UnifiedInboxPage = () => {
                             className="flex-1 px-2.5 pt-1.5 pb-3 md:px-5 md:pt-2 md:pb-4 overflow-y-auto space-y-2 md:space-y-2.5 min-h-0 overscroll-contain scroll-smooth"
                         >
                             {loadingThread ? (
-                                <div className="py-20 text-center text-xs text-slate-400">Loading conversation...</div>
+                                <div className="py-20 text-center text-xs text-[#647084] dark:text-[#8B93A9]">Loading conversation...</div>
                             ) : (
                                 sortedMessages.map((msg) => {
                                     const isCustomer = msg.sender_type === 'customer';
@@ -2122,7 +2122,7 @@ export const UnifiedInboxPage = () => {
 
                                     if (isNote) {
                                         return (
-                                            <div key={msg.id} className="mx-auto max-w-lg p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300">
+                                            <div key={msg.id} className="mx-auto max-w-lg p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300">
                                                 <span className="font-semibold block mb-0.5">
                                                     Internal Team Note{senderName ? ` (by ${senderName})` : ''}:
                                                 </span>
@@ -2157,20 +2157,20 @@ export const UnifiedInboxPage = () => {
                         {/* AI Suggested Response Pill Box */}
                         {suggestedData && (
                             <div className="mx-4 mb-2 p-3 bg-violet-950/40 border border-violet-500/30 rounded-xl text-xs space-y-1.5 animate-fade-in">
-                                <div className="flex items-center justify-between text-violet-300">
+                                <div className="flex items-center justify-between text-[#C70D36] dark:text-[#FF98B2]">
                                     <span className="font-semibold flex items-center gap-1.5">
                                         <Sparkles className="w-3.5 h-3.5" /> OpenAI Suggested Contextual Draft
                                     </span>
-                                    <span className="text-[10px] text-violet-400">
+                                    <span className="text-[10px] text-[#C70D36] dark:text-[#FF5D88]">
                                         Confidence: {Math.round((suggestedData.confidence || 0.95) * 100)}% · Intent: {suggestedData.intent}
                                     </span>
                                 </div>
-                                <p className="text-slate-300 italic">{suggestedData.suggested_reply}</p>
+                                <p className="text-[#374151] dark:text-[#CBD5E1] italic">{suggestedData.suggested_reply}</p>
                                 <div className="flex items-center gap-2 pt-1">
                                     <button
                                         type="button"
                                         onClick={() => setReplyText(suggestedData.suggested_reply)}
-                                        className="text-[11px] font-medium text-indigo-400 hover:text-indigo-300 underline cursor-pointer"
+                                        className="text-[11px] font-medium text-[#E81140] dark:text-[#FF5D88] hover:text-[#C70D36] dark:text-[#FF5D88] underline cursor-pointer"
                                     >
                                         Apply to Composer
                                     </button>
@@ -2178,7 +2178,7 @@ export const UnifiedInboxPage = () => {
                                     <button
                                         type="button"
                                         onClick={() => setSuggestedData(null)}
-                                        className="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer"
+                                        className="text-[11px] text-[#647084] dark:text-[#8B93A9] hover:text-[#171B26] dark:text-[#E9EBF0] cursor-pointer"
                                     >
                                         Dismiss
                                     </button>
@@ -2187,7 +2187,7 @@ export const UnifiedInboxPage = () => {
                         )}
 
                         {/* Message Composer Area */}
-                        <div className="p-2.5 md:p-4 border-t border-slate-800 bg-slate-950/95 shrink-0 z-10">
+                        <div className="p-2.5 md:p-4 border-t border-[#E2E5EC] dark:border-[#262B3B] bg-[#F4F5F7] dark:bg-[#0C0E14]/95 shrink-0 z-10">
                             <form onSubmit={handleSendMessage} className="space-y-1.5 md:space-y-2">
                                 <div className="flex items-center justify-between text-xs">
                                     <div className="flex items-center gap-1.5 md:gap-3 overflow-x-auto pb-0.5 max-w-full">
@@ -2198,7 +2198,7 @@ export const UnifiedInboxPage = () => {
                                             loading={suggesting}
                                             onClick={handleAiSuggest}
                                             icon={Sparkles}
-                                            className="text-violet-400 border-violet-500/30 hover:bg-violet-500/10 shrink-0 text-[11px]"
+                                            className="text-[#C70D36] dark:text-[#FF5D88] border-violet-500/30 hover:bg-violet-500/10 shrink-0 text-[11px]"
                                         >
                                             AI Suggest
                                         </Button>
@@ -2209,7 +2209,7 @@ export const UnifiedInboxPage = () => {
                                             size="xs"
                                             onClick={() => setSavedMsgModalOpen(true)}
                                             icon={Bookmark}
-                                            className="text-indigo-400 border-indigo-500/30 hover:bg-indigo-500/10 cursor-pointer font-medium shrink-0 text-[11px]"
+                                            className="text-[#E81140] dark:text-[#FF5D88] border-[#FFC5D3] dark:border-[#E81140]/30 hover:bg-[#C70D36]/10 cursor-pointer font-medium shrink-0 text-[11px]"
                                             title="Choose from Saved SMS & Quick Replies"
                                         >
                                             Saved Msg
@@ -2221,7 +2221,7 @@ export const UnifiedInboxPage = () => {
                                             size="xs"
                                             onClick={() => setMediaPickerOpen(true)}
                                             icon={FolderOpen}
-                                            className="text-amber-400 border-amber-500/30 hover:bg-amber-500/10 cursor-pointer font-semibold shrink-0 text-[11px]"
+                                            className="text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/10 cursor-pointer font-semibold shrink-0 text-[11px]"
                                             title="Browse Media Library (Uploads, Images, Videos, Audio)"
                                         >
                                             Media (ছবি/ভিডিও)
@@ -2233,7 +2233,7 @@ export const UnifiedInboxPage = () => {
                                             size="xs"
                                             onClick={() => fileInputRef.current?.click()}
                                             icon={Paperclip}
-                                            className="text-cyan-400 border-cyan-500/30 hover:bg-cyan-500/10 cursor-pointer font-medium shrink-0 text-[11px]"
+                                            className="text-sky-700 dark:text-cyan-400 border-cyan-500/30 hover:bg-cyan-500/10 cursor-pointer font-medium shrink-0 text-[11px]"
                                             title="Attach File (Image, Video, Audio, PDF, Document)"
                                         >
                                             File
@@ -2253,19 +2253,19 @@ export const UnifiedInboxPage = () => {
                                                 size="xs"
                                                 onClick={startRecording}
                                                 icon={Mic}
-                                                className="text-rose-400 border-rose-500/30 hover:bg-rose-500/10 cursor-pointer font-medium shrink-0 text-[11px]"
+                                                className="text-[#C70D36] dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/10 cursor-pointer font-medium shrink-0 text-[11px]"
                                                 title="Record Voice Note"
                                             >
                                                 Voice
                                             </Button>
                                         ) : null}
 
-                                        <label className="flex items-center gap-1 text-slate-400 text-[11px] cursor-pointer shrink-0">
+                                        <label className="flex items-center gap-1 text-[#647084] dark:text-[#8B93A9] text-[11px] cursor-pointer shrink-0">
                                             <input
                                                 type="checkbox"
                                                 checked={isInternalNote}
                                                 onChange={(e) => setIsInternalNote(e.target.checked)}
-                                                className="rounded bg-slate-900 border-slate-800 text-amber-500"
+                                                className="rounded bg-white dark:bg-[#10131C] border-[#E2E5EC] dark:border-[#262B3B] text-amber-500"
                                             />
                                             <span>Note</span>
                                         </label>
@@ -2289,7 +2289,7 @@ export const UnifiedInboxPage = () => {
                                             <button
                                                 type="button"
                                                 onClick={cancelRecording}
-                                                className="text-[11px] text-slate-300 hover:text-rose-300 px-2 py-1 rounded hover:bg-rose-900/40 transition-colors cursor-pointer"
+                                                className="text-[11px] text-[#374151] dark:text-[#CBD5E1] hover:text-rose-300 px-2 py-1 rounded hover:bg-rose-900/40 transition-colors cursor-pointer"
                                             >
                                                 Cancel
                                             </button>
@@ -2299,7 +2299,7 @@ export const UnifiedInboxPage = () => {
                                                 className="flex items-center gap-1 text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-500 px-3 py-1 rounded-lg transition-colors cursor-pointer shadow-sm"
                                                 title="রেকর্ডিং শেষ করুন"
                                             >
-                                                <Square className="w-3 h-3 fill-white text-white" />
+                                                <Square className="w-3 h-3 fill-white text-[#0C0E14] dark:text-white" />
                                                 Done
                                             </button>
                                         </div>
@@ -2308,17 +2308,17 @@ export const UnifiedInboxPage = () => {
 
                                 {/* Recorded Voice Note Review Card */}
                                 {selectedFile && fileTypeCategory === 'audio' && (
-                                    <div className="p-2.5 px-3 bg-slate-900/90 border border-indigo-500/40 rounded-xl shadow-lg animate-fade-in space-y-2 max-w-lg">
+                                    <div className="p-2.5 px-3 bg-white dark:bg-[#10131C]/90 border border-[#FFC5D3] dark:border-[#E81140]/40 rounded-xl shadow-lg animate-fade-in space-y-2 max-w-lg">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-2">
-                                                <div className="w-7 h-7 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
+                                                <div className="w-7 h-7 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-[#C70D36] dark:text-rose-400 shrink-0">
                                                     <Mic className="w-3.5 h-3.5" />
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <p className="text-xs font-semibold text-slate-100">
+                                                    <p className="text-xs font-semibold text-[#0C0E14] dark:text-[#F4F5F7]">
                                                         ভয়েস মেসেজ প্রস্তুত
                                                     </p>
-                                                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium font-mono">
+                                                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-medium font-mono">
                                                         {selectedFile.size > 1024
                                                             ? `${(selectedFile.size / 1024).toFixed(0)} KB`
                                                             : `${selectedFile.size || 0} B`}
@@ -2328,7 +2328,7 @@ export const UnifiedInboxPage = () => {
                                             <button
                                                 type="button"
                                                 onClick={handleRemoveFile}
-                                                className="p-1 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                                                className="p-1 text-[#647084] dark:text-[#8B93A9] hover:text-[#C70D36] dark:text-rose-400 hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] rounded-lg transition-colors cursor-pointer"
                                                 title="ভয়েস ডিলিট করুন"
                                             >
                                                 <X className="w-4 h-4" />
@@ -2337,7 +2337,7 @@ export const UnifiedInboxPage = () => {
 
                                         {/* Audio Player Preview */}
                                         {filePreviewUrl && (
-                                            <div className="bg-slate-950 p-1.5 rounded-lg border border-slate-800">
+                                            <div className="bg-[#F4F5F7] dark:bg-[#0C0E14] p-1.5 rounded-lg border border-[#E2E5EC] dark:border-[#262B3B]">
                                                 <audio controls src={filePreviewUrl} className="w-full h-8" />
                                             </div>
                                         )}
@@ -2346,33 +2346,33 @@ export const UnifiedInboxPage = () => {
 
                                 {/* Selected Non-Audio File / Media Preview Chip */}
                                 {selectedFile && fileTypeCategory !== 'audio' && (
-                                    <div className="flex items-center gap-2.5 p-2 px-3 bg-slate-900 border border-indigo-500/40 rounded-xl animate-fade-in max-w-md">
+                                    <div className="flex items-center gap-2.5 p-2 px-3 bg-white dark:bg-[#10131C] border border-[#FFC5D3] dark:border-[#E81140]/40 rounded-xl animate-fade-in max-w-md">
                                         {fileTypeCategory === 'image' && filePreviewUrl && (
                                             <img
                                                 src={filePreviewUrl}
                                                 alt="Selected"
-                                                className="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0"
+                                                className="w-10 h-10 object-cover rounded-lg border border-[#D2D6E0] dark:border-[#262B3B] shrink-0"
                                             />
                                         )}
                                         {fileTypeCategory === 'video' && (
-                                            <div className="w-10 h-10 rounded-lg bg-cyan-950/60 border border-cyan-500/30 flex items-center justify-center shrink-0 text-cyan-400">
+                                            <div className="w-10 h-10 rounded-lg bg-cyan-950/60 border border-cyan-500/30 flex items-center justify-center shrink-0 text-sky-700 dark:text-cyan-400">
                                                 <Video className="w-5 h-5" />
                                             </div>
                                         )}
                                         {fileTypeCategory === 'pdf' && (
-                                            <div className="w-10 h-10 rounded-lg bg-rose-950/60 border border-rose-500/30 flex items-center justify-center shrink-0 text-rose-400">
+                                            <div className="w-10 h-10 rounded-lg bg-rose-950/60 border border-rose-500/30 flex items-center justify-center shrink-0 text-[#C70D36] dark:text-rose-400">
                                                 <FileText className="w-5 h-5" />
                                             </div>
                                         )}
                                         {fileTypeCategory === 'file' && (
-                                            <div className="w-10 h-10 rounded-lg bg-indigo-950/60 border border-indigo-500/30 flex items-center justify-center shrink-0 text-indigo-400">
+                                            <div className="w-10 h-10 rounded-lg bg-indigo-950/60 border border-[#FFC5D3] dark:border-[#E81140]/30 flex items-center justify-center shrink-0 text-[#E81140] dark:text-[#FF5D88]">
                                                 <File className="w-5 h-5" />
                                             </div>
                                         )}
 
                                         <div className="flex-1 min-w-0">
-                                            <p className="text-[11px] font-semibold text-slate-200 truncate">{selectedFile.name}</p>
-                                            <p className="text-[10px] text-indigo-400">
+                                            <p className="text-[11px] font-semibold text-[#171B26] dark:text-[#E9EBF0] truncate">{selectedFile.name}</p>
+                                            <p className="text-[10px] text-[#E81140] dark:text-[#FF5D88]">
                                                 {selectedFile.size > 1024 * 1024
                                                     ? `${(selectedFile.size / (1024 * 1024)).toFixed(1)} MB`
                                                     : `${(selectedFile.size / 1024).toFixed(0)} KB`}{' '}
@@ -2385,7 +2385,7 @@ export const UnifiedInboxPage = () => {
                                                 type="button"
                                                 onClick={() => handleSendMessage()}
                                                 disabled={sending}
-                                                className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-all cursor-pointer"
+                                                className="px-2.5 py-1 rounded-lg bg-[#E81140] hover:bg-[#C70D36] text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-all cursor-pointer"
                                                 title="এই ফাইলটি এখনই কাস্টমারকে পাঠান"
                                             >
                                                 <Send className="w-3 h-3" />
@@ -2394,7 +2394,7 @@ export const UnifiedInboxPage = () => {
                                             <button
                                                 type="button"
                                                 onClick={handleRemoveFile}
-                                                className="p-1 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                                                className="p-1 text-[#647084] dark:text-[#8B93A9] hover:text-[#C70D36] dark:text-rose-400 hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] rounded-lg transition-colors cursor-pointer"
                                                 title="Remove attachment"
                                             >
                                                 <X className="w-4 h-4" />
@@ -2405,12 +2405,12 @@ export const UnifiedInboxPage = () => {
 
                                 {/* Selected Media Library Item Preview Chip */}
                                 {selectedMediaItem && (
-                                    <div className="flex items-center gap-2.5 p-2 px-3 bg-slate-900 border border-amber-500/40 rounded-xl animate-fade-in max-w-md">
+                                    <div className="flex items-center gap-2.5 p-2 px-3 bg-white dark:bg-[#10131C] border border-amber-500/40 rounded-xl animate-fade-in max-w-md">
                                         {selectedMediaItem.file_type === 'image' && (
                                             <img
                                                 src={selectedMediaItem.file_url}
                                                 alt="Selected"
-                                                className="w-10 h-10 object-cover rounded-lg border border-slate-700 shrink-0"
+                                                className="w-10 h-10 object-cover rounded-lg border border-[#D2D6E0] dark:border-[#262B3B] shrink-0"
                                             />
                                         )}
                                         {selectedMediaItem.file_type === 'video' && (
@@ -2419,32 +2419,32 @@ export const UnifiedInboxPage = () => {
                                             </div>
                                         )}
                                         {selectedMediaItem.file_type === 'audio' && (
-                                            <div className="w-10 h-10 rounded-lg bg-amber-950/60 border border-amber-500/30 flex items-center justify-center shrink-0 text-amber-400">
+                                            <div className="w-10 h-10 rounded-lg bg-amber-950/60 border border-amber-500/30 flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-400">
                                                 <Music className="w-5 h-5" />
                                             </div>
                                         )}
                                         {selectedMediaItem.file_type === 'document' && (
-                                            <div className="w-10 h-10 rounded-lg bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400">
+                                            <div className="w-10 h-10 rounded-lg bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-center shrink-0 text-[#16A34A] dark:text-emerald-400">
                                                 <FileText className="w-5 h-5" />
                                             </div>
                                         )}
 
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-semibold uppercase">
+                                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold uppercase">
                                                     Library
                                                 </span>
                                                 {selectedMediaItem.folder && (
                                                     <span
-                                                        className="text-[9px] px-1.5 py-0.2 rounded font-semibold text-white truncate max-w-[130px] flex items-center gap-1"
+                                                        className="text-[9px] px-1.5 py-0.2 rounded font-semibold text-[#0C0E14] dark:text-white truncate max-w-[130px] flex items-center gap-1"
                                                         style={{ backgroundColor: selectedMediaItem.folder.color || '#E81140' }}
                                                     >
                                                         📁 {selectedMediaItem.folder.name}
                                                     </span>
                                                 )}
-                                                <p className="text-[11px] font-semibold text-slate-200 truncate">{selectedMediaItem.title}</p>
+                                                <p className="text-[11px] font-semibold text-[#171B26] dark:text-[#E9EBF0] truncate">{selectedMediaItem.title}</p>
                                             </div>
-                                            <p className="text-[10px] text-amber-400">
+                                            <p className="text-[10px] text-amber-700 dark:text-amber-400">
                                                 {selectedMediaItem.formatted_size || ''} · Ready to send
                                             </p>
                                         </div>
@@ -2454,7 +2454,7 @@ export const UnifiedInboxPage = () => {
                                                 type="button"
                                                 onClick={() => handleSendMessage()}
                                                 disabled={sending}
-                                                className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-all cursor-pointer"
+                                                className="px-2.5 py-1 rounded-lg bg-[#E81140] hover:bg-[#C70D36] text-white text-[11px] font-bold flex items-center gap-1 shadow-sm transition-all cursor-pointer"
                                                 title="এই ফাইলটি এখনই কাস্টমারকে পাঠান"
                                             >
                                                 <Send className="w-3 h-3" />
@@ -2463,7 +2463,7 @@ export const UnifiedInboxPage = () => {
                                             <button
                                                 type="button"
                                                 onClick={handleRemoveFile}
-                                                className="p-1 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                                                className="p-1 text-[#647084] dark:text-[#8B93A9] hover:text-[#C70D36] dark:text-rose-400 hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] rounded-lg transition-colors cursor-pointer"
                                                 title="Remove attachment"
                                             >
                                                 <X className="w-4 h-4" />
@@ -2474,18 +2474,18 @@ export const UnifiedInboxPage = () => {
 
                                 {/* Messenger-style Reply Preview Bar */}
                                 {replyingToMessage && (
-                                    <div className="flex items-center justify-between p-2 px-3 bg-slate-900/95 border-l-4 border-indigo-500 border-t border-r border-b border-slate-800 rounded-xl mb-1.5 animate-fade-in shadow-lg text-xs">
+                                    <div className="flex items-center justify-between p-2 px-3 bg-white/95 dark:bg-[#10131C]/95 border-l-4 border-[#E81140] border-t border-r border-b border-[#E2E5EC] dark:border-[#262B3B] rounded-xl mb-1.5 animate-fade-in shadow-lg text-xs">
                                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                            <div className="w-6 h-6 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+                                            <div className="w-6 h-6 rounded-lg bg-[#FFE0E7] dark:bg-[#E81140]/20 border border-[#FFC5D3] dark:border-[#E81140]/30 flex items-center justify-center text-[#E81140] dark:text-[#FF5D88] shrink-0">
                                                 <Reply className="w-3.5 h-3.5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-1.5">
-                                                    <span className="text-[11px] font-bold text-indigo-300">
+                                                    <span className="text-[11px] font-bold text-[#C70D36] dark:text-[#FF5D88]">
                                                         Replying to {replyingToMessage.sender_name}
                                                     </span>
                                                 </div>
-                                                <p className="text-[11px] text-slate-300 truncate leading-tight">
+                                                <p className="text-[11px] text-[#374151] dark:text-[#CBD5E1] truncate leading-tight">
                                                     {replyingToMessage.text || 'Photo / Attachment'}
                                                 </p>
                                             </div>
@@ -2493,7 +2493,7 @@ export const UnifiedInboxPage = () => {
                                         <button
                                             type="button"
                                             onClick={() => setReplyingToMessage(null)}
-                                            className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors shrink-0 ml-2 cursor-pointer"
+                                            className="p-1 text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white rounded-lg hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] transition-colors shrink-0 ml-2 cursor-pointer"
                                             title="Cancel reply (Esc)"
                                         >
                                             <X className="w-4 h-4" />
@@ -2525,10 +2525,10 @@ export const UnifiedInboxPage = () => {
                                                 ? `Add a message/caption to this ${fileTypeCategory === 'audio' ? 'voice note' : fileTypeCategory} (optional)...`
                                                 : 'Type message...'
                                         }
-                                        className={`w-full rounded-xl p-2.5 pr-20 md:p-3 md:pr-24 text-xs text-slate-100 placeholder-slate-400 focus:outline-none transition-all resize-none ${
+                                        className={`w-full rounded-xl p-2.5 pr-20 md:p-3 md:pr-24 text-xs text-[#0C0E14] dark:text-[#F4F5F7] placeholder-[#8B93A9] dark:placeholder-slate-400 focus:outline-none transition-all resize-none ${
                                             isInternalNote
                                                 ? 'bg-amber-950/20 border border-amber-500/30 focus:border-amber-500'
-                                                : 'bg-slate-900 border border-slate-800 focus:border-indigo-500'
+                                                : 'bg-white dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B] focus:border-[#E81140]'
                                         }`}
                                     />
                                     <div className="absolute right-2 bottom-2">
@@ -2548,39 +2548,39 @@ export const UnifiedInboxPage = () => {
                         </div>
 
                         {/* Mobile Bottom CRM Section (r dan pasher ta nice thakbe) */}
-                        <div className="md:hidden border-t border-slate-800 bg-slate-950 shrink-0">
+                        <div className="md:hidden border-t border-[#E2E5EC] dark:border-[#262B3B] bg-[#F4F5F7] dark:bg-[#0C0E14] shrink-0">
                             <button
                                 type="button"
                                 onClick={() => setMobileCrmExpanded((prev) => !prev)}
-                                className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-200 bg-slate-900/70 hover:bg-slate-900 active:bg-slate-800 transition-colors cursor-pointer"
+                                className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-[#171B26] dark:text-[#E9EBF0] bg-white dark:bg-[#10131C]/70 hover:bg-white dark:bg-[#10131C] active:bg-[#F4F5F7] dark:bg-[#171B26] transition-colors cursor-pointer"
                             >
                                 <span className="flex items-center gap-2">
-                                    <User className="w-4 h-4 text-cyan-400" />
+                                    <User className="w-4 h-4 text-sky-700 dark:text-cyan-400" />
                                     <span>Customer & Lead CRM (কাস্টমার ও লিড তথ্য)</span>
                                     {activeConversation.lead?.status && (
-                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 uppercase font-bold">
+                                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#FFE0E7] dark:bg-[#E81140]/20 text-[#C70D36] dark:text-[#FF5D88] border border-[#FFC5D3] dark:border-[#E81140]/30 uppercase font-bold">
                                             {activeConversation.lead.status}
                                         </span>
                                     )}
                                 </span>
-                                <span className="flex items-center gap-1 text-[11px] text-slate-400">
+                                <span className="flex items-center gap-1 text-[11px] text-[#647084] dark:text-[#8B93A9]">
                                     <span>{mobileCrmExpanded ? 'Hide' : 'View'}</span>
                                     {mobileCrmExpanded ? (
-                                        <ChevronUp className="w-4 h-4 text-cyan-400" />
+                                        <ChevronUp className="w-4 h-4 text-sky-700 dark:text-cyan-400" />
                                     ) : (
-                                        <ChevronDown className="w-4 h-4 text-slate-400" />
+                                        <ChevronDown className="w-4 h-4 text-[#647084] dark:text-[#8B93A9]" />
                                     )}
                                 </span>
                             </button>
                             {mobileCrmExpanded && (
-                                <div className="max-h-[50vh] overflow-y-auto p-4 border-t border-slate-800/80 overscroll-contain scroll-smooth animate-fade-in bg-slate-950/90">
+                                <div className="max-h-[50vh] overflow-y-auto p-4 border-t border-[#E2E5EC] dark:border-[#262B3B]/80 overscroll-contain scroll-smooth animate-fade-in bg-[#F4F5F7] dark:bg-[#0C0E14]/90">
                                     {renderCrmDetails()}
                                 </div>
                             )}
                         </div>
                     </>
                 ) : (
-                    <div className="flex-1 flex items-center justify-center text-xs text-slate-400">
+                    <div className="flex-1 flex items-center justify-center text-xs text-[#647084] dark:text-[#8B93A9]">
                         Select a conversation from the left to start messaging.
                     </div>
                 )}
@@ -2591,12 +2591,12 @@ export const UnifiedInboxPage = () => {
             {!isMobile && activeConversation && showRightPanel && (
                 <div
                     onMouseDown={() => setIsDraggingRight(true)}
-                    className={`hidden md:flex w-2 hover:w-2.5 bg-slate-950/90 hover:bg-indigo-500/70 cursor-col-resize items-center justify-center transition-colors group shrink-0 z-10 border-x border-slate-800/80 ${
-                        isDraggingRight ? 'bg-indigo-500 w-2.5' : ''
+                    className={`hidden md:flex w-2 hover:w-2.5 bg-[#F4F5F7] dark:bg-[#0C0E14]/90 hover:bg-[#C70D36]/70 cursor-col-resize items-center justify-center transition-colors group shrink-0 z-10 border-x border-[#E2E5EC] dark:border-[#262B3B]/80 ${
+                        isDraggingRight ? 'bg-[#E81140] w-2.5' : ''
                     }`}
                     title="Drag to resize customer details panel (মাউস দিয়ে টেনে বড়-ছোট করুন)"
                 >
-                    <div className="w-0.5 h-7 bg-slate-700 group-hover:bg-white rounded-full transition-colors" />
+                    <div className="w-0.5 h-7 bg-[#E9EBF0] dark:bg-[#262B3B] group-hover:bg-white rounded-full transition-colors" />
                 </div>
             )}
 
@@ -2604,7 +2604,7 @@ export const UnifiedInboxPage = () => {
             {activeConversation && !isMobile && showRightPanel && (
                 <div
                     style={{ width: `${rightWidth}px` }}
-                    className="hidden md:flex flex-col border-l border-slate-800 bg-slate-950/80 p-4 md:p-5 overflow-y-auto shrink-0 h-full min-h-0 overscroll-contain scroll-smooth"
+                    className="hidden md:flex flex-col border-l border-[#E2E5EC] dark:border-[#262B3B] bg-[#F4F5F7]/90 dark:bg-[#0C0E14]/80 p-4 md:p-5 overflow-y-auto shrink-0 h-full min-h-0 overscroll-contain scroll-smooth"
                 >
                     {renderCrmDetails()}
                 </div>
@@ -2614,30 +2614,30 @@ export const UnifiedInboxPage = () => {
             <Modal isOpen={followupModal} onClose={() => setFollowupModal(false)} title="Schedule Moderator Follow-up">
                 <form onSubmit={handleFollowupSubmit} className="space-y-4">
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">Follow-up Date</label>
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">Follow-up Date</label>
                         <input
                             type="date"
                             required
                             value={followupForm.followup_date}
                             onChange={(e) => setFollowupForm({ ...followupForm, followup_date: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0]"
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">Time</label>
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">Time</label>
                         <input
                             type="time"
                             value={followupForm.followup_time}
                             onChange={(e) => setFollowupForm({ ...followupForm, followup_time: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0]"
                         />
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">Priority</label>
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">Priority</label>
                         <select
                             value={followupForm.priority}
                             onChange={(e) => setFollowupForm({ ...followupForm, priority: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0]"
                         >
                             <option value="low">Low Priority</option>
                             <option value="medium">Medium Priority</option>
@@ -2645,14 +2645,14 @@ export const UnifiedInboxPage = () => {
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">Follow-up Notes / Reason</label>
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">Follow-up Notes / Reason</label>
                         <textarea
                             rows={3}
                             required
                             placeholder="e.g. Call customer to confirm size and delivery address..."
                             value={followupForm.notes}
                             onChange={(e) => setFollowupForm({ ...followupForm, notes: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0]"
                         ></textarea>
                     </div>
                     <div className="flex justify-end gap-2 pt-2">
@@ -2676,16 +2676,16 @@ export const UnifiedInboxPage = () => {
                     <form onSubmit={handleUpdateChannelToken} className="space-y-4">
                         <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 space-y-1.5">
                             <p className="font-semibold">ফেসবুক মেসেজ সেন্ড না হওয়ার কারণ:</p>
-                            <p className="text-slate-300 leading-relaxed">
+                            <p className="text-[#374151] dark:text-[#CBD5E1] leading-relaxed">
                                 এই ফেসবুক পেইজের অ্যাক্সেস টোকেনের সেশন এক্সপায়ার (Session Expired) হয়ে গেছে। এর ফলে মেটা মেসেজ ডেলিভারি ব্লক করে দিয়েছে।
                             </p>
-                            <p className="text-slate-300">
+                            <p className="text-[#374151] dark:text-[#CBD5E1]">
                                 সমাধান: Facebook Graph API Explorer থেকে এই পেইজের নতুন একটি <strong>Page Access Token</strong> তৈরি করে নিচে পেস্ট করুন।
                             </p>
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-300 mb-1">
+                            <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">
                                 New Page Access Token (নতুন অ্যাক্সেস টোকেন)
                             </label>
                             <textarea
@@ -2694,7 +2694,7 @@ export const UnifiedInboxPage = () => {
                                 value={newToken}
                                 onChange={(e) => setNewToken(e.target.value)}
                                 placeholder="EAA..."
-                                className="w-full rounded-lg bg-slate-950 border border-slate-700 p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
+                                className="w-full rounded-lg bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#D2D6E0] dark:border-[#262B3B] p-2.5 text-xs text-[#0C0E14] dark:text-white focus:outline-none focus:border-[#E81140] font-mono"
                             />
                         </div>
 

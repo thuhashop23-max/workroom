@@ -169,10 +169,10 @@ export const SocialConnectionsPage = () => {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                    <h1 className="text-2xl font-extrabold text-[#0C0E14] dark:text-white tracking-tight flex items-center gap-2">
                         Social Media Connections
                     </h1>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-1">
                         Connect and monitor official Facebook Pages, Instagram Professional Accounts, and WhatsApp Cloud API numbers.
                     </p>
                 </div>
@@ -199,7 +199,7 @@ export const SocialConnectionsPage = () => {
             </div>
 
             {loading ? (
-                <div className="py-20 text-center text-xs text-slate-400">Loading channels...</div>
+                <div className="py-20 text-center text-xs text-[#647084] dark:text-[#8B93A9]">Loading channels...</div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {accounts.map((acc) => {
@@ -214,7 +214,7 @@ export const SocialConnectionsPage = () => {
                                 className={`relative flex flex-col justify-between transition-all duration-200 ${
                                     isExpired
                                         ? 'border-rose-500/80 bg-gradient-to-b from-rose-950/30 via-slate-900 to-slate-900 shadow-lg shadow-rose-950/40 ring-1 ring-rose-500/40'
-                                        : 'hover:border-slate-700'
+                                        : 'hover:border-[#D2D6E0] dark:border-[#262B3B]'
                                 }`}
                             >
                                 <div>
@@ -227,7 +227,7 @@ export const SocialConnectionsPage = () => {
                                                     className={`w-11 h-11 rounded-xl object-cover ring-2 ${isExpired ? 'ring-rose-500/60' : 'ring-slate-800'}`}
                                                 />
                                                 <span
-                                                    className={`absolute -bottom-1 -right-1 p-1 rounded-full text-white text-[9px] ${
+                                                    className={`absolute -bottom-1 -right-1 p-1 rounded-full text-[#0C0E14] dark:text-white text-[9px] ${
                                                         isFB ? 'bg-blue-600' : isIG ? 'bg-pink-600' : 'bg-emerald-600'
                                                     }`}
                                                 >
@@ -235,18 +235,18 @@ export const SocialConnectionsPage = () => {
                                                 </span>
                                             </div>
                                             <div className="min-w-0">
-                                                <h3 className="text-sm font-semibold text-slate-100 truncate" title={acc.name}>{acc.name}</h3>
-                                                <p className="text-xs text-slate-400 truncate">@{acc.username || acc.account_id}</p>
+                                                <h3 className="text-sm font-semibold text-[#0C0E14] dark:text-[#F4F5F7] truncate" title={acc.name}>{acc.name}</h3>
+                                                <p className="text-xs text-[#647084] dark:text-[#8B93A9] truncate">@{acc.username || acc.account_id}</p>
                                             </div>
                                         </div>
 
                                         {isExpired ? (
                                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse shadow-sm shadow-rose-950 shrink-0">
-                                                <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                                                <AlertTriangle className="w-3.5 h-3.5 text-[#C70D36] dark:text-rose-400 shrink-0" />
                                                 Token Expired
                                             </span>
                                         ) : acc.status === 'connected' ? (
-                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                                                 Connected
                                             </span>
@@ -260,14 +260,14 @@ export const SocialConnectionsPage = () => {
                                     {/* Prominent Banner if Token Expired */}
                                     {isExpired && (
                                         <div className="mt-3 p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/50 text-xs text-rose-200 flex items-start gap-2.5 animate-fade-in shadow-inner">
-                                            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                                            <AlertTriangle className="w-4 h-4 text-[#C70D36] dark:text-rose-400 shrink-0 mt-0.5" />
                                             <div className="space-y-1 min-w-0">
                                                 <p className="font-bold text-rose-200 text-xs">⚠️ Facebook Token Expired!</p>
                                                 <p className="text-[11px] text-rose-300/90 leading-relaxed">
                                                     টোকেনের মেয়াদ শেষ হওয়ায় এই পেইজের মেসেজ ও অটো-রিপ্লাই সাময়িকভাবে বন্ধ আছে। নিচে <strong>"Update Token"</strong> বাটনে ক্লিক করে নতুন পার্মানেন্ট টোকেন দিন।
                                                 </p>
                                                 {acc.last_error && (
-                                                    <p className="text-[10px] font-mono text-rose-400/90 pt-0.5 truncate" title={acc.last_error}>
+                                                    <p className="text-[10px] font-mono text-[#C70D36] dark:text-rose-400/90 pt-0.5 truncate" title={acc.last_error}>
                                                         Meta: {acc.last_error}
                                                     </p>
                                                 )}
@@ -276,35 +276,35 @@ export const SocialConnectionsPage = () => {
                                     )}
 
                                     {/* Stats grid */}
-                                    <div className="mt-4 grid grid-cols-3 gap-2 py-3 border-y border-slate-800/80 text-center">
+                                    <div className="mt-4 grid grid-cols-3 gap-2 py-3 border-y border-[#E2E5EC] dark:border-[#262B3B]/80 text-center">
                                         <div>
-                                            <span className="text-xs font-bold text-slate-200">{acc.conversations_count || 0}</span>
-                                            <span className="text-[10px] text-slate-400 block">Chats</span>
+                                            <span className="text-xs font-bold text-[#171B26] dark:text-[#E9EBF0]">{acc.conversations_count || 0}</span>
+                                            <span className="text-[10px] text-[#647084] dark:text-[#8B93A9] block">Chats</span>
                                         </div>
                                         <div>
-                                            <span className="text-xs font-bold text-slate-200">{acc.posts_count || 0}</span>
-                                            <span className="text-[10px] text-slate-400 block">Posts</span>
+                                            <span className="text-xs font-bold text-[#171B26] dark:text-[#E9EBF0]">{acc.posts_count || 0}</span>
+                                            <span className="text-[10px] text-[#647084] dark:text-[#8B93A9] block">Posts</span>
                                         </div>
                                         <div>
-                                            <span className="text-xs font-bold text-slate-200">{acc.products_count || 0}</span>
-                                            <span className="text-[10px] text-slate-400 block">Products</span>
+                                            <span className="text-xs font-bold text-[#171B26] dark:text-[#E9EBF0]">{acc.products_count || 0}</span>
+                                            <span className="text-[10px] text-[#647084] dark:text-[#8B93A9] block">Products</span>
                                         </div>
                                     </div>
 
                                     {/* Permissions & Webhook Status */}
-                                    <div className="mt-3 space-y-1.5 text-xs text-slate-400">
+                                    <div className="mt-3 space-y-1.5 text-xs text-[#647084] dark:text-[#8B93A9]">
                                         <div className="flex items-center justify-between">
                                             <span>Channel Status:</span>
                                             {isExpired ? (
-                                                <span className="flex items-center gap-1 text-rose-400 font-bold" title={acc.last_error || 'Token expired'}>
+                                                <span className="flex items-center gap-1 text-[#C70D36] dark:text-rose-400 font-bold" title={acc.last_error || 'Token expired'}>
                                                     <AlertTriangle className="w-3.5 h-3.5" /> Token Expired
                                                 </span>
                                             ) : acc.status === 'connected' ? (
-                                                <span className="flex items-center gap-1 text-emerald-400 font-medium">
+                                                <span className="flex items-center gap-1 text-[#16A34A] dark:text-emerald-400 font-medium">
                                                     <CheckCircle2 className="w-3.5 h-3.5" /> Active & Verified
                                                 </span>
                                             ) : (
-                                                <span className="flex items-center gap-1 text-amber-400 font-medium">
+                                                <span className="flex items-center gap-1 text-amber-700 dark:text-amber-400 font-medium">
                                                     <AlertTriangle className="w-3.5 h-3.5" /> Disconnected
                                                 </span>
                                             )}
@@ -313,30 +313,30 @@ export const SocialConnectionsPage = () => {
                                         <div className="flex items-center justify-between">
                                             <span>Token Validity:</span>
                                             {isExpired ? (
-                                                <span className="text-rose-400 font-semibold">Expired ❌</span>
+                                                <span className="text-[#C70D36] dark:text-rose-400 font-semibold">Expired ❌</span>
                                             ) : acc.is_permanent || (!acc.token_expires_at && acc.status === 'connected') ? (
-                                                <span className="text-emerald-400 font-medium flex items-center gap-1" title="Lifetime Permanent Token">
+                                                <span className="text-[#16A34A] dark:text-emerald-400 font-medium flex items-center gap-1" title="Lifetime Permanent Token">
                                                     <CheckCircle2 className="w-3.5 h-3.5" /> Lifetime (Never) ♾️
                                                 </span>
                                             ) : acc.token_expires_at ? (
-                                                <span className="text-amber-300 font-medium" title={acc.token_expires_at}>
+                                                <span className="text-amber-700 dark:text-amber-300 font-medium" title={acc.token_expires_at}>
                                                     Expires {new Date(acc.token_expires_at).toLocaleDateString()}
                                                 </span>
                                             ) : (
-                                                <span className="text-slate-300">Active</span>
+                                                <span className="text-[#374151] dark:text-[#CBD5E1]">Active</span>
                                             )}
                                         </div>
 
                                         <div className="flex items-center justify-between">
                                             <span>AI Automation:</span>
-                                            <span className="text-indigo-400 font-medium">
+                                            <span className="text-[#E81140] dark:text-[#FF5D88] font-medium">
                                                 {acc.status === 'connected' && !isExpired ? (acc.settings?.ai_mode === 'auto' ? 'Full Auto' : 'Suggestion Only') : 'Paused'}
                                             </span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between gap-1.5 flex-wrap">
+                                <div className="mt-5 pt-3 border-t border-[#E2E5EC] dark:border-[#262B3B] flex items-center justify-between gap-1.5 flex-wrap">
                                     {isExpired ? (
                                         <Button
                                             variant="primary"
@@ -375,7 +375,7 @@ export const SocialConnectionsPage = () => {
                                                     <Button
                                                         variant="ghost"
                                                         size="xs"
-                                                        className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 cursor-pointer"
+                                                        className="text-amber-700 dark:text-amber-400 hover:text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 cursor-pointer"
                                                         icon={Sliders}
                                                         loading={actionLoadingId === acc.id}
                                                         onClick={() => handleDisconnectChannel(acc)}
@@ -398,7 +398,7 @@ export const SocialConnectionsPage = () => {
                                                     <Button
                                                         variant="ghost"
                                                         size="xs"
-                                                        className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+                                                        className="text-[#C70D36] dark:text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
                                                         icon={Trash2}
                                                         loading={deletingId === acc.id}
                                                         onClick={() => handleDeleteChannel(acc)}
@@ -417,10 +417,10 @@ export const SocialConnectionsPage = () => {
             )}
 
             {!loading && accounts.length === 0 && (
-                <div className="py-16 text-center bg-slate-900/40 border border-slate-800 rounded-2xl p-8">
+                <div className="py-16 text-center bg-[#F8F9FB] dark:bg-[#10131C]/40 border border-[#E2E5EC] dark:border-[#262B3B] rounded-2xl p-8">
                     <Share2 className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-                    <h3 className="text-base font-semibold text-slate-200">No Connected Channels</h3>
-                    <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                    <h3 className="text-base font-semibold text-[#171B26] dark:text-[#E9EBF0]">No Connected Channels</h3>
+                    <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-1 max-w-sm mx-auto">
                         Connect your Facebook Pages, Instagram Accounts, or WhatsApp Numbers to start omnichannel automation.
                     </p>
                     <Button
@@ -439,11 +439,11 @@ export const SocialConnectionsPage = () => {
             <Modal isOpen={connectModal} onClose={() => setConnectModal(false)} title="Connect Social Media Channel">
                 <form onSubmit={handleConnectSubmit} className="space-y-4">
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">Platform Type</label>
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">Platform Type</label>
                         <select
                             value={connectForm.platform}
                             onChange={(e) => setConnectForm({ ...connectForm, platform: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0]"
                         >
                             <option value="facebook_page">Facebook Page (Official Pages API)</option>
                             <option value="instagram_business">Instagram Professional Account (Graph API)</option>
@@ -467,7 +467,7 @@ export const SocialConnectionsPage = () => {
 
                     {connectForm.platform === 'whatsapp_cloud' && (
                         <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-xs text-emerald-200/90 space-y-1.5">
-                            <div className="font-semibold text-emerald-300 flex items-center gap-1.5">
+                            <div className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
                                 <WhatsApp className="w-3.5 h-3.5" /> হোয়াটসঅ্যাপ কানেক্ট করার প্রয়োজনীয় গাইড:
                             </div>
                             <ul className="list-disc list-inside space-y-1 text-[11px] text-emerald-100/80">
@@ -481,7 +481,7 @@ export const SocialConnectionsPage = () => {
                     )}
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">
                             {connectForm.platform === 'instagram_business'
                                 ? 'Instagram Brand / Account Name'
                                 : connectForm.platform === 'whatsapp_cloud'
@@ -500,12 +500,12 @@ export const SocialConnectionsPage = () => {
                             }
                             value={connectForm.name}
                             onChange={(e) => setConnectForm({ ...connectForm, name: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0]"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">
                             {connectForm.platform === 'instagram_business'
                                 ? 'Instagram Business Account ID (IG ID)'
                                 : connectForm.platform === 'whatsapp_cloud'
@@ -524,12 +524,12 @@ export const SocialConnectionsPage = () => {
                             }
                             value={connectForm.account_id}
                             onChange={(e) => setConnectForm({ ...connectForm, account_id: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 font-mono"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0] font-mono"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">
                             {connectForm.platform === 'instagram_business'
                                 ? 'Instagram Handle (@username)'
                                 : connectForm.platform === 'whatsapp_cloud'
@@ -547,12 +547,12 @@ export const SocialConnectionsPage = () => {
                             }
                             value={connectForm.username}
                             onChange={(e) => setConnectForm({ ...connectForm, username: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0]"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-xs font-medium text-slate-300 mb-1">
+                        <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">
                             {connectForm.platform === 'instagram_business'
                                 ? 'Page Access Token (with instagram_manage_messages)'
                                 : 'Access Token (Stored Encrypted)'}
@@ -563,11 +563,11 @@ export const SocialConnectionsPage = () => {
                             placeholder="EAAX... (Never exposed to frontend)"
                             value={connectForm.access_token}
                             onChange={(e) => setConnectForm({ ...connectForm, access_token: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 font-mono"
+                            className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0] font-mono"
                         ></textarea>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[11px] text-indigo-300">
+                    <div className="p-2.5 rounded-lg bg-[#FFF1F4] dark:bg-[#E81140]/15 border border-[#FFC5D3] dark:border-[#E81140]/25 text-[11px] text-[#C70D36] dark:text-[#FF5D88]">
                         💡 <strong>টিপস:</strong> সাময়িক ইউজার টোকেন ১-২ ঘণ্টা পর মেয়াদ শেষ হয়ে যায়। ফেসবুক/ইনস্টাগ্রামের জন্য <strong>Permanent Page Access Token</strong> এবং হোয়াটসঅ্যাপের জন্য <strong>System User Permanent Token</strong> ব্যবহার করলে চ্যানেলের টোকেন আর কখনো এক্সপায়ার হবে না।
                     </div>
 
@@ -590,23 +590,23 @@ export const SocialConnectionsPage = () => {
             >
                 {diagnosticsModal && (
                     <div className="space-y-4 text-xs">
-                        <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-                            <span className="font-medium text-slate-300">Overall Health Status</span>
+                        <div className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] flex items-center justify-between">
+                            <span className="font-medium text-[#374151] dark:text-[#CBD5E1]">Overall Health Status</span>
                             <Badge variant={diagnosticsModal.data.overall === 'healthy' ? 'success' : 'warning'}>
                                 {diagnosticsModal.data.overall.toUpperCase()}
                             </Badge>
                         </div>
 
-                        <div className="space-y-2 border border-slate-800 rounded-xl p-3 bg-slate-950/60">
+                        <div className="space-y-2 border border-[#E2E5EC] dark:border-[#262B3B] rounded-xl p-3 bg-[#F8F9FB] dark:bg-[#0C0E14]/60">
                             {Object.entries(diagnosticsModal.data.checks).map(([check, passed]) => (
-                                <div key={check} className="flex items-center justify-between py-1 border-b border-slate-800/40 last:border-none">
-                                    <span className="capitalize text-slate-400">{check.replace(/_/g, ' ')}</span>
+                                <div key={check} className="flex items-center justify-between py-1 border-b border-[#E2E5EC] dark:border-[#262B3B]/40 last:border-none">
+                                    <span className="capitalize text-[#647084] dark:text-[#8B93A9]">{check.replace(/_/g, ' ')}</span>
                                     {passed ? (
-                                        <span className="flex items-center gap-1 text-emerald-400 font-medium">
+                                        <span className="flex items-center gap-1 text-[#16A34A] dark:text-emerald-400 font-medium">
                                             <CheckCircle2 className="w-3.5 h-3.5" /> Passed
                                         </span>
                                     ) : (
-                                        <span className="flex items-center gap-1 text-rose-400 font-medium">
+                                        <span className="flex items-center gap-1 text-[#C70D36] dark:text-rose-400 font-medium">
                                             <AlertTriangle className="w-3.5 h-3.5" /> Failed
                                         </span>
                                     )}
@@ -633,10 +633,10 @@ export const SocialConnectionsPage = () => {
                     <form onSubmit={handleUpdateToken} className="space-y-4">
                         <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 space-y-1.5">
                             <p className="font-semibold">ফেসবুক এক্সেস টোকেন কেন আপডেট করবেন?</p>
-                            <p className="text-slate-300 leading-relaxed">
+                            <p className="text-[#374151] dark:text-[#CBD5E1] leading-relaxed">
                                 মেটা/ফেসবুকের সাময়িক ইউজার টোকেন ১-২ ঘণ্টা পর পর এক্সপায়ার হয়ে যায়। টোকেন এক্সপায়ার হলে ড্যাশবোর্ড থেকে মেসেঞ্জারে কোনো রিপ্লাই পাঠানো যায় না।
                             </p>
-                            <p className="text-slate-300">
+                            <p className="text-[#374151] dark:text-[#CBD5E1]">
                                 সমাধান: Facebook Graph API Explorer থেকে এই পেইজের জন্য একটি নতুন <strong>Page Access Token</strong> তৈরি করে নিচে পেস্ট করে সেভ করুন।
                             </p>
                             {tokenModalAccount.last_error && (
@@ -647,7 +647,7 @@ export const SocialConnectionsPage = () => {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-300 mb-1">
+                            <label className="block text-xs font-medium text-[#374151] dark:text-[#CBD5E1] mb-1">
                                 New Page Access Token (নতুন অ্যাক্সেস টোকেন)
                             </label>
                             <textarea
@@ -656,7 +656,7 @@ export const SocialConnectionsPage = () => {
                                 value={newToken}
                                 onChange={(e) => setNewToken(e.target.value)}
                                 placeholder="EAA..."
-                                className="w-full rounded-lg bg-slate-950 border border-slate-700 p-2.5 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
+                                className="w-full rounded-lg bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#D2D6E0] dark:border-[#262B3B] p-2.5 text-xs text-[#0C0E14] dark:text-white focus:outline-none focus:border-[#E81140] font-mono"
                             />
                         </div>
 

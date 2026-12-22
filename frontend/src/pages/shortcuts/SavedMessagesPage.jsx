@@ -258,26 +258,26 @@ export const SavedMessagesPage = () => {
         <div className="space-y-6 max-w-7xl mx-auto pb-12">
             {/* Toast Notification */}
             {toastMessage && (
-                <div className="fixed bottom-6 right-6 z-50 bg-slate-900 border border-indigo-500/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-fade-in">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                <div className="fixed bottom-6 right-6 z-50 bg-white dark:bg-[#10131C] border border-[#FFC5D3] dark:border-[#E81140]/40 text-[#0C0E14] dark:text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-fade-in">
+                    <CheckCircle2 className="w-5 h-5 text-[#16A34A] dark:text-emerald-400 shrink-0" />
                     <span className="text-sm font-medium">{toastMessage}</span>
                 </div>
             )}
 
             {/* Header Banner */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 p-6 rounded-2xl border border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 p-6 rounded-2xl border border-[#E2E5EC] dark:border-[#262B3B]">
                 <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-                        <Bookmark className="w-6 h-6 text-indigo-400" />
+                    <div className="w-12 h-12 rounded-xl bg-[#E81140]/20 border border-[#FFC5D3] dark:border-[#E81140]/30 flex items-center justify-center shrink-0">
+                        <Bookmark className="w-6 h-6 text-[#E81140] dark:text-[#FF5D88]" />
                     </div>
                     <div>
-                        <h1 className="text-xl font-bold text-white flex items-center gap-2">
+                        <h1 className="text-xl font-bold text-[#0C0E14] dark:text-white flex items-center gap-2">
                             Saved Messages & Quick Replies
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#FFE0E7] dark:bg-[#E81140]/20 text-[#C70D36] dark:text-[#FF5D88] border border-[#FFC5D3] dark:border-[#E81140]/30">
                                 Text + Image
                             </span>
                         </h1>
-                        <p className="text-sm text-slate-400 mt-0.5">
+                        <p className="text-sm text-[#647084] dark:text-[#8B93A9] mt-0.5">
                             টেক্সট এবং ছবির সমন্বয়ে কুইক রিপ্লাই টেমপ্লেট তৈরি ও সংরক্ষণ করুন — ইনবক্সে ১-ক্লিকে গ্রাহককে পাঠানোর জন্য।
                         </p>
                     </div>
@@ -289,7 +289,7 @@ export const SavedMessagesPage = () => {
                         variant="primary"
                         onClick={handleOpenCreateModal}
                         icon={Plus}
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer shadow-lg shadow-indigo-600/20"
+                        className="bg-[#E81140] hover:bg-[#C70D36] text-white font-semibold cursor-pointer shadow-lg shadow-[#E81140]/20"
                     >
                         Create Saved Message
                     </Button>
@@ -298,58 +298,58 @@ export const SavedMessagesPage = () => {
 
             {/* Quick Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-slate-900/80 border border-slate-800 p-4 rounded-xl flex items-center justify-between">
+                <div className="bg-white/90 dark:bg-[#10131C]/80 border border-[#E2E5EC] dark:border-[#262B3B] p-4 rounded-xl flex items-center justify-between">
                     <div>
-                        <p className="text-xs font-medium text-slate-400">Total Saved Templates</p>
-                        <h3 className="text-2xl font-bold text-white mt-1">{messages.length}</h3>
+                        <p className="text-xs font-medium text-[#647084] dark:text-[#8B93A9]">Total Saved Templates</p>
+                        <h3 className="text-2xl font-bold text-[#0C0E14] dark:text-white mt-1">{messages.length}</h3>
                     </div>
-                    <div className="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                    <div className="w-10 h-10 rounded-lg bg-[#FFF1F4] dark:bg-[#E81140]/15 border border-[#FFC5D3] dark:border-[#E81140]/25 flex items-center justify-center text-[#E81140] dark:text-[#FF5D88]">
                         <MessageSquare className="w-5 h-5" />
                     </div>
                 </div>
 
-                <div className="bg-slate-900/80 border border-slate-800 p-4 rounded-xl flex items-center justify-between">
+                <div className="bg-white/90 dark:bg-[#10131C]/80 border border-[#E2E5EC] dark:border-[#262B3B] p-4 rounded-xl flex items-center justify-between">
                     <div>
-                        <p className="text-xs font-medium text-slate-400">Templates with Image</p>
-                        <h3 className="text-2xl font-bold text-emerald-400 mt-1">
+                        <p className="text-xs font-medium text-[#647084] dark:text-[#8B93A9]">Templates with Image</p>
+                        <h3 className="text-2xl font-bold text-[#16A34A] dark:text-emerald-400 mt-1">
                             {messages.filter(m => !!m.image_url).length}
                         </h3>
                     </div>
-                    <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                    <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-[#16A34A] dark:text-emerald-400">
                         <ImageIcon className="w-5 h-5" />
                     </div>
                 </div>
 
-                <div className="bg-slate-900/80 border border-slate-800 p-4 rounded-xl flex items-center justify-between">
+                <div className="bg-white/90 dark:bg-[#10131C]/80 border border-[#E2E5EC] dark:border-[#262B3B] p-4 rounded-xl flex items-center justify-between">
                     <div>
-                        <p className="text-xs font-medium text-slate-400">Total Times Used</p>
-                        <h3 className="text-2xl font-bold text-amber-400 mt-1">
+                        <p className="text-xs font-medium text-[#647084] dark:text-[#8B93A9]">Total Times Used</p>
+                        <h3 className="text-2xl font-bold text-amber-700 dark:text-amber-400 mt-1">
                             {messages.reduce((acc, m) => acc + (m.usage_count || 0), 0)}
                         </h3>
                     </div>
-                    <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                    <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-700 dark:text-amber-400">
                         <Zap className="w-5 h-5" />
                     </div>
                 </div>
             </div>
 
             {/* Filter & Search Bar */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#F8F9FB] dark:bg-[#10131C]/60 p-4 rounded-xl border border-[#E2E5EC] dark:border-[#262B3B]">
                 {/* Search */}
                 <div className="relative flex-1 max-w-md">
-                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[#647084] dark:text-[#8B93A9] absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search by title, shortcut (/confirm) or message text..."
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                        className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-xl pl-9 pr-4 py-2 text-xs text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] dark:placeholder-slate-500 focus:outline-none focus:border-[#E81140] focus:ring-1 focus:ring-[#E81140] transition-colors"
                     />
                     {searchQuery && (
                         <button
                             type="button"
                             onClick={() => setSearchQuery('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white"
                         >
                             <X className="w-3.5 h-3.5" />
                         </button>
@@ -365,8 +365,8 @@ export const SavedMessagesPage = () => {
                             onClick={() => setSelectedCategory(cat.id)}
                             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                                 selectedCategory === cat.id
-                                    ? 'bg-indigo-600 text-white shadow-sm'
-                                    : 'bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-800'
+                                    ? 'bg-[#E81140] text-white shadow-sm'
+                                    : 'bg-[#F4F5F7] dark:bg-[#171B26]/80 text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white hover:bg-[#E9EBF0] dark:hover:bg-[#171B26]'
                             }`}
                         >
                             {cat.label}
@@ -378,16 +378,16 @@ export const SavedMessagesPage = () => {
             {/* Saved Messages Grid */}
             {loading ? (
                 <div className="flex flex-col items-center justify-center py-20">
-                    <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-                    <p className="text-xs text-slate-400 mt-3 font-medium">Loading saved messages...</p>
+                    <div className="w-8 h-8 border-2 border-[#E81140] border-t-transparent rounded-full animate-spin"></div>
+                    <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-3 font-medium">Loading saved messages...</p>
                 </div>
             ) : filteredMessages.length === 0 ? (
-                <div className="bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl p-12 text-center">
-                    <div className="w-14 h-14 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center mx-auto mb-4 text-slate-400">
+                <div className="bg-[#F8F9FB] dark:bg-[#10131C]/40 border border-dashed border-[#E2E5EC] dark:border-[#262B3B] rounded-2xl p-12 text-center">
+                    <div className="w-14 h-14 rounded-2xl bg-[#F4F5F7] dark:bg-[#171B26]/60 border border-[#D2D6E0] dark:border-[#262B3B]/60 flex items-center justify-center mx-auto mb-4 text-[#647084] dark:text-[#8B93A9]">
                         <Bookmark className="w-7 h-7" />
                     </div>
-                    <h3 className="text-base font-bold text-white">No Saved Messages Found</h3>
-                    <p className="text-sm text-slate-400 max-w-md mx-auto mt-1 mb-6">
+                    <h3 className="text-base font-bold text-[#0C0E14] dark:text-white">No Saved Messages Found</h3>
+                    <p className="text-sm text-[#647084] dark:text-[#8B93A9] max-w-md mx-auto mt-1 mb-6">
                         {searchQuery || selectedCategory !== 'all'
                             ? 'No saved templates matched your search criteria. Try a different keyword.'
                             : 'Save your most frequently sent replies, product explanations, bank details, or photos for fast 1-click messaging.'}
@@ -397,7 +397,7 @@ export const SavedMessagesPage = () => {
                         variant="primary"
                         onClick={handleOpenCreateModal}
                         icon={Plus}
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold"
+                        className="bg-[#E81140] hover:bg-[#C70D36] text-white font-semibold"
                     >
                         Create First Saved Message
                     </Button>
@@ -407,16 +407,16 @@ export const SavedMessagesPage = () => {
                     {filteredMessages.map((item) => (
                         <div
                             key={item.id}
-                            className="bg-slate-900/90 border border-slate-800 hover:border-slate-700/80 rounded-xl p-4 flex flex-col justify-between transition-all group overflow-hidden shadow-lg"
+                            className="bg-white dark:bg-[#10131C]/90 border border-[#E2E5EC] dark:border-[#262B3B] hover:border-[#D2D6E0] dark:border-[#262B3B]/80 rounded-xl p-4 flex flex-col justify-between transition-all group overflow-hidden shadow-lg"
                         >
                             <div className="space-y-3">
                                 {/* Card Header */}
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
-                                        <h3 className="font-bold text-slate-100 text-sm truncate flex items-center gap-1.5">
+                                        <h3 className="font-bold text-[#0C0E14] dark:text-[#F4F5F7] text-sm truncate flex items-center gap-1.5">
                                             {item.title}
                                             {item.shortcut && (
-                                                <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                                                <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FFF1F4] dark:bg-[#E81140]/15 text-[#E81140] dark:text-[#FF5D88] border border-[#FFC5D3] dark:border-[#E81140]/30">
                                                     {item.shortcut}
                                                 </span>
                                             )}
@@ -425,12 +425,12 @@ export const SavedMessagesPage = () => {
 
                                     <div className="flex items-center gap-1 shrink-0">
                                         {item.image_url && (
-                                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                                                <ImageIcon className="w-3 h-3 text-emerald-400" />
+                                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                                                <ImageIcon className="w-3 h-3 text-[#16A34A] dark:text-emerald-400" />
                                                 <span>Photo</span>
                                             </span>
                                         )}
-                                        <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700/50">
+                                        <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-[#F4F5F7] dark:bg-[#171B26] text-[#647084] dark:text-[#8B93A9] border border-[#D2D6E0] dark:border-[#262B3B]/50">
                                             {item.category || 'General'}
                                         </span>
                                     </div>
@@ -438,7 +438,7 @@ export const SavedMessagesPage = () => {
 
                                 {/* Image Preview Thumbnail if attached */}
                                 {item.image_url && (
-                                    <div className="relative group/img rounded-lg overflow-hidden border border-slate-800 bg-slate-950 h-36 flex items-center justify-center">
+                                    <div className="relative group/img rounded-lg overflow-hidden border border-[#E2E5EC] dark:border-[#262B3B] bg-[#F4F5F7] dark:bg-[#0C0E14] h-36 flex items-center justify-center">
                                         <img
                                             src={item.image_url}
                                             alt={item.title}
@@ -447,7 +447,7 @@ export const SavedMessagesPage = () => {
                                         />
                                         <div
                                             onClick={() => setLightboxImage({ url: item.image_url, title: item.title })}
-                                            className="absolute inset-0 bg-slate-950/50 opacity-0 group-hover/img:opacity-100 flex items-center justify-center gap-1.5 text-white text-xs font-semibold cursor-pointer transition-opacity backdrop-blur-xs"
+                                            className="absolute inset-0 bg-[#F8F9FB] dark:bg-[#0C0E14]/50 opacity-0 group-hover/img:opacity-100 flex items-center justify-center gap-1.5 text-[#0C0E14] dark:text-white text-xs font-semibold cursor-pointer transition-opacity backdrop-blur-xs"
                                         >
                                             <Eye className="w-4 h-4" />
                                             <span>ছবি বড় করে দেখুন</span>
@@ -456,16 +456,16 @@ export const SavedMessagesPage = () => {
                                 )}
 
                                 {/* Content Preview */}
-                                <div className="bg-slate-950/70 border border-slate-800/80 rounded-lg p-3 text-xs text-slate-300 leading-relaxed font-normal whitespace-pre-wrap max-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800">
+                                <div className="bg-[#F4F5F7] dark:bg-[#0C0E14]/70 border border-[#E2E5EC] dark:border-[#262B3B]/80 rounded-lg p-3 text-xs text-[#374151] dark:text-[#CBD5E1] leading-relaxed font-normal whitespace-pre-wrap max-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800">
                                     {item.content}
                                 </div>
                             </div>
 
                             {/* Card Footer */}
-                            <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400">
+                            <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#E2E5EC] dark:border-[#262B3B]/80 text-[11px] text-[#647084] dark:text-[#8B93A9]">
                                 <div className="flex items-center gap-2">
-                                    <span className="flex items-center gap-1 text-slate-400">
-                                        <Zap className="w-3.5 h-3.5 text-amber-400" />
+                                    <span className="flex items-center gap-1 text-[#647084] dark:text-[#8B93A9]">
+                                        <Zap className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                                         Used {item.usage_count || 0}
                                     </span>
                                     <span className="text-slate-600">•</span>
@@ -476,11 +476,11 @@ export const SavedMessagesPage = () => {
                                     <button
                                         type="button"
                                         onClick={() => handleCopyContent(item)}
-                                        className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                                        className="p-1.5 text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white rounded-lg hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] transition-colors cursor-pointer"
                                         title="Copy Text to Clipboard"
                                     >
                                         {copiedId === item.id ? (
-                                            <Check className="w-4 h-4 text-emerald-400" />
+                                            <Check className="w-4 h-4 text-[#16A34A] dark:text-emerald-400" />
                                         ) : (
                                             <Copy className="w-4 h-4" />
                                         )}
@@ -491,7 +491,7 @@ export const SavedMessagesPage = () => {
                                             href={item.image_url}
                                             target="_blank"
                                             rel="noreferrer"
-                                            className="p-1.5 text-slate-400 hover:text-emerald-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                                            className="p-1.5 text-[#647084] dark:text-[#8B93A9] hover:text-[#16A34A] dark:text-emerald-400 rounded-lg hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] transition-colors cursor-pointer"
                                             title="View / Download Image"
                                         >
                                             <ExternalLink className="w-4 h-4" />
@@ -501,7 +501,7 @@ export const SavedMessagesPage = () => {
                                     <button
                                         type="button"
                                         onClick={() => handleOpenEditModal(item)}
-                                        className="p-1.5 text-slate-400 hover:text-indigo-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                                        className="p-1.5 text-[#647084] dark:text-[#8B93A9] hover:text-[#E81140] dark:text-[#FF5D88] rounded-lg hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] transition-colors cursor-pointer"
                                         title="Edit Template"
                                     >
                                         <Edit2 className="w-4 h-4" />
@@ -510,7 +510,7 @@ export const SavedMessagesPage = () => {
                                     <button
                                         type="button"
                                         onClick={() => handleDelete(item.id, item.title)}
-                                        className="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                                        className="p-1.5 text-[#647084] dark:text-[#8B93A9] hover:text-[#C70D36] dark:text-rose-400 rounded-lg hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] transition-colors cursor-pointer"
                                         title="Delete Template"
                                     >
                                         <Trash2 className="w-4 h-4" />
@@ -525,17 +525,17 @@ export const SavedMessagesPage = () => {
             {/* Create / Edit Modal */}
             {isModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+                    <div className="bg-white dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
                         {/* Modal Header */}
-                        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
-                            <h2 className="text-base font-bold text-white flex items-center gap-2">
-                                <Bookmark className="w-5 h-5 text-indigo-400" />
+                        <div className="px-6 py-4 border-b border-[#E2E5EC] dark:border-[#262B3B] flex items-center justify-between bg-[#F8F9FB] dark:bg-[#0C0E14]/40">
+                            <h2 className="text-base font-bold text-[#0C0E14] dark:text-white flex items-center gap-2">
+                                <Bookmark className="w-5 h-5 text-[#E81140] dark:text-[#FF5D88]" />
                                 {editingItem ? 'Edit Saved Message' : 'Create New Saved Message'}
                             </h2>
                             <button
                                 type="button"
                                 onClick={() => setIsModalOpen(false)}
-                                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                                className="text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white p-1 rounded-lg hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -551,22 +551,22 @@ export const SavedMessagesPage = () => {
                             )}
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                                    Message Title <span className="text-rose-400">*</span>
+                                <label className="block text-xs font-semibold text-[#374151] dark:text-[#CBD5E1] uppercase tracking-wider mb-1.5">
+                                    Message Title <span className="text-[#C70D36] dark:text-rose-400">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     value={formData.title}
                                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                                     placeholder="e.g. Order Confirmation, Bkash Payment Info, Size Chart"
-                                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                                    className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-xl px-3.5 py-2 text-sm text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] dark:placeholder-slate-500 focus:outline-none focus:border-[#E81140] focus:ring-1 focus:ring-[#E81140] transition-colors"
                                     required
                                 />
                             </div>
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                                    <label className="block text-xs font-semibold text-[#374151] dark:text-[#CBD5E1] uppercase tracking-wider mb-1.5">
                                         Shortcut Code (Optional)
                                     </label>
                                     <input
@@ -574,18 +574,18 @@ export const SavedMessagesPage = () => {
                                         value={formData.shortcut}
                                         onChange={(e) => setFormData({ ...formData, shortcut: e.target.value })}
                                         placeholder="e.g. /confirm or /bkash"
-                                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors font-mono"
+                                        className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-xl px-3.5 py-2 text-sm text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] dark:placeholder-slate-500 focus:outline-none focus:border-[#E81140] focus:ring-1 focus:ring-[#E81140] transition-colors font-mono"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                                    <label className="block text-xs font-semibold text-[#374151] dark:text-[#CBD5E1] uppercase tracking-wider mb-1.5">
                                         Category
                                     </label>
                                     <select
                                         value={formData.category}
                                         onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors cursor-pointer"
+                                        className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-xl px-3.5 py-2 text-sm text-[#171B26] dark:text-[#E9EBF0] focus:outline-none focus:border-[#E81140] focus:ring-1 focus:ring-[#E81140] transition-colors cursor-pointer"
                                     >
                                         <option value="general">General</option>
                                         <option value="order">Order</option>
@@ -598,17 +598,17 @@ export const SavedMessagesPage = () => {
                             </div>
 
                             {/* Image Attachment Section */}
-                            <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
+                            <div className="p-4 rounded-xl bg-[#F4F5F7]/90 dark:bg-[#0C0E14]/80 border border-[#E2E5EC] dark:border-[#262B3B] space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-xs font-semibold text-slate-200 uppercase tracking-wider flex items-center gap-2">
-                                        <ImageIcon className="w-4 h-4 text-indigo-400" />
+                                    <label className="text-xs font-semibold text-[#171B26] dark:text-[#E9EBF0] uppercase tracking-wider flex items-center gap-2">
+                                        <ImageIcon className="w-4 h-4 text-[#E81140] dark:text-[#FF5D88]" />
                                         <span>সংযুক্ত ছবি (Attached Image)</span>
                                     </label>
                                     {formData.image_url && (
                                         <button
                                             type="button"
                                             onClick={() => setFormData({ ...formData, image_url: '' })}
-                                            className="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1 font-semibold transition-colors"
+                                            className="text-[11px] text-[#C70D36] dark:text-rose-400 hover:text-rose-300 flex items-center gap-1 font-semibold transition-colors"
                                         >
                                             <Trash2 className="w-3 h-3" />
                                             <span>ছবি মুছুন</span>
@@ -617,17 +617,17 @@ export const SavedMessagesPage = () => {
                                 </div>
 
                                 {formData.image_url ? (
-                                    <div className="relative rounded-xl border border-slate-700 bg-slate-900 overflow-hidden group">
+                                    <div className="relative rounded-xl border border-[#D2D6E0] dark:border-[#262B3B] bg-white dark:bg-[#10131C] overflow-hidden group">
                                         <img
                                             src={formData.image_url}
                                             alt="Preview"
                                             className="w-full h-44 object-cover"
                                         />
-                                        <div className="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2.5 transition-opacity">
+                                        <div className="absolute inset-0 bg-[#F8F9FB] dark:bg-[#0C0E14]/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2.5 transition-opacity">
                                             <button
                                                 type="button"
                                                 onClick={() => setLightboxImage({ url: formData.image_url, title: formData.title || 'Preview' })}
-                                                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow"
+                                                className="px-3 py-1.5 rounded-lg bg-[#E81140] hover:bg-[#C70D36] text-white text-xs font-semibold flex items-center gap-1.5 shadow"
                                             >
                                                 <Eye className="w-3.5 h-3.5" />
                                                 <span>জুম দেখুন</span>
@@ -635,7 +635,7 @@ export const SavedMessagesPage = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => fileInputRef.current?.click()}
-                                                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 border border-slate-600"
+                                                className="px-3 py-1.5 rounded-lg bg-[#F4F5F7] dark:bg-[#171B26] hover:bg-[#D2D6E0]/70 dark:hover:bg-[#262B3B] text-[#0C0E14] dark:text-white text-xs font-semibold flex items-center gap-1.5 border border-[#D2D6E0] dark:border-[#262B3B]"
                                             >
                                                 <UploadCloud className="w-3.5 h-3.5" />
                                                 <span>পরিবর্তন করুন</span>
@@ -649,18 +649,18 @@ export const SavedMessagesPage = () => {
                                                 type="button"
                                                 disabled={uploadingImage}
                                                 onClick={() => fileInputRef.current?.click()}
-                                                className="py-3 px-3 rounded-xl border border-dashed border-slate-700 hover:border-indigo-500/70 bg-slate-900 hover:bg-indigo-950/20 text-slate-300 hover:text-white flex flex-col items-center justify-center gap-1.5 transition-all text-xs font-medium cursor-pointer"
+                                                className="py-3 px-3 rounded-xl border border-dashed border-[#D2D6E0] dark:border-[#262B3B] hover:border-[#E81140] bg-white dark:bg-[#10131C] hover:bg-[#FFF1F4] dark:hover:bg-[#E81140]/10 text-[#374151] dark:text-[#CBD5E1] hover:text-[#0C0E14] dark:hover:text-white flex flex-col items-center justify-center gap-1.5 transition-all text-xs font-medium cursor-pointer"
                                             >
                                                 {uploadingImage ? (
                                                     <>
-                                                        <Loader2 className="w-5 h-5 text-indigo-400 animate-spin" />
+                                                        <Loader2 className="w-5 h-5 text-[#E81140] dark:text-[#FF5D88] animate-spin" />
                                                         <span>আপলোড হচ্ছে...</span>
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <UploadCloud className="w-5 h-5 text-indigo-400" />
-                                                        <span className="font-semibold text-slate-200">কম্পিউটার থেকে আপলোড</span>
-                                                        <span className="text-[10px] text-slate-500">JPG, PNG, WebP (Max 5MB)</span>
+                                                        <UploadCloud className="w-5 h-5 text-[#E81140] dark:text-[#FF5D88]" />
+                                                        <span className="font-semibold text-[#171B26] dark:text-[#E9EBF0]">কম্পিউটার থেকে আপলোড</span>
+                                                        <span className="text-[10px] text-[#647084] dark:text-[#8B93A9]">JPG, PNG, WebP (Max 5MB)</span>
                                                     </>
                                                 )}
                                             </button>
@@ -668,11 +668,11 @@ export const SavedMessagesPage = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setMediaPickerOpen(true)}
-                                                className="py-3 px-3 rounded-xl border border-slate-700 hover:border-emerald-500/70 bg-slate-900 hover:bg-emerald-950/20 text-slate-300 hover:text-white flex flex-col items-center justify-center gap-1.5 transition-all text-xs font-medium cursor-pointer"
+                                                className="py-3 px-3 rounded-xl border border-[#D2D6E0] dark:border-[#262B3B] hover:border-emerald-500/70 bg-white dark:bg-[#10131C] hover:bg-emerald-950/20 text-[#374151] dark:text-[#CBD5E1] hover:text-[#0C0E14] dark:hover:text-white flex flex-col items-center justify-center gap-1.5 transition-all text-xs font-medium cursor-pointer"
                                             >
-                                                <FolderOpen className="w-5 h-5 text-emerald-400" />
-                                                <span className="font-semibold text-slate-200">মিডিয়া লাইব্রেরি থেকে পছন্দ</span>
-                                                <span className="text-[10px] text-slate-500">পূর্বে আপলোডকৃত ফাইলসমূহ</span>
+                                                <FolderOpen className="w-5 h-5 text-[#16A34A] dark:text-emerald-400" />
+                                                <span className="font-semibold text-[#171B26] dark:text-[#E9EBF0]">মিডিয়া লাইব্রেরি থেকে পছন্দ</span>
+                                                <span className="text-[10px] text-[#647084] dark:text-[#8B93A9]">পূর্বে আপলোডকৃত ফাইলসমূহ</span>
                                             </button>
                                         </div>
 
@@ -682,9 +682,9 @@ export const SavedMessagesPage = () => {
                                                 value={formData.image_url}
                                                 onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
                                                 placeholder="অথবা সরাসরি ছবির অনলাইন লিঙ্ক (URL) পেস্ট করুন..."
-                                                className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"
+                                                className="w-full bg-white dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] dark:placeholder-slate-500 focus:outline-none focus:border-[#E81140] font-mono"
                                             />
-                                            <Link className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+                                            <Link className="w-3.5 h-3.5 text-[#647084] dark:text-[#8B93A9] absolute left-2.5 top-2.5" />
                                         </div>
                                     </div>
                                 )}
@@ -700,10 +700,10 @@ export const SavedMessagesPage = () => {
 
                             <div>
                                 <div className="flex items-center justify-between mb-1.5">
-                                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                                        Message Content / Text <span className="text-rose-400">*</span>
+                                    <label className="block text-xs font-semibold text-[#374151] dark:text-[#CBD5E1] uppercase tracking-wider">
+                                        Message Content / Text <span className="text-[#C70D36] dark:text-rose-400">*</span>
                                     </label>
-                                    <span className="text-[11px] text-slate-400">
+                                    <span className="text-[11px] text-[#647084] dark:text-[#8B93A9]">
                                         {smsMetrics.charCount} chars • {smsMetrics.segments} SMS ({smsMetrics.isUnicode ? 'Unicode' : 'GSM'})
                                     </span>
                                 </div>
@@ -712,13 +712,13 @@ export const SavedMessagesPage = () => {
                                     value={formData.content}
                                     onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                                     placeholder="Write your template text here... You can edit this message before sending it from the inbox."
-                                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors resize-none"
+                                    className="w-full bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-xl p-3.5 text-sm text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] dark:placeholder-slate-500 focus:outline-none focus:border-[#E81140] focus:ring-1 focus:ring-[#E81140] transition-colors resize-none"
                                     required
                                 />
                             </div>
 
                             {/* Modal Actions */}
-                            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E2E5EC] dark:border-[#262B3B]">
                                 <Button
                                     type="button"
                                     variant="secondary"
@@ -731,7 +731,7 @@ export const SavedMessagesPage = () => {
                                     type="submit"
                                     variant="primary"
                                     loading={submitting}
-                                    className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer shadow-lg shadow-indigo-600/20"
+                                    className="bg-[#E81140] hover:bg-[#C70D36] text-white font-semibold cursor-pointer shadow-lg shadow-[#E81140]/20"
                                 >
                                     {editingItem ? 'Update Template' : 'Save Template'}
                                 </Button>
@@ -755,11 +755,11 @@ export const SavedMessagesPage = () => {
                     onClick={() => setLightboxImage(null)}
                 >
                     <div
-                        className="relative max-w-4xl max-h-[90vh] bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl flex flex-col"
+                        className="relative max-w-4xl max-h-[90vh] bg-white dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B] rounded-2xl overflow-hidden shadow-2xl flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="p-3 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between text-xs text-slate-300">
-                            <span className="font-semibold text-white truncate max-w-md">
+                        <div className="p-3 bg-[#F4F5F7]/90 dark:bg-[#0C0E14]/80 border-b border-[#E2E5EC] dark:border-[#262B3B] flex items-center justify-between text-xs text-[#374151] dark:text-[#CBD5E1]">
+                            <span className="font-semibold text-[#0C0E14] dark:text-white truncate max-w-md">
                                 {lightboxImage.title || 'Image Preview'}
                             </span>
                             <div className="flex items-center gap-2">
@@ -767,7 +767,7 @@ export const SavedMessagesPage = () => {
                                     href={lightboxImage.url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                                    className="p-1.5 rounded-lg bg-[#F4F5F7] dark:bg-[#171B26] hover:bg-[#D2D6E0]/70 dark:hover:bg-[#262B3B] text-[#374151] dark:text-[#CBD5E1] hover:text-[#0C0E14] dark:hover:text-white transition-colors"
                                     title="Open in new tab"
                                 >
                                     <ExternalLink className="w-4 h-4" />
@@ -775,7 +775,7 @@ export const SavedMessagesPage = () => {
                                 <button
                                     type="button"
                                     onClick={() => setLightboxImage(null)}
-                                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                                    className="p-1.5 rounded-lg bg-[#F4F5F7] dark:bg-[#171B26] hover:bg-[#D2D6E0]/70 dark:hover:bg-[#262B3B] text-[#374151] dark:text-[#CBD5E1] hover:text-[#0C0E14] dark:hover:text-white transition-colors"
                                     title="Close"
                                 >
                                     <X className="w-4 h-4" />
