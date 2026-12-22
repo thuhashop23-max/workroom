@@ -6,6 +6,7 @@ import {
   UserCheck, ClipboardList, BarChart3, FileSpreadsheet,
   Plug, Wallet, UserCog, ScrollText, Settings,
   MessageSquare, MessageCircle, Bookmark, Share2, Award,
+  Bot, PhoneOutgoing, Disc3, SlidersHorizontal,
   ChevronLeft, ChevronRight, Sun, Moon, LogOut, Menu, X, Radio
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -26,6 +27,15 @@ const NAV_SECTIONS = [
       { to: '/comments', label: 'Social Comments', icon: MessageCircle, perm: 'comments.manage' },
       { to: '/saved-messages', label: 'Saved Messages', icon: Bookmark, perm: 'saved_messages.manage' },
       { to: '/social-connections', label: 'Social Channels', icon: Share2, perm: 'channels.manage' },
+    ],
+  },
+  {
+    title: 'AI Calling',
+    items: [
+      { to: '/ai-calling', label: 'AI Calling Studio', icon: Bot, perm: 'calls.view' },
+      { to: '/ip-call', label: 'IP Dialer', icon: PhoneOutgoing, perm: 'calls.view' },
+      { to: '/call-recordings', label: 'Call Recordings', icon: Disc3, perm: 'calls.view' },
+      { to: '/call-center-config', label: 'ePBX Call Config', icon: SlidersHorizontal, perm: 'integrations.manage' },
     ],
   },
   {

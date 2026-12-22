@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
+import { SipPhoneProvider } from './contexts/SipPhoneContext';
 import DashboardLayout from './layouts/DashboardLayout';
 import LoginPage from './pages/LoginPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
@@ -31,6 +32,10 @@ import { ModeratorPerformancePage } from './pages/team/ModeratorPerformancePage'
 import { SocialConnectionsPage } from './pages/connections/SocialConnectionsPage';
 import { SavedMessagesPage } from './pages/shortcuts/SavedMessagesPage';
 import { CommentAutomationPage } from './pages/automation/CommentAutomationPage';
+import { AiOrderConfirmationPage } from './pages/call-center/AiOrderConfirmationPage';
+import { CallCenterConfigPage } from './pages/call-center/CallCenterConfigPage';
+import { IpCallPage } from './pages/call-center/IpCallPage';
+import { CallRecordingsPage } from './pages/call-center/CallRecordingsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -97,6 +102,10 @@ export function AppRoutes() {
         <Route path="comments" element={<ProtectedRoute permission="comments.manage"><CommentAutomationPage /></ProtectedRoute>} />
         <Route path="saved-messages" element={<ProtectedRoute permission="saved_messages.manage"><SavedMessagesPage /></ProtectedRoute>} />
         <Route path="social-connections" element={<ProtectedRoute permission="channels.manage"><SocialConnectionsPage /></ProtectedRoute>} />
+        <Route path="ai-calling" element={<ProtectedRoute permission="calls.view"><AiOrderConfirmationPage /></ProtectedRoute>} />
+        <Route path="ip-call" element={<ProtectedRoute permission="calls.view"><IpCallPage /></ProtectedRoute>} />
+        <Route path="call-recordings" element={<ProtectedRoute permission="calls.view"><CallRecordingsPage /></ProtectedRoute>} />
+        <Route path="call-center-config" element={<ProtectedRoute permission="integrations.manage"><CallCenterConfigPage /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -109,9 +118,11 @@ export default function App() {
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <BrowserRouter>
-              <AppRoutes />
-            </BrowserRouter>
+            <SipPhoneProvider>
+              <BrowserRouter>
+                <AppRoutes />
+              </BrowserRouter>
+            </SipPhoneProvider>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>

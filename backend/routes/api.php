@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AnalyticsReportController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CallCenterController;
+use App\Http\Controllers\Api\CallCenterWebhookController;
 use App\Http\Controllers\Api\CallHistoryController;
 use App\Http\Controllers\Api\CampaignController;
 use App\Http\Controllers\Api\CommentAutomationController;
@@ -52,6 +54,10 @@ Route::get('/webhooks/instagram', [MetaWebhookController::class, 'verify']);
 Route::post('/webhooks/instagram', [MetaWebhookController::class, 'handleFacebook']);
 Route::get('/webhooks/whatsapp', [MetaWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [MetaWebhookController::class, 'handleFacebook']);
+
+// Public ePBX Call Center Webhook & Recording Stream
+Route::match(['get', 'post'], '/webhooks/epbx-callcenter', [CallCenterWebhookController::class, 'handle']);
+Route::get('/call-center/recordings/{uniqueid}', [CallCenterController::class, 'streamRecording']);
 
 // Authenticated Application Routes
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
@@ -269,4 +275,21 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
         return response()->json(['status' => 'success', 'data' => $users]);
     })->middleware('permission:inbox.view');
+
+    // === AI Calling Studio, IP Call Center & Recordings (ported from NexFlow) ===
+    Route::middleware('permission:calls.view')->group(function () {
+        Route::get('/call-center/settings', [CallCenterController::class, 'getSettings']);
+        Route::get('/call-center/logs', [CallCenterController::class, 'getCallLogs']);
+        Route::post('/call-center/logs', [CallCenterController::class, 'storeCallLog']);
+        Route::put('/call-center/logs/{callLog}', [CallCenterController::class, 'updateCallLog']);
+        Route::post('/call-center/sync-logs', [CallCenterController::class, 'syncLogs']);
+        Route::get('/call-center/recordings', [CallCenterController::class, 'getRecordings']);
+        Route::get('/call-center/customer-lookup', [CallCenterController::class, 'lookupCustomer']);
+        Route::post('/call-center/originate', [CallCenterController::class, 'originateCall']);
+        Route::post('/call-center/ai-order-confirmation/test-call', [CallCenterController::class, 'testAiOrderCall']);
+    });
+    Route::middleware('permission:integrations.manage')->group(function () {
+        Route::post('/call-center/settings', [CallCenterController::class, 'saveSettings']);
+        Route::post('/call-center/test-connection', [CallCenterController::class, 'testConnection']);
+    });
 });
