@@ -267,7 +267,7 @@ export default function StudentsPage() {
 
         {selectedIds.length > 0 && hasPermission('students.manage') && (
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] dark:border-slate-800">
-            <span className="text-xs font-medium text-[#6366F1]">{selectedIds.length} student(s) selected</span>
+            <span className="text-xs font-medium text-[#E81140]">{selectedIds.length} student(s) selected</span>
             <div className="flex items-center gap-2">
               <Button
                 size="xs"
@@ -356,7 +356,7 @@ export default function StudentsPage() {
                         />
                       </td>
                       <td className="px-4 py-3">
-                        <Link to={`/students/${s.id}`} className="font-semibold text-[#0F172A] dark:text-white hover:text-[#6366F1]">
+                        <Link to={`/students/${s.id}`} className="font-semibold text-[#0F172A] dark:text-white hover:text-[#E81140]">
                           {s.full_name}
                         </Link>
                         {s.email && <p className="text-[11px] text-[#64748B]">{s.email}</p>}
@@ -376,7 +376,7 @@ export default function StudentsPage() {
                           {(s.groups || []).slice(0, 2).map((g) => (
                             <span
                               key={g.id}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-indigo-50 dark:bg-indigo-950/50 text-[#6366F1]"
+                              className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-indigo-50 dark:bg-indigo-950/50 text-[#E81140]"
                             >
                               {g.name}
                             </span>
@@ -533,8 +533,8 @@ export default function StudentsPage() {
                     }
                     className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
                       checked
-                        ? 'bg-[#6366F1] text-white border-[#6366F1]'
-                        : 'border-[#E2E8F0] dark:border-slate-700 text-[#64748B] hover:border-[#6366F1]'
+                        ? 'bg-[#E81140] text-white border-[#E81140]'
+                        : 'border-[#E2E8F0] dark:border-slate-700 text-[#64748B] hover:border-[#E81140]'
                     }`}
                   >
                     {g.name}

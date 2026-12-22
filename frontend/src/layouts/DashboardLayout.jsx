@@ -110,10 +110,10 @@ export default function DashboardLayout() {
                   onClick={onLinkClick}
                   title={collapsed ? item.label : undefined}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                    `flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-150 ${
                       isActive
-                        ? 'bg-[#6366F1] text-white shadow-sm'
-                        : 'text-[#64748B] dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-[#0F172A] dark:hover:text-white'
+                        ? 'bg-[#E81140] text-white shadow-sm shadow-[#E81140]/30'
+                        : 'text-[#4A5464] dark:text-[#8B93A9] hover:bg-[#FFF1F4] dark:hover:bg-[#171B26] hover:text-[#E81140] dark:hover:text-white'
                     }`
                   }
                 >
@@ -129,22 +129,24 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-slate-950 text-[#0F172A] dark:text-slate-100">
+    <div className="min-h-screen flex bg-[#F4F5F7] dark:bg-[#0C0E14] text-[#0C0E14] dark:text-[#F4F5F7]">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col bg-white dark:bg-slate-900 border-r border-[#E2E8F0] dark:border-slate-800 transition-all duration-200 sticky top-0 h-screen ${
+        className={`hidden lg:flex flex-col bg-white dark:bg-[#10131C] border-r border-[#D2D6E0] dark:border-[#262B3B] transition-all duration-200 sticky top-0 h-screen ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
-        <div className="h-16 flex items-center justify-between px-4 border-b border-[#E2E8F0] dark:border-slate-800">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-[#D2D6E0] dark:border-[#262B3B]">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#4338CA] flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+            <div className="w-9 h-9 rounded-xl brand-gradient flex items-center justify-center text-white font-bold shadow-brand-sm shrink-0">
               <Radio className="w-5 h-5" />
             </div>
             {!collapsed && (
               <div className="leading-tight truncate">
-                <p className="font-bold text-sm tracking-tight text-[#0F172A] dark:text-white">NexCall AI</p>
-                <p className="text-[11px] text-[#64748B] dark:text-slate-400">NovoNex Voice CRM</p>
+                <p className="font-bold text-sm tracking-tight text-[#0C0E14] dark:text-white">
+                  Thuhashop <span className="text-[#E81140]">Workroom</span>
+                </p>
+                <p className="text-[11px] text-[#4A5464] dark:text-[#8B93A9]">Omnichannel & Voice CRM</p>
               </div>
             )}
           </div>
@@ -165,12 +167,12 @@ export default function DashboardLayout() {
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-slate-900/50" onClick={() => setMobileOpen(false)} />
           <div className="relative w-72 max-w-[85vw] bg-white dark:bg-slate-900 h-full flex flex-col shadow-2xl">
-            <div className="h-16 flex items-center justify-between px-4 border-b border-[#E2E8F0] dark:border-slate-800">
+            <div className="h-16 flex items-center justify-between px-4 border-b border-[#D2D6E0] dark:border-[#262B3B]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#6366F1] flex items-center justify-center text-white">
+                <div className="w-8 h-8 rounded-xl brand-gradient flex items-center justify-center text-white">
                   <Radio className="w-4 h-4" />
                 </div>
-                <span className="font-bold text-sm">NexCall AI</span>
+                <span className="font-bold text-sm">Thuhashop <span className="text-[#E81140]">Workroom</span></span>
               </div>
               <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation">
                 <X className="w-5 h-5" />
@@ -184,7 +186,7 @@ export default function DashboardLayout() {
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Topbar */}
-        <header className="h-16 sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-[#E2E8F0] dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between gap-4">
+        <header className="h-16 sticky top-0 z-30 bg-white/90 dark:bg-[#10131C]/90 backdrop-blur border-b border-[#D2D6E0] dark:border-[#262B3B] px-4 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -199,10 +201,10 @@ export default function DashboardLayout() {
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
                 epbxMode === 'live'
                   ? 'bg-emerald-50 text-[#16A34A] border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900'
-                  : 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-900'
+                  : 'bg-[#FFF1F4] text-[#E81140] border-[#FFC5D3] dark:bg-[#E81140]/15 dark:text-[#FF5D88] dark:border-[#E81140]/30'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full ${epbxMode === 'live' ? 'bg-[#16A34A] animate-pulse' : 'bg-purple-500'}`} />
+              <span className={`w-2 h-2 rounded-full ${epbxMode === 'live' ? 'bg-[#16A34A] animate-pulse' : 'bg-[#E81140]'}`} />
               {epbxMode === 'live' ? 'LIVE ePBX MODE' : 'MOCK MODE (Simulated)'}
             </span>
           </div>
@@ -223,7 +225,7 @@ export default function DashboardLayout() {
                 onClick={() => setProfileMenuOpen((o) => !o)}
                 className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl border border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#6366F1] text-white text-xs font-bold flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg brand-gradient text-white text-xs font-bold flex items-center justify-center">
                   {(user?.name || 'U').charAt(0).toUpperCase()}
                 </div>
                 <div className="hidden sm:block text-left leading-tight">

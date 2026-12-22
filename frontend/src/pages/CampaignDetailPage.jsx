@@ -99,10 +99,10 @@ export default function CampaignDetailPage() {
             <StatusBadge value={campaign.execution_mode} />
             {campaign.status_reason && <span className="text-xs text-[#64748B]">{campaign.status_reason}</span>}
           </div>
-          <span className="text-sm font-bold text-[#6366F1]">{analytics?.progress_percent ?? 0}% Completed</span>
+          <span className="text-sm font-bold text-[#E81140]">{analytics?.progress_percent ?? 0}% Completed</span>
         </div>
         <div className="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-          <div className="h-full bg-[#6366F1] rounded-full transition-all" style={{ width: `${analytics?.progress_percent ?? 0}%` }} />
+          <div className="h-full bg-[#E81140] rounded-full transition-all" style={{ width: `${analytics?.progress_percent ?? 0}%` }} />
         </div>
       </Card>
 

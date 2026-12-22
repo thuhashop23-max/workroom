@@ -123,7 +123,7 @@ export default function CallHistoryPage() {
                     <tr key={c.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                       <td className="px-4 py-3 font-medium">
                         {c.student_name}
-                        {c.is_test_call && <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-[#6366F1]">TEST</span>}
+                        {c.is_test_call && <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-[#E81140]">TEST</span>}
                       </td>
                       <td className="px-4 py-3 font-mono">{c.phone_number}</td>
                       <td className="px-4 py-3 max-w-[180px] truncate">{c.campaign_name}</td>

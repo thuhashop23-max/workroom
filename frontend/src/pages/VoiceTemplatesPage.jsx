@@ -180,7 +180,7 @@ export default function VoiceTemplatesPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E2E8F0] dark:border-slate-800 text-[11px] text-[#64748B]">
                 <div className="flex flex-wrap gap-1">
                   {(tpl.detected_variables || []).map((v) => (
-                    <code key={v} className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 text-[#6366F1]">
+                    <code key={v} className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 text-[#E81140]">
                       {`{{${v}}}`}
                     </code>
                   ))}
@@ -225,7 +225,7 @@ export default function VoiceTemplatesPage() {
                   key={v}
                   type="button"
                   onClick={() => insertVar(v)}
-                  className="px-2 py-1 rounded-lg text-[11px] font-mono bg-indigo-50 dark:bg-indigo-950/50 text-[#6366F1] hover:bg-indigo-100"
+                  className="px-2 py-1 rounded-lg text-[11px] font-mono bg-indigo-50 dark:bg-indigo-950/50 text-[#E81140] hover:bg-indigo-100"
                 >
                   {`{{${v}}}`}
                 </button>

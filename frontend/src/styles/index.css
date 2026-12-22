@@ -3,35 +3,45 @@
 @tailwind utilities;
 
 :root {
-  --nx-primary: #6366f1;
-  --nx-primary-dark: #4338ca;
-  --nx-bg: #f8fafc;
+  --nx-primary: #e81140;
+  --nx-primary-dark: #c70d36;
+  --nx-primary-deep: #850d29;
+  --nx-primary-soft: #fff1f4;
+  --nx-bg: #f4f5f7;
   --nx-surface: #ffffff;
-  --nx-ink: #0f172a;
-  --nx-muted: #64748b;
+  --nx-ink: #0c0e14;
+  --nx-muted: #4a5464;
   --nx-success: #16a34a;
-  --nx-danger: #dc2626;
+  --nx-danger: #e81140;
   --nx-warning: #d97706;
-  --nx-border: #e2e8f0;
+  --nx-border: #d2d6e0;
 }
 
 .dark {
-  --nx-bg: #020617;
-  --nx-surface: #0f172a;
-  --nx-ink: #f8fafc;
-  --nx-muted: #94a3b8;
-  --nx-border: #1e293b;
+  --nx-primary: #e81140;
+  --nx-primary-dark: #c70d36;
+  --nx-primary-deep: #850d29;
+  --nx-primary-soft: rgba(232, 17, 64, 0.14);
+  --nx-bg: #0c0e14;
+  --nx-surface: #10131c;
+  --nx-ink: #f4f5f7;
+  --nx-muted: #8b93a9;
+  --nx-border: #262b3b;
 }
 
 body {
-  font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+  font-family: 'Poppins', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
   background-color: var(--nx-bg);
   color: var(--nx-ink);
 }
 
 .font-bengali {
-  font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', sans-serif;
+  font-family: 'Hind Siliguri', 'Poppins', 'Noto Sans Bengali', sans-serif;
   line-height: 1.65;
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, #e81140 0%, #c70d36 55%, #850d29 100%);
 }
 
 /* Accessible visible focus rings */
@@ -53,9 +63,15 @@ textarea:focus-visible {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #d2d6e0;
   border-radius: 9999px;
 }
+::-webkit-scrollbar-thumb:hover {
+  background: #a6adc0;
+}
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #262b3b;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4a5464;
 }

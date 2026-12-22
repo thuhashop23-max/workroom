@@ -47,7 +47,7 @@ export default function ActivityLogsPage() {
                     <tr key={l.id}>
                       <td className="px-5 py-3 text-[#64748B] whitespace-nowrap">{formatDateTime(l.created_at)}</td>
                       <td className="px-4 py-3 font-medium">{l.user?.name || 'System'}</td>
-                      <td className="px-4 py-3 font-mono text-[11px] text-[#6366F1]">{l.action}</td>
+                      <td className="px-4 py-3 font-mono text-[11px] text-[#E81140]">{l.action}</td>
                       <td className="px-4 py-3">{l.description}</td>
                       <td className="px-4 py-3 font-mono text-[#64748B]">{l.ip_address || '—'}</td>
                     </tr>

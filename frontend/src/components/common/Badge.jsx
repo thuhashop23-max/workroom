@@ -1,7 +1,7 @@
 import React from 'react';
 
 const variantClasses = {
-    primary: 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20',
+    primary: 'bg-[#E81140]/10 text-[#E81140] dark:text-[#FF5D88] border border-[#E81140]/25',
     success: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
     warning: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
     danger: 'bg-rose-500/10 text-rose-400 border border-rose-500/20',

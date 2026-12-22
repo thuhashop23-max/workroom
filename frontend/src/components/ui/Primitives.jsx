@@ -14,13 +14,13 @@ export function Button({
   ...props
 }) {
   const variants = {
-    primary: 'bg-[#6366F1] hover:bg-[#4338CA] text-white shadow-sm',
+    primary: 'bg-[#E81140] hover:bg-[#C70D36] text-white shadow-sm shadow-[#E81140]/20',
     secondary:
-      'bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 text-[#0F172A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800',
-    danger: 'bg-[#DC2626] hover:bg-red-700 text-white shadow-sm',
+      'bg-white dark:bg-[#171B26] border border-[#D2D6E0] dark:border-[#262B3B] text-[#0C0E14] dark:text-[#F4F5F7] hover:bg-[#F4F5F7] dark:hover:bg-[#262B3B]',
+    danger: 'bg-[#A30B2D] hover:bg-[#850D29] text-white shadow-sm',
     success: 'bg-[#16A34A] hover:bg-green-700 text-white shadow-sm',
     warning: 'bg-[#D97706] hover:bg-amber-700 text-white shadow-sm',
-    ghost: 'text-[#64748B] dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#0F172A] dark:hover:text-slate-100',
+    ghost: 'text-[#4A5464] dark:text-[#8B93A9] hover:bg-[#E9EBF0] dark:hover:bg-[#171B26] hover:text-[#0C0E14] dark:hover:text-white',
   };
 
   const sizes = {
@@ -54,7 +54,7 @@ export function Card({ children, className }) {
   return (
     <div
       className={clsx(
-        'bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl shadow-sm',
+        'bg-white dark:bg-[#10131C] border border-[#D2D6E0] dark:border-[#262B3B] rounded-2xl shadow-sm',
         className
       )}
     >
@@ -86,7 +86,7 @@ export function StatusBadge({ value, className }) {
   } else if (['paused', 'pending', 'busy', 'no_answer', 'no_response', 'retry_scheduled', 'follow_up_required', 'requires_review', 'reconciliation_required', 'stale', 'warning', 'duplicate'].includes(key)) {
     tone = 'bg-amber-50 text-[#D97706] border border-amber-200 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-900';
   } else if (['running', 'scheduled', 'calling', 'queued', 'submitted', 'new_lead', 'assigned', 'contacted', 'interested', 'broadcast_completed', 'live'].includes(key)) {
-    tone = 'bg-indigo-50 text-[#6366F1] border border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-400 dark:border-indigo-900';
+    tone = 'bg-[#FFF1F4] text-[#E81140] border border-[#FFC5D3] dark:bg-[#E81140]/15 dark:text-[#FF5D88] dark:border-[#E81140]/30';
   } else if (key === 'mock') {
     tone = 'bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-900';
   }
@@ -110,7 +110,7 @@ export const Input = React.forwardRef(function Input({ label, error, hint, class
         ref={ref}
         className={clsx(
           'w-full rounded-xl border bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-[#0F172A] dark:text-slate-100 placeholder-slate-400 transition-colors',
-          error ? 'border-[#DC2626]' : 'border-[#E2E8F0] dark:border-slate-700 focus:border-[#6366F1]',
+          error ? 'border-[#E81140]' : 'border-[#D2D6E0] dark:border-[#262B3B] focus:border-[#E81140]',
           className
         )}
         {...props}
@@ -133,7 +133,7 @@ export const Select = React.forwardRef(function Select({ label, error, children,
         ref={ref}
         className={clsx(
           'w-full rounded-xl border bg-white dark:bg-slate-950 px-3 py-2 text-sm text-[#0F172A] dark:text-slate-100 transition-colors',
-          error ? 'border-[#DC2626]' : 'border-[#E2E8F0] dark:border-slate-700 focus:border-[#6366F1]',
+          error ? 'border-[#E81140]' : 'border-[#D2D6E0] dark:border-[#262B3B] focus:border-[#E81140]',
           className
         )}
         {...props}
@@ -157,7 +157,7 @@ export const Textarea = React.forwardRef(function Textarea({ label, error, hint,
         ref={ref}
         className={clsx(
           'w-full rounded-xl border bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-slate-100 placeholder-slate-400 transition-colors',
-          error ? 'border-[#DC2626]' : 'border-[#E2E8F0] dark:border-slate-700 focus:border-[#6366F1]',
+          error ? 'border-[#E81140]' : 'border-[#D2D6E0] dark:border-[#262B3B] focus:border-[#E81140]',
           className
         )}
         {...props}
@@ -225,7 +225,7 @@ export function Skeleton({ className }) {
 export function EmptyState({ title, description, action, icon: Icon = Inbox }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
-      <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center text-[#6366F1] mb-3">
+      <div className="w-12 h-12 rounded-2xl bg-[#FFF1F4] dark:bg-[#E81140]/15 flex items-center justify-center text-[#E81140] mb-3">
         <Icon className="w-6 h-6" />
       </div>
       <h3 className="text-base font-semibold text-[#0F172A] dark:text-white">{title}</h3>

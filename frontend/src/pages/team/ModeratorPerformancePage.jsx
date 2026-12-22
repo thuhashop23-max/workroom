@@ -466,7 +466,7 @@ export const ModeratorPerformancePage = () => {
                                     paddingTop: '8px',
                                 }}
                             />
-                            <Bar dataKey="Customers Handled" fill="#6366f1" radius={[4, 4, 0, 0]} />
+                            <Bar dataKey="Customers Handled" fill="#E81140" radius={[4, 4, 0, 0]} />
                             <Bar dataKey="Messages Sent" fill="#06b6d4" radius={[4, 4, 0, 0]} />
                             <Bar dataKey="Comments Replied" fill="#10b981" radius={[4, 4, 0, 0]} />
                         </BarChart>

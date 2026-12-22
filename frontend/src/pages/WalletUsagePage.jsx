@@ -58,7 +58,7 @@ export default function WalletUsagePage() {
         </Card>
         <Card className="p-5">
           <p className="text-xs uppercase font-semibold text-[#64748B]">SIP Trunk Balance (IP)</p>
-          <p className="text-2xl font-bold mt-1.5 text-[#6366F1]">{formatCurrency(snap?.ip_balance, currency)}</p>
+          <p className="text-2xl font-bold mt-1.5 text-[#E81140]">{formatCurrency(snap?.ip_balance, currency)}</p>
           <p className="text-[11px] text-[#64748B] mt-1">Mode: {(data?.mode || 'mock').toUpperCase()}</p>
         </Card>
         <Card className="p-5">
@@ -77,7 +77,7 @@ export default function WalletUsagePage() {
 
       <Card className="overflow-hidden">
         <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-800 flex items-center gap-2">
-          <Wallet className="w-4 h-4 text-[#6366F1]" />
+          <Wallet className="w-4 h-4 text-[#E81140]" />
           <h2 className="text-sm font-semibold">Balance Synchronization History</h2>
         </div>
         <div className="overflow-x-auto">

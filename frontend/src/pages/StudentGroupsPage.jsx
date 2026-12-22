@@ -16,7 +16,7 @@ export default function StudentGroupsPage() {
   const [selectedGroupId, setSelectedGroupId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name: '', description: '', color: '#6366F1' });
+  const [form, setForm] = useState({ name: '', description: '', color: '#E81140' });
   const [addMembersOpen, setAddMembersOpen] = useState(false);
   const [memberSearch, setMemberSearch] = useState('');
   const [pickedStudentIds, setPickedStudentIds] = useState([]);
@@ -99,7 +99,7 @@ export default function StudentGroupsPage() {
               size="sm"
               onClick={() => {
                 setEditing(null);
-                setForm({ name: '', description: '', color: '#6366F1' });
+                setForm({ name: '', description: '', color: '#E81140' });
                 setModalOpen(true);
               }}
             >
@@ -126,16 +126,16 @@ export default function StudentGroupsPage() {
                 onClick={() => setSelectedGroupId(g.id)}
                 className={`w-full text-left p-4 rounded-2xl border transition-all ${
                   activeGroupId === g.id
-                    ? 'bg-indigo-50/70 dark:bg-indigo-950/40 border-[#6366F1] shadow-sm'
+                    ? 'bg-indigo-50/70 dark:bg-indigo-950/40 border-[#E81140] shadow-sm'
                     : 'bg-white dark:bg-slate-900 border-[#E2E8F0] dark:border-slate-800 hover:border-indigo-300'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: g.color || '#6366F1' }} />
+                    <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: g.color || '#E81140' }} />
                     <span className="font-semibold text-sm truncate">{g.name}</span>
                   </div>
-                  <span className="text-xs font-bold text-[#6366F1]">{g.members_count}</span>
+                  <span className="text-xs font-bold text-[#E81140]">{g.members_count}</span>
                 </div>
                 {g.description && <p className="text-xs text-[#64748B] mt-1 line-clamp-2">{g.description}</p>}
                 <p className="text-[11px] text-[#16A34A] mt-2 font-medium">
@@ -189,7 +189,7 @@ export default function StudentGroupsPage() {
                         variant="ghost"
                         onClick={() => {
                           setEditing(activeGroup);
-                          setForm({ name: activeGroup.name, description: activeGroup.description || '', color: activeGroup.color || '#6366F1' });
+                          setForm({ name: activeGroup.name, description: activeGroup.description || '', color: activeGroup.color || '#E81140' });
                           setModalOpen(true);
                         }}
                       >

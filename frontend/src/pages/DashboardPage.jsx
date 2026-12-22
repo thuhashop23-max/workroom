@@ -53,7 +53,7 @@ export default function DashboardPage() {
       value: summary?.total_students ?? 0,
       sub: `${summary?.eligible_students ?? 0} marketing eligible`,
       icon: Users,
-      accent: 'text-[#6366F1] bg-indigo-50 dark:bg-indigo-950/50',
+      accent: 'text-[#E81140] bg-indigo-50 dark:bg-indigo-950/50',
     },
     {
       label: 'Active Campaigns',
@@ -130,7 +130,7 @@ export default function DashboardPage() {
                   onClick={() => setRange(opt.key)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                     range === opt.key
-                      ? 'bg-[#6366F1] text-white'
+                      ? 'bg-[#E81140] text-white'
                       : 'text-[#64748B] hover:text-[#0F172A] dark:hover:text-white'
                   }`}
                 >
@@ -245,7 +245,7 @@ export default function DashboardPage() {
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Legend />
-                  <Line type="monotone" dataKey="attempts" name="Attempts" stroke="#6366F1" strokeWidth={2.5} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="attempts" name="Attempts" stroke="#E81140" strokeWidth={2.5} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="confirmed" name="Confirmed (1)" stroke="#16A34A" strokeWidth={2} />
                   <Line type="monotone" dataKey="cancelled" name="Cancelled (2)" stroke="#DC2626" strokeWidth={2} />
                 </LineChart>
@@ -355,7 +355,7 @@ export default function DashboardPage() {
                       className="h-full rounded-full transition-all"
                       style={{
                         width: `${pct}%`,
-                        backgroundColor: idx === 3 ? '#16A34A' : '#6366F1',
+                        backgroundColor: idx === 3 ? '#16A34A' : '#E81140',
                       }}
                     />
                   </div>
@@ -371,7 +371,7 @@ export default function DashboardPage() {
         <Card className="p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold flex items-center gap-2">
-              <Server className="w-4 h-4 text-[#6366F1]" /> System & Queue Health
+              <Server className="w-4 h-4 text-[#E81140]" /> System & Queue Health
             </h2>
             <StatusBadge value={health?.integration_mode || 'mock'} />
           </div>
@@ -408,7 +408,7 @@ export default function DashboardPage() {
         <Card className="p-5">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-semibold">Recent Campaigns</h2>
-            <Link to="/campaigns" className="text-xs text-[#6366F1] hover:underline font-medium">View all</Link>
+            <Link to="/campaigns" className="text-xs text-[#E81140] hover:underline font-medium">View all</Link>
           </div>
           <div className="space-y-2.5">
             {(activityRes?.recent_campaigns || []).length === 0 ? (
@@ -436,7 +436,7 @@ export default function DashboardPage() {
         <Card className="p-5">
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-semibold">Follow-up Queue</h2>
-            <Link to="/follow-up-tasks" className="text-xs text-[#6366F1] hover:underline font-medium">Manage</Link>
+            <Link to="/follow-up-tasks" className="text-xs text-[#E81140] hover:underline font-medium">Manage</Link>
           </div>
           <div className="space-y-2.5">
             {(activityRes?.todays_follow_ups || []).length === 0 ? (
@@ -460,7 +460,7 @@ export default function DashboardPage() {
       <Card className="overflow-hidden">
         <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-800 flex items-center justify-between">
           <h2 className="text-sm font-semibold">Recent Call Activity</h2>
-          <Link to="/calls" className="text-xs text-[#6366F1] hover:underline font-medium">Open Call History</Link>
+          <Link to="/calls" className="text-xs text-[#E81140] hover:underline font-medium">Open Call History</Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">

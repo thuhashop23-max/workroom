@@ -1,12 +1,12 @@
 import React from 'react';
 
 const variantClasses = {
-    primary: 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm focus:ring-indigo-500',
-    secondary: 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 focus:ring-slate-600',
-    danger: 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm focus:ring-rose-500',
+    primary: 'bg-[#E81140] hover:bg-[#C70D36] text-white shadow-sm shadow-[#E81140]/20 focus:ring-[#E81140]',
+    secondary: 'bg-[#171B26] hover:bg-[#262B3B] text-[#F4F5F7] border border-[#262B3B] focus:ring-[#4A5464]',
+    danger: 'bg-[#A30B2D] hover:bg-[#850D29] text-white shadow-sm focus:ring-[#E81140]',
     success: 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm focus:ring-emerald-500',
-    ghost: 'hover:bg-slate-800 text-slate-300 hover:text-white',
-    outline: 'border border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10 focus:ring-indigo-500',
+    ghost: 'hover:bg-[#171B26] text-[#8B93A9] hover:text-white',
+    outline: 'border border-[#E81140]/40 text-[#FF5D88] hover:bg-[#E81140]/10 focus:ring-[#E81140]',
 };
 
 const sizeClasses = {
@@ -33,7 +33,7 @@ export const Button = ({
             type={type}
             disabled={disabled || loading}
             onClick={onClick}
-            className={`inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+            className={`inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0C0E14] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
             {...props}
         >
             {loading ? (

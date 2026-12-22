@@ -45,7 +45,7 @@ export function ToastProvider({ children }) {
           >
             {t.type === 'success' && <CheckCircle2 className="w-5 h-5 text-[#16A34A] shrink-0 mt-0.5" />}
             {t.type === 'error' && <AlertCircle className="w-5 h-5 text-[#DC2626] shrink-0 mt-0.5" />}
-            {t.type === 'info' && <Info className="w-5 h-5 text-[#6366F1] shrink-0 mt-0.5" />}
+            {t.type === 'info' && <Info className="w-5 h-5 text-[#E81140] shrink-0 mt-0.5" />}
             <span className="flex-1 leading-snug">{t.message}</span>
             <button
               type="button"

@@ -172,7 +172,7 @@ export default function EpbxIntegrationPage() {
         >
           <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-slate-800 pb-3">
             <h2 className="text-base font-semibold flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#6366F1]" /> Provider Credentials & Throttling
+              <ShieldCheck className="w-5 h-5 text-[#E81140]" /> Provider Credentials & Throttling
             </h2>
             {config?.has_api_token && (
               <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">
@@ -265,7 +265,7 @@ export default function EpbxIntegrationPage() {
       {/* Authorized Test Call Panel */}
       <Card className="p-6 space-y-4">
         <h2 className="text-base font-semibold flex items-center gap-2">
-          <PhoneCall className="w-5 h-5 text-[#6366F1]" /> Send Authorized Test Call
+          <PhoneCall className="w-5 h-5 text-[#E81140]" /> Send Authorized Test Call
         </h2>
         <p className="text-xs text-[#64748B]">
           Required at least once in LIVE mode before bulk campaign launches.
@@ -291,7 +291,7 @@ export default function EpbxIntegrationPage() {
       <Card className="overflow-hidden">
         <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#6366F1]" />
+            <Activity className="w-4 h-4 text-[#E81140]" />
             <h2 className="text-sm font-semibold">Incoming Webhook Monitor</h2>
           </div>
           <div className="flex items-center gap-3 text-xs">

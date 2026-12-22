@@ -48,7 +48,7 @@ export default function AnalyticsReportsPage({ mode = 'analytics' }) {
         <Card className="p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <FileSpreadsheet className="w-5 h-5 text-[#6366F1]" />
+              <FileSpreadsheet className="w-5 h-5 text-[#E81140]" />
               <div>
                 <h2 className="text-sm font-semibold">Filtered Report Exports (Formula-Injection Protected)</h2>
                 <p className="text-xs text-[#64748B]">Export confirmed, cancelled, no-answer, or follow-up datasets as CSV or XLSX.</p>
@@ -97,7 +97,7 @@ export default function AnalyticsReportsPage({ mode = 'analytics' }) {
         </Card>
         <Card className="p-5">
           <p className="text-xs font-semibold uppercase text-[#64748B]">Response Rate</p>
-          <p className="text-3xl font-bold text-[#6366F1] mt-1">{formatRate(summary?.response_rate)}</p>
+          <p className="text-3xl font-bold text-[#E81140] mt-1">{formatRate(summary?.response_rate)}</p>
           <p className="text-[11px] text-[#64748B] mt-2">Unique valid keypad inputs (1 or 2) ÷ Unique attempted recipients × 100</p>
         </Card>
         <Card className="p-5">
@@ -144,7 +144,7 @@ export default function AnalyticsReportsPage({ mode = 'analytics' }) {
                       <td className="px-3 py-3 font-semibold text-[#DC2626]">{c.metrics.cancelled_recipients}</td>
                       <td className="px-3 py-3 font-semibold">{formatRate(c.metrics.confirmation_rate)}</td>
                       <td className="px-3 py-3">{formatCurrency(c.metrics.cost_per_confirmed_lead)}</td>
-                      <td className="px-3 py-3 font-semibold text-[#6366F1]">{c.metrics.recorded_enrollments}</td>
+                      <td className="px-3 py-3 font-semibold text-[#E81140]">{c.metrics.recorded_enrollments}</td>
                     </tr>
                   ))
                 )}

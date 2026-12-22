@@ -70,7 +70,7 @@ export default function SettingsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="p-6">
           <h2 className="text-base font-semibold flex items-center gap-2 mb-4">
-            <Lock className="w-4 h-4 text-[#6366F1]" /> Change Password
+            <Lock className="w-4 h-4 text-[#E81140]" /> Change Password
           </h2>
           <form
             onSubmit={(e) => {
@@ -92,7 +92,7 @@ export default function SettingsPage() {
 
         <Card className="p-6 space-y-4">
           <h2 className="text-base font-semibold flex items-center gap-2">
-            <Monitor className="w-4 h-4 text-[#6366F1]" /> Active Sessions
+            <Monitor className="w-4 h-4 text-[#E81140]" /> Active Sessions
           </h2>
           <div className="space-y-2.5">
             {(sessions || []).map((s) => (

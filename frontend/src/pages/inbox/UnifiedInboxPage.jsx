@@ -2437,7 +2437,7 @@ export const UnifiedInboxPage = () => {
                                                 {selectedMediaItem.folder && (
                                                     <span
                                                         className="text-[9px] px-1.5 py-0.2 rounded font-semibold text-white truncate max-w-[130px] flex items-center gap-1"
-                                                        style={{ backgroundColor: selectedMediaItem.folder.color || '#6366f1' }}
+                                                        style={{ backgroundColor: selectedMediaItem.folder.color || '#E81140' }}
                                                     >
                                                         📁 {selectedMediaItem.folder.name}
                                                     </span>

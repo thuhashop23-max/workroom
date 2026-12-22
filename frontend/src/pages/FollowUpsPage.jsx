@@ -71,21 +71,21 @@ export default function FollowUpsPage({ defaultTab = 'leads' }) {
               <button
                 type="button"
                 onClick={() => { setTab('leads'); setFilters((f) => ({ ...f, due: '' })); }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg ${tab === 'leads' ? 'bg-[#6366F1] text-white' : 'text-[#64748B]'}`}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg ${tab === 'leads' ? 'bg-[#E81140] text-white' : 'text-[#64748B]'}`}
               >
                 All Leads
               </button>
               <button
                 type="button"
                 onClick={() => { setTab('tasks'); setFilters((f) => ({ ...f, due: 'overdue' })); }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg ${tab === 'tasks' ? 'bg-[#6366F1] text-white' : 'text-[#64748B]'}`}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg ${tab === 'tasks' ? 'bg-[#E81140] text-white' : 'text-[#64748B]'}`}
               >
                 Overdue Tasks
               </button>
               <button
                 type="button"
                 onClick={() => setTab('workload')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg ${tab === 'workload' ? 'bg-[#6366F1] text-white' : 'text-[#64748B]'}`}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg ${tab === 'workload' ? 'bg-[#E81140] text-white' : 'text-[#64748B]'}`}
               >
                 Agent Workload
               </button>
@@ -108,7 +108,7 @@ export default function FollowUpsPage({ defaultTab = 'leads' }) {
           {(workload || []).map((agent) => (
             <Card key={agent.id} className="p-5 space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-[#6366F1] flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-[#E81140] flex items-center justify-center font-bold">
                   {agent.name.charAt(0)}
                 </div>
                 <div>
@@ -117,7 +117,7 @@ export default function FollowUpsPage({ defaultTab = 'leads' }) {
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E2E8F0] dark:border-slate-800 text-center text-xs">
-                <div><p className="text-[#64748B]">Open</p><p className="text-base font-bold text-[#6366F1]">{agent.open_count}</p></div>
+                <div><p className="text-[#64748B]">Open</p><p className="text-base font-bold text-[#E81140]">{agent.open_count}</p></div>
                 <div><p className="text-[#64748B]">Overdue</p><p className="text-base font-bold text-[#DC2626]">{agent.overdue_count}</p></div>
                 <div><p className="text-[#64748B]">Enrolled</p><p className="text-base font-bold text-[#16A34A]">{agent.enrolled_count}</p></div>
               </div>

@@ -77,7 +77,7 @@ export default function StudentDetailPage() {
                 <span className="text-xs text-[#64748B]">No groups assigned</span>
               ) : (
                 student.groups.map((g) => (
-                  <span key={g.id} className="px-2.5 py-0.5 rounded-full text-xs bg-indigo-50 dark:bg-indigo-950/50 text-[#6366F1] font-medium">
+                  <span key={g.id} className="px-2.5 py-0.5 rounded-full text-xs bg-indigo-50 dark:bg-indigo-950/50 text-[#E81140] font-medium">
                     {g.name}
                   </span>
                 ))
@@ -89,7 +89,7 @@ export default function StudentDetailPage() {
         <div className="lg:col-span-2 space-y-6">
           <Card className="p-5">
             <h2 className="text-sm font-semibold mb-3 flex items-center gap-2">
-              <Megaphone className="w-4 h-4 text-[#6366F1]" /> Campaign Participation ({data.campaign_history.length})
+              <Megaphone className="w-4 h-4 text-[#E81140]" /> Campaign Participation ({data.campaign_history.length})
             </h2>
             {data.campaign_history.length === 0 ? (
               <p className="text-xs text-[#64748B]">Not included in any campaigns yet.</p>
@@ -109,7 +109,7 @@ export default function StudentDetailPage() {
                     {data.campaign_history.map((c) => (
                       <tr key={c.id}>
                         <td className="py-2.5 font-medium">
-                          <Link to={`/campaigns/${c.campaign_id}`} className="hover:text-[#6366F1]">
+                          <Link to={`/campaigns/${c.campaign_id}`} className="hover:text-[#E81140]">
                             {c.campaign_name}
                           </Link>
                         </td>
@@ -127,7 +127,7 @@ export default function StudentDetailPage() {
 
           <Card className="p-5">
             <h2 className="text-sm font-semibold mb-3 flex items-center gap-2">
-              <PhoneCall className="w-4 h-4 text-[#6366F1]" /> Call Attempt History ({data.call_attempts.length})
+              <PhoneCall className="w-4 h-4 text-[#E81140]" /> Call Attempt History ({data.call_attempts.length})
             </h2>
             {data.call_attempts.length === 0 ? (
               <p className="text-xs text-[#64748B]">No outbound call attempts recorded.</p>
@@ -167,7 +167,7 @@ export default function StudentDetailPage() {
 
             <Card className="p-5">
               <h2 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                <ClipboardList className="w-4 h-4 text-[#6366F1]" /> Staff Notes & Follow-ups
+                <ClipboardList className="w-4 h-4 text-[#E81140]" /> Staff Notes & Follow-ups
               </h2>
               {data.staff_notes.length === 0 ? (
                 <p className="text-xs text-[#64748B]">No follow-up notes recorded yet.</p>

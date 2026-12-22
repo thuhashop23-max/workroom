@@ -103,7 +103,7 @@ export default function CampaignsPage() {
                     return (
                       <tr key={c.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                         <td className="px-5 py-3.5">
-                          <Link to={`/campaigns/${c.id}`} className="font-semibold text-sm text-[#0F172A] dark:text-white hover:text-[#6366F1]">
+                          <Link to={`/campaigns/${c.id}`} className="font-semibold text-sm text-[#0F172A] dark:text-white hover:text-[#E81140]">
                             {c.name}
                           </Link>
                           <p className="text-[11px] text-[#64748B]">{formatLabel(c.type)} • {c.language.toUpperCase()}</p>
@@ -116,7 +116,7 @@ export default function CampaignsPage() {
                             <span className="font-semibold">{pct}%</span>
                           </div>
                           <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                            <div className="h-full bg-[#6366F1] rounded-full" style={{ width: `${pct}%` }} />
+                            <div className="h-full bg-[#E81140] rounded-full" style={{ width: `${pct}%` }} />
                           </div>
                         </td>
                         <td className="px-4 py-3.5">

@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] dark:bg-slate-950 p-4">
       <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-800 rounded-2xl shadow-xl p-7">
         <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-[#6366F1] text-white flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#E81140] text-white flex items-center justify-center">
             <Radio className="w-5 h-5" />
           </div>
           <div>
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
         </form>
 
         <div className="mt-5 text-center">
-          <Link to="/login" className="inline-flex items-center gap-1.5 text-xs text-[#6366F1] hover:underline font-medium">
+          <Link to="/login" className="inline-flex items-center gap-1.5 text-xs text-[#E81140] hover:underline font-medium">
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
           </Link>
         </div>

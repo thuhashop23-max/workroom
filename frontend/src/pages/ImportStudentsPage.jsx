@@ -143,7 +143,7 @@ export default function ImportStudentsPage() {
               key={label}
               className={`px-2.5 py-2 rounded-xl text-[11px] font-semibold text-center border ${
                 active
-                  ? 'bg-[#6366F1] text-white border-[#6366F1]'
+                  ? 'bg-[#E81140] text-white border-[#E81140]'
                   : done
                   ? 'bg-green-50 text-[#16A34A] border-green-200 dark:bg-green-950/40 dark:border-green-900'
                   : 'bg-white dark:bg-slate-900 text-[#64748B] border-[#E2E8F0] dark:border-slate-800'
@@ -158,14 +158,14 @@ export default function ImportStudentsPage() {
       {/* Step 1: Upload */}
       {step === 1 && (
         <Card className="p-10 text-center border-dashed border-2">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-[#6366F1] flex items-center justify-center mb-4">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-[#E81140] flex items-center justify-center mb-4">
             <FileSpreadsheet className="w-7 h-7" />
           </div>
           <h2 className="text-base font-semibold">Upload CSV or XLSX Spreadsheet</h2>
           <p className="text-xs text-[#64748B] max-w-md mx-auto mt-1 mb-5">
             Supports phone-number-only files or full student rosters. Large files are processed in memory-safe background chunks. Contacts without verified consent are automatically marked ineligible until verified.
           </p>
-          <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6366F1] hover:bg-[#4338CA] text-white text-sm font-medium cursor-pointer transition-colors">
+          <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#E81140] hover:bg-[#C70D36] text-white text-sm font-medium cursor-pointer transition-colors">
             <Upload className="w-4 h-4" />
             {uploading ? 'Analyzing Spreadsheet...' : 'Choose CSV / XLSX File'}
             <input type="file" accept=".csv,.xlsx,.xls" className="hidden" onChange={handleFileUpload} disabled={uploading} />
@@ -248,7 +248,7 @@ export default function ImportStudentsPage() {
               ['Valid Rows', summary.valid_rows, 'text-[#16A34A]'],
               ['Invalid Rows', summary.invalid_rows, 'text-[#DC2626]'],
               ['Duplicates in File', summary.duplicate_rows, 'text-[#D97706]'],
-              ['Existing Contacts', summary.existing_contacts, 'text-[#6366F1]'],
+              ['Existing Contacts', summary.existing_contacts, 'text-[#E81140]'],
               ['Missing Consent', summary.missing_consent_rows, 'text-[#D97706]'],
             ].map(([label, val, cls]) => (
               <div key={label} className="p-4 rounded-xl border border-[#E2E8F0] dark:border-slate-800 text-center">
@@ -365,7 +365,7 @@ export default function ImportStudentsPage() {
             </div>
             <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-center">
               <p className="text-[11px] text-[#64748B]">Updated</p>
-              <p className="text-xl font-bold text-[#6366F1]">{finalBatch.updated_count}</p>
+              <p className="text-xl font-bold text-[#E81140]">{finalBatch.updated_count}</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-center">
               <p className="text-[11px] text-[#64748B]">Skipped</p>

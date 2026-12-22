@@ -278,7 +278,7 @@ export default function CreateCampaignPage() {
               onClick={() => s < step && setStep(s)}
               className={`px-3 py-2.5 rounded-xl text-xs font-semibold text-left border transition-colors ${
                 step === s
-                  ? 'bg-[#6366F1] text-white border-[#6366F1]'
+                  ? 'bg-[#E81140] text-white border-[#E81140]'
                   : step > s
                   ? 'bg-green-50 text-[#16A34A] border-green-200 dark:bg-green-950/40 dark:border-green-900'
                   : 'bg-white dark:bg-slate-900 text-[#64748B] border-[#E2E8F0] dark:border-slate-800'
@@ -367,7 +367,7 @@ export default function CreateCampaignPage() {
                 onClick={() => setForm({ ...form, audience_mode: opt.id })}
                 className={`p-4 rounded-xl border text-left transition-all ${
                   form.audience_mode === opt.id
-                    ? 'border-[#6366F1] bg-indigo-50/70 dark:bg-indigo-950/40'
+                    ? 'border-[#E81140] bg-indigo-50/70 dark:bg-indigo-950/40'
                     : 'border-[#E2E8F0] dark:border-slate-800 hover:border-indigo-300'
                 }`}
               >
@@ -460,7 +460,7 @@ export default function CreateCampaignPage() {
                 key={v}
                 type="button"
                 onClick={() => setForm((f) => ({ ...f, voice_script: `${f.voice_script} {{${v}}}` }))}
-                className="px-2 py-1 rounded-lg text-[11px] font-mono bg-indigo-50 dark:bg-indigo-950/50 text-[#6366F1]"
+                className="px-2 py-1 rounded-lg text-[11px] font-mono bg-indigo-50 dark:bg-indigo-950/50 text-[#E81140]"
               >
                 {`{{${v}}}`}
               </button>
@@ -614,7 +614,7 @@ export default function CreateCampaignPage() {
           <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#64748B] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#6366F1]" /> Resolved Script (Sample Student)
+                <Sparkles className="w-3.5 h-3.5 text-[#E81140]" /> Resolved Script (Sample Student)
               </span>
               <span className="text-xs text-[#64748B]">{resolvedPreview.length} chars</span>
             </div>
@@ -672,7 +672,7 @@ export default function CreateCampaignPage() {
             </div>
             <div className="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-center">
               <p className="text-[11px] uppercase text-[#64748B] font-semibold">Estimated Cost</p>
-              <p className="text-lg font-bold text-[#6366F1] mt-1">
+              <p className="text-lg font-bold text-[#E81140] mt-1">
                 {estimate?.rate_configured ? formatCurrency(estimate.estimated_cost) : 'Rate not set'}
               </p>
             </div>
