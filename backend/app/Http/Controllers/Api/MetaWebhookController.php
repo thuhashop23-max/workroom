@@ -170,11 +170,19 @@ class MetaWebhookController extends Controller
             return;
         }
 
+        if (! $account) {
+            $account = SocialAccount::where('platform', 'facebook_page')->where('is_active', true)->first();
+        }
+        if (! $account) {
+            Log::warning('Meta Comment Webhook ignored: no connected social_account found.', ['post_id' => $postId]);
+            return;
+        }
+
         // Find or create social post
         $post = SocialPost::firstOrCreate(
             ['platform_post_id' => (string) $postId],
             [
-                'social_account_id' => $account?->id ?? 12,
+                'social_account_id' => $account->id,
                 'message' => 'Facebook Post #' . $postId,
                 'is_auto_reply_enabled' => true,
                 'published_at' => now(),
@@ -422,7 +430,11 @@ class MetaWebhookController extends Controller
         }
 
         // 5. Resilient Customer & Channel Identity creation (concurrent-safe)
-        $accountId = $account?->id ?? 12;
+        if (! $account) {
+            Log::warning('Meta Messenger Webhook ignored: no connected social_account found.', ['recipient_id' => $recipientId, 'sender_id' => $senderPsid]);
+            return;
+        }
+        $accountId = $account->id;
         $platform = $account?->platform ?? 'facebook_page';
         $identity = CustomerChannelIdentity::where('platform', $platform)
             ->where('platform_customer_id', (string) $customerPsid)
