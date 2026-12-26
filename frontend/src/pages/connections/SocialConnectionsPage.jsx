@@ -41,6 +41,23 @@ export const SocialConnectionsPage = () => {
     const [savingToken, setSavingToken] = useState(false);
     const [verifyingTokens, setVerifyingTokens] = useState(false);
     const [connecting, setConnecting] = useState(false);
+    const [webhookModalOpen, setWebhookModalOpen] = useState(false);
+    const [webhookLogs, setWebhookLogs] = useState([]);
+    const [webhookLoading, setWebhookLoading] = useState(false);
+
+    const openWebhookLogs = async () => {
+        setWebhookModalOpen(true);
+        setWebhookLoading(true);
+        try {
+            const res = await api.get('/system/meta-webhooks');
+            const rows = res.data?.data?.data || res.data?.data || [];
+            setWebhookLogs(Array.isArray(rows) ? rows : []);
+        } catch (err) {
+            setWebhookLogs([{ id: 'err', platform: 'error', event_type: 'load_failed', error: err.response?.data?.message || err.message }]);
+        } finally {
+            setWebhookLoading(false);
+        }
+    };
 
     const handleUpdateToken = async (e) => {
         e.preventDefault();
@@ -176,7 +193,15 @@ export const SocialConnectionsPage = () => {
                         Connect and monitor official Facebook Pages, Instagram Professional Accounts, and WhatsApp Cloud API numbers.
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={Activity}
+                        onClick={openWebhookLogs}
+                    >
+                        Webhook Logs
+                    </Button>
                     <Button
                         variant="secondary"
                         size="sm"
@@ -702,6 +727,44 @@ export const SocialConnectionsPage = () => {
                     </form>
                 </Modal>
             )}
+
+            <Modal
+                isOpen={webhookModalOpen}
+                onClose={() => setWebhookModalOpen(false)}
+                title="Recent Meta Webhook Logs"
+                maxWidth="max-w-3xl"
+            >
+                <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs text-[#647084] dark:text-[#8B93A9]">
+                        <span>Callback URL: <code>https://workroom.thuhashop.com/api/webhooks/facebook</code></span>
+                        <Button variant="secondary" size="xs" icon={RefreshCw} onClick={openWebhookLogs} loading={webhookLoading}>
+                            Refresh
+                        </Button>
+                    </div>
+                    {webhookLoading ? (
+                        <p className="text-xs text-[#647084] py-8 text-center">Loading webhook logs...</p>
+                    ) : webhookLogs.length === 0 ? (
+                        <div className="py-8 text-center text-xs text-[#647084] border border-dashed border-[#D2D6E0] dark:border-[#262B3B] rounded-xl">
+                            No webhook events received from Meta yet! Check Meta App → Messenger → Webhooks subscriptions & make sure your page is subscribed.
+                        </div>
+                    ) : (
+                        <div className="max-h-96 overflow-y-auto space-y-2">
+                            {webhookLogs.map((ev) => (
+                                <div key={ev.id} className="p-3 rounded-xl border border-[#E7E9EF] dark:border-[#1E2330] bg-[#F6F7F9] dark:bg-[#0B0D13]/60 text-xs space-y-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-semibold">{ev.platform} • {ev.event_type}</span>
+                                        <Badge variant={ev.error ? 'danger' : ev.processed ? 'success' : 'warning'} size="xs">
+                                            {ev.error ? 'Error' : ev.processed ? 'Processed' : 'Pending'}
+                                        </Badge>
+                                    </div>
+                                    {ev.error && <p className="text-[#E81140] font-mono break-all">{ev.error}</p>}
+                                    <p className="text-[11px] text-[#8B93A9]">{ev.created_at}</p>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </Modal>
         </div>
     );
 };
