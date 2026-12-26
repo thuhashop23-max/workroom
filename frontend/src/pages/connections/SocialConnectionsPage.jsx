@@ -372,6 +372,27 @@ export const SocialConnectionsPage = () => {
                                                     >
                                                         Diagnostics
                                                     </Button>
+                                                    {acc.platform === 'facebook_page' && (
+                                                        <Button
+                                                            variant="outline"
+                                                            size="xs"
+                                                            icon={RefreshCw}
+                                                            loading={actionLoadingId === acc.id}
+                                                            onClick={async () => {
+                                                                setActionLoadingId(acc.id);
+                                                                try {
+                                                                    const res = await api.post(`/social-accounts/${acc.id}/subscribe-webhooks`);
+                                                                    alert(res.data?.message || 'Webhooks subscribed!');
+                                                                } catch (err) {
+                                                                    alert(err.response?.data?.message || 'Webhook subscription failed.');
+                                                                } finally {
+                                                                    setActionLoadingId(null);
+                                                                }
+                                                            }}
+                                                        >
+                                                            Subscribe Webhooks
+                                                        </Button>
+                                                    )}
                                                     <Button
                                                         variant="ghost"
                                                         size="xs"
@@ -475,7 +496,7 @@ export const SocialConnectionsPage = () => {
                                 <li>WhatsApp &rarr; API Setup পেজ থেকে <strong>Phone Number ID</strong> (প্রায় ১৫ ডিজিটের সংখ্যা) কপি করে নিচে দিন।</li>
                                 <li>আপনার হোয়াটসঅ্যাপ বিজনেস ফোন নম্বরটি দিন (যেমন: <code>+88018xxxxxxxx</code>)।</li>
                                 <li>একটি <strong>Permanent System User Access Token</strong> তৈরি করে নিচে দিন (পারমিশন: <code>whatsapp_business_messaging</code> ও <code>whatsapp_business_management</code>)।</li>
-                                <li>মেটা পোর্টালে Webhook URL দিন: <code>https://nexflow.auliro.xyz/api/webhooks/whatsapp</code> (Verify Token: <code>nexflow_secure_webhook_token_2026</code>) এবং <strong>messages</strong> সাবস্ক্রাইব করুন।</li>
+                                <li>মেটা পোর্টালে Webhook URL দিন: <code>https://workroom.thuhashop.com/api/webhooks/whatsapp</code> (Verify Token: <code>nexflow_secure_webhook_token_2026</code>) এবং <strong>messages</strong> সাবস্ক্রাইব করুন।</li>
                             </ul>
                         </div>
                     )}
