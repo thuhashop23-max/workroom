@@ -621,6 +621,7 @@ class ComposerStaticInit869ee0ca651a02743b3c70acd2fa4053
         'App\\Models\\StudentGroup' => __DIR__ . '/../..' . '/app/Models/StudentGroup.php',
         'App\\Models\\SuppressionEntry' => __DIR__ . '/../..' . '/app/Models/SuppressionEntry.php',
         'App\\Models\\SystemSetting' => __DIR__ . '/../..' . '/app/Models/SystemSetting.php',
+        'App\\Models\\TelegramChannel' => __DIR__ . '/../..' . '/app/Models/TelegramChannel.php',
         'App\\Models\\User' => __DIR__ . '/../..' . '/app/Models/User.php',
         'App\\Models\\VoiceTemplate' => __DIR__ . '/../..' . '/app/Models/VoiceTemplate.php',
         'App\\Models\\WebhookEvent' => __DIR__ . '/../..' . '/app/Models/WebhookEvent.php',

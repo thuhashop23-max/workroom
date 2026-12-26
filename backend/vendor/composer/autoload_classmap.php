@@ -93,6 +93,7 @@ return array(
     'App\\Models\\StudentGroup' => $baseDir . '/app/Models/StudentGroup.php',
     'App\\Models\\SuppressionEntry' => $baseDir . '/app/Models/SuppressionEntry.php',
     'App\\Models\\SystemSetting' => $baseDir . '/app/Models/SystemSetting.php',
+    'App\\Models\\TelegramChannel' => $baseDir . '/app/Models/TelegramChannel.php',
     'App\\Models\\User' => $baseDir . '/app/Models/User.php',
     'App\\Models\\VoiceTemplate' => $baseDir . '/app/Models/VoiceTemplate.php',
     'App\\Models\\WebhookEvent' => $baseDir . '/app/Models/WebhookEvent.php',

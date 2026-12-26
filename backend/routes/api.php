@@ -299,6 +299,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/publisher/accounts', [SocialPublisherController::class, 'accounts']);
         Route::post('/publisher/youtube', [SocialPublisherController::class, 'connectYoutube']);
         Route::delete('/publisher/youtube/{youtubeAccount}', [SocialPublisherController::class, 'deleteYoutube']);
+        Route::post('/publisher/telegram', [SocialPublisherController::class, 'connectTelegram']);
+        Route::delete('/publisher/telegram/{telegramChannel}', [SocialPublisherController::class, 'deleteTelegram']);
         Route::get('/publisher/posts', [SocialPublisherController::class, 'index']);
         Route::post('/publisher/posts', [SocialPublisherController::class, 'store']);
         Route::post('/publisher/posts/{publishedPost}/publish', [SocialPublisherController::class, 'publish']);

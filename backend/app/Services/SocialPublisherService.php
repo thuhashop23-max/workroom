@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\PublishedPost;
 use App\Models\PublishedPostTarget;
 use App\Models\SocialAccount;
+use App\Models\TelegramChannel;
 use App\Models\YoutubeAccount;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -38,6 +39,12 @@ class SocialPublisherService
                         throw new \RuntimeException('YouTube channel is missing or disconnected.');
                     }
                     $this->publishToYouTube($post, $yt, $target);
+                } elseif ($target->platform === 'telegram') {
+                    $tg = TelegramChannel::find($target->social_account_id);
+                    if (! $tg || ! $tg->is_active) {
+                        throw new \RuntimeException('Telegram channel is missing or disconnected.');
+                    }
+                    $this->publishToTelegram($post, $tg, $target);
                 }
             } catch (\Throwable $e) {
                 Log::error('SocialPublisher target failed', [
@@ -308,6 +315,74 @@ class SocialPublisherService
             'status' => 'published',
             'platform_post_id' => $videoId,
             'permalink' => $videoId ? "https://www.youtube.com/watch?v={$videoId}" : null,
+            'published_at' => now(),
+        ]);
+    }
+
+    protected function publishToTelegram(PublishedPost $post, TelegramChannel $tg, PublishedPostTarget $target): void
+    {
+        $botToken = $tg->bot_token;
+        $chatId = $tg->chat_id;
+        $caption = $post->fullCaption();
+        $baseUrl = "https://api.telegram.org/bot{$botToken}";
+
+        if ($post->media_type === 'image') {
+            if ($post->media_path && file_exists($post->media_path)) {
+                $res = Http::timeout(60)
+                    ->attach('photo', file_get_contents($post->media_path), basename($post->media_path))
+                    ->post("{$baseUrl}/sendPhoto", [
+                        'chat_id' => $chatId,
+                        'caption' => mb_substr($caption, 0, 1024),
+                    ]);
+            } else {
+                $res = Http::timeout(60)->post("{$baseUrl}/sendPhoto", [
+                    'chat_id' => $chatId,
+                    'photo' => $post->media_url,
+                    'caption' => mb_substr($caption, 0, 1024),
+                ]);
+            }
+        } elseif ($post->media_type === 'video') {
+            if ($post->media_path && file_exists($post->media_path)) {
+                $res = Http::timeout(180)
+                    ->attach('video', fopen($post->media_path, 'r'), basename($post->media_path))
+                    ->post("{$baseUrl}/sendVideo", [
+                        'chat_id' => $chatId,
+                        'caption' => mb_substr($caption, 0, 1024),
+                        'supports_streaming' => 'true',
+                    ]);
+            } else {
+                $res = Http::timeout(180)->post("{$baseUrl}/sendVideo", [
+                    'chat_id' => $chatId,
+                    'video' => $post->media_url,
+                    'caption' => mb_substr($caption, 0, 1024),
+                ]);
+            }
+        } else {
+            $res = Http::timeout(30)->post("{$baseUrl}/sendMessage", [
+                'chat_id' => $chatId,
+                'text' => mb_substr($caption, 0, 4096),
+            ]);
+        }
+
+        if (! $res->successful() || ! $res->json('ok')) {
+            $err = $res->json('description') ?? ('Telegram API HTTP ' . $res->status());
+            $tg->update(['last_error' => $err]);
+            throw new \RuntimeException($err);
+        }
+
+        $messageId = (string) ($res->json('result.message_id') ?? '');
+        $permalink = null;
+        if ($messageId && str_starts_with($chatId, '@')) {
+            $username = ltrim($chatId, '@');
+            $permalink = "https://t.me/{$username}/{$messageId}";
+        }
+
+        $tg->update(['last_error' => null]);
+
+        $target->update([
+            'status' => 'published',
+            'platform_post_id' => $messageId,
+            'permalink' => $permalink,
             'published_at' => now(),
         ]);
     }
