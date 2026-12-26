@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PublishedPost;
 use App\Models\PublishedPostTarget;
 use App\Models\SocialAccount;
+use App\Models\TelegramChannel;
 use App\Models\YoutubeAccount;
 use App\Services\SocialPublisherService;
 use Illuminate\Http\JsonResponse;
@@ -33,12 +34,17 @@ class SocialPublisherController extends Controller
             ->orderBy('channel_title')
             ->get(['id', 'channel_id', 'channel_title', 'thumbnail_url', 'is_active', 'last_error']);
 
+        $tgAccounts = TelegramChannel::where('is_active', true)
+            ->orderBy('title')
+            ->get(['id', 'chat_id', 'title', 'bot_username', 'is_active', 'last_error']);
+
         return response()->json([
             'status' => 'success',
             'data' => [
                 'facebook' => $metaAccounts->where('platform', 'facebook_page')->values(),
                 'instagram' => $metaAccounts->where('platform', 'instagram_business')->values(),
                 'youtube' => $ytAccounts,
+                'telegram' => $tgAccounts,
             ],
         ]);
     }
@@ -128,6 +134,77 @@ class SocialPublisherController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => "YouTube channel '{$title}' removed.",
+        ]);
+    }
+
+    /**
+     * Connect or update a Telegram Channel/Group via Bot Token.
+     */
+    public function connectTelegram(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'chat_id' => 'required|string|max:120',
+            'title' => 'nullable|string|max:255',
+            'bot_token' => 'required|string',
+        ]);
+
+        $botToken = trim($validated['bot_token']);
+        $chatId = trim($validated['chat_id']);
+
+        $meRes = Http::timeout(12)->get("https://api.telegram.org/bot{$botToken}/getMe");
+        if (! $meRes->successful() || ! $meRes->json('ok')) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Invalid Telegram Bot Token. Please double-check with @BotFather.',
+            ], 422);
+        }
+
+        $botUsername = $meRes->json('result.username');
+        $title = trim((string) ($validated['title'] ?? ''));
+
+        // Try fetching channel/group title automatically
+        try {
+            $chatRes = Http::timeout(12)->get("https://api.telegram.org/bot{$botToken}/getChat", [
+                'chat_id' => $chatId,
+            ]);
+            if ($chatRes->successful() && $chatRes->json('ok')) {
+                $title = $chatRes->json('result.title') ?: ($title ?: $chatId);
+            }
+        } catch (\Throwable) {
+            // Keep manual title
+        }
+
+        $title = $title ?: $chatId;
+
+        $tg = TelegramChannel::updateOrCreate(
+            ['chat_id' => $chatId],
+            [
+                'title' => $title,
+                'bot_username' => $botUsername,
+                'bot_token' => $botToken,
+                'is_active' => true,
+                'last_error' => null,
+            ]
+        );
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Telegram destination '{$tg->title}' connected!",
+            'data' => $tg,
+        ], 201);
+    }
+
+    /**
+     * Disconnect a Telegram Channel.
+     */
+    public function deleteTelegram(TelegramChannel $telegramChannel): JsonResponse
+    {
+        $title = $telegramChannel->title;
+        $telegramChannel->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Telegram destination '{$title}' removed.",
         ]);
     }
 
@@ -222,7 +299,7 @@ class SocialPublisherController extends Controller
             $platform = $t['platform'] ?? null;
             $accountId = $t['id'] ?? null;
             $name = $t['name'] ?? 'Unknown';
-            if (! in_array($platform, ['facebook_page', 'instagram_business', 'youtube'], true)) {
+            if (! in_array($platform, ['facebook_page', 'instagram_business', 'youtube', 'telegram'], true)) {
                 continue;
             }
 

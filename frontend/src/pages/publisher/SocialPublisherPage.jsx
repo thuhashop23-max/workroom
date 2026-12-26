@@ -10,10 +10,19 @@ import { useToast } from '../../contexts/ToastContext';
 import { Button, Card, PageHeader, Modal, Input } from '../../components/ui/Primitives';
 import { Facebook, Instagram } from '../../components/common/SocialIcons';
 
+function TelegramIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+    </svg>
+  );
+}
+
 function PlatformIcon({ platform, className = 'w-4 h-4' }) {
   if (platform === 'facebook_page') return <Facebook className={`${className} text-blue-600`} />;
   if (platform === 'instagram_business') return <Instagram className={`${className} text-pink-600`} />;
   if (platform === 'youtube') return <Youtube className={`${className} text-red-600`} />;
+  if (platform === 'telegram') return <TelegramIcon className={`${className} text-sky-500`} />;
   return null;
 }
 
@@ -51,7 +60,7 @@ export function SocialPublisherPage() {
   const toast = useToast();
   const fileInputRef = useRef(null);
 
-  const [accounts, setAccounts] = useState({ facebook: [], instagram: [], youtube: [] });
+  const [accounts, setAccounts] = useState({ facebook: [], instagram: [], youtube: [], telegram: [] });
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
@@ -79,6 +88,15 @@ export function SocialPublisherPage() {
     refresh_token: '',
   });
 
+  // Connect Telegram Modal
+  const [tgModalOpen, setTgModalOpen] = useState(false);
+  const [tgSaving, setTgSaving] = useState(false);
+  const [tgForm, setTgForm] = useState({
+    title: '',
+    chat_id: '',
+    bot_token: '',
+  });
+
   const fetchAll = async () => {
     setLoading(true);
     try {
@@ -86,7 +104,7 @@ export function SocialPublisherPage() {
         api.get('/publisher/accounts'),
         api.get('/publisher/posts'),
       ]);
-      setAccounts(accRes.data?.data || { facebook: [], instagram: [], youtube: [] });
+      setAccounts(accRes.data?.data || { facebook: [], instagram: [], youtube: [], telegram: [] });
       setPosts(postsRes.data?.data || []);
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Failed to load publisher data.'));
@@ -233,16 +251,60 @@ export function SocialPublisherPage() {
     }
   };
 
-  const totalConnected =
-    accounts.facebook.length + accounts.instagram.length + accounts.youtube.length;
+  const handleConnectTelegram = async (e) => {
+    e.preventDefault();
+    setTgSaving(true);
+    try {
+      const res = await api.post('/publisher/telegram', tgForm);
+      toast.success(res.data?.message || 'Telegram channel connected!');
+      setTgModalOpen(false);
+      setTgForm({ title: '', chat_id: '', bot_token: '' });
+      fetchAll();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to connect Telegram channel.'));
+    } finally {
+      setTgSaving(false);
+    }
+  };
+
+  const handleRemoveTelegram = async (id) => {
+    try {
+      await api.delete(`/publisher/telegram/${id}`);
+      toast.success('Telegram channel removed.');
+      setSelectedTargets((prev) => prev.filter((t) => !(t.platform === 'telegram' && t.id === id)));
+      fetchAll();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to remove Telegram channel.'));
+    }
+  };
+
+  const allAvailableTargets = [
+    ...accounts.facebook.map((a) => ({ platform: 'facebook_page', id: a.id, name: a.name })),
+    ...accounts.instagram.map((a) => ({ platform: 'instagram_business', id: a.id, name: a.name })),
+    ...accounts.youtube.map((a) => ({ platform: 'youtube', id: a.id, name: a.channel_title })),
+    ...accounts.telegram.map((a) => ({ platform: 'telegram', id: a.id, name: a.title })),
+  ];
+
+  const totalConnected = allAvailableTargets.length;
+
+  const selectAllTargets = () => {
+    if (selectedTargets.length === allAvailableTargets.length) {
+      setSelectedTargets([]);
+    } else {
+      setSelectedTargets(allAvailableTargets);
+    }
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Multi-Platform Publisher"
-        subtitle="Upload an image or video once and publish simultaneously to Facebook, Instagram & YouTube."
+        subtitle="StreamYard-style cross-posting — upload once and broadcast to Facebook, Instagram, YouTube & Telegram."
         actions={
           <>
+            <Button variant="secondary" size="sm" onClick={() => setTgModalOpen(true)}>
+              <TelegramIcon className="w-4 h-4 text-sky-500" /> Connect Telegram
+            </Button>
             <Button variant="secondary" size="sm" onClick={() => setYtModalOpen(true)}>
               <Youtube className="w-4 h-4 text-red-600" /> Connect YouTube
             </Button>
@@ -388,17 +450,28 @@ export function SocialPublisherPage() {
         {/* Right: Destinations & Publish */}
         <Card className="lg:col-span-5 p-6 flex flex-col justify-between gap-5">
           <div className="space-y-5">
-            <div>
-              <h3 className="text-sm font-semibold text-[#0C0E14] dark:text-white">Select Destinations</h3>
-              <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-0.5">
-                {selectedTargets.length} selected of {totalConnected} connected accounts
-              </p>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[#0C0E14] dark:text-white">Broadcast Destinations</h3>
+                <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-0.5">
+                  {selectedTargets.length} selected of {totalConnected} connected
+                </p>
+              </div>
+              {totalConnected > 0 && (
+                <button
+                  type="button"
+                  onClick={selectAllTargets}
+                  className="text-[11px] font-semibold text-[#E81140] hover:text-[#C70D36] px-2.5 py-1 rounded-lg bg-[#FFF1F4] dark:bg-[#E81140]/12 transition-colors"
+                >
+                  {selectedTargets.length === totalConnected ? 'Clear All' : 'Select All'}
+                </button>
+              )}
             </div>
 
             {totalConnected === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#D2D6E0] dark:border-[#262B3B] p-6 text-center space-y-3">
                 <p className="text-xs text-[#647084] dark:text-[#8B93A9]">
-                  No channels connected yet. Connect your Facebook Page, Instagram Business, or YouTube Channel first.
+                  Add your destinations once — Facebook, Instagram, YouTube, or Telegram — then toggle where each post goes.
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link to="/social-connections">
@@ -406,6 +479,9 @@ export function SocialPublisherPage() {
                   </Link>
                   <Button variant="secondary" size="xs" onClick={() => setYtModalOpen(true)}>
                     Connect YouTube
+                  </Button>
+                  <Button variant="secondary" size="xs" onClick={() => setTgModalOpen(true)}>
+                    Connect Telegram
                   </Button>
                 </div>
               </div>
@@ -500,6 +576,48 @@ export function SocialPublisherPage() {
                             type="button"
                             onClick={() => handleRemoveYoutube(yt.id)}
                             title="Disconnect channel"
+                            className="p-2 rounded-lg text-[#8B93A9] hover:text-[#E81140] hover:bg-[#FFF1F4] dark:hover:bg-[#E81140]/10"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Telegram */}
+                {accounts.telegram.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8B93A9]">Telegram Channels</p>
+                    {accounts.telegram.map((tg) => {
+                      const active = isTargetSelected('telegram', tg.id);
+                      return (
+                        <div key={`tg-${tg.id}`} className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleTarget('telegram', tg.id, tg.title)}
+                            className={`flex-1 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all ${
+                              active
+                                ? 'border-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/12'
+                                : 'border-[#E7E9EF] dark:border-[#1E2330] hover:border-[#D2D6E0] dark:hover:border-[#2E3548]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <PlatformIcon platform="telegram" />
+                              <div className="min-w-0">
+                                <span className="text-xs font-semibold text-[#0C0E14] dark:text-white truncate block">{tg.title}</span>
+                                <span className="text-[10px] text-[#8B93A9] truncate block">{tg.chat_id}</span>
+                              </div>
+                            </div>
+                            <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-[#E81140] bg-[#E81140] text-white' : 'border-[#D2D6E0] dark:border-[#2E3548]'}`}>
+                              {active && <CheckCircle2 className="w-3 h-3" />}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveTelegram(tg.id)}
+                            title="Disconnect Telegram channel"
                             className="p-2 rounded-lg text-[#8B93A9] hover:text-[#E81140] hover:bg-[#FFF1F4] dark:hover:bg-[#E81140]/10"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -691,6 +809,42 @@ export function SocialPublisherPage() {
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setYtModalOpen(false)}>Cancel</Button>
             <Button type="submit" loading={ytSaving}>Verify & Connect</Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Connect Telegram Modal */}
+      <Modal
+        open={tgModalOpen}
+        onClose={() => setTgModalOpen(false)}
+        title="Connect Telegram Channel / Group"
+        subtitle="Create a bot with @BotFather, add it as Admin in your Telegram channel, then enter the Bot Token & Chat ID."
+      >
+        <form onSubmit={handleConnectTelegram} className="space-y-4">
+          <Input
+            label="Telegram Bot Token"
+            type="password"
+            required
+            value={tgForm.bot_token}
+            onChange={(e) => setTgForm((f) => ({ ...f, bot_token: e.target.value }))}
+            placeholder="123456789:ABCdefGHIjklMNO..."
+          />
+          <Input
+            label="Channel Username or Chat ID"
+            required
+            value={tgForm.chat_id}
+            onChange={(e) => setTgForm((f) => ({ ...f, chat_id: e.target.value }))}
+            placeholder="@mychannel or -1001234567890"
+          />
+          <Input
+            label="Display Name (optional — auto-fetched)"
+            value={tgForm.title}
+            onChange={(e) => setTgForm((f) => ({ ...f, title: e.target.value }))}
+            placeholder="e.g. Thuhashop Updates"
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="secondary" onClick={() => setTgModalOpen(false)}>Cancel</Button>
+            <Button type="submit" loading={tgSaving}>Verify & Connect</Button>
           </div>
         </form>
       </Modal>
