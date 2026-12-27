@@ -10,6 +10,7 @@ return array(
     'App\\Console\\Commands\\DetectStaleCallAttemptsCommand' => $baseDir . '/app/Console/Commands/DetectStaleCallAttemptsCommand.php',
     'App\\Console\\Commands\\ProcessScheduledCampaignsCommand' => $baseDir . '/app/Console/Commands/ProcessScheduledCampaignsCommand.php',
     'App\\Console\\Commands\\SyncEpbxBalanceCommand' => $baseDir . '/app/Console/Commands/SyncEpbxBalanceCommand.php',
+    'App\\Console\\Commands\\SyncFacebookInboxCommand' => $baseDir . '/app/Console/Commands/SyncFacebookInboxCommand.php',
     'App\\Enums\\CallAttemptStatus' => $baseDir . '/app/Enums/CallAttemptStatus.php',
     'App\\Enums\\CallOutcome' => $baseDir . '/app/Enums/CallOutcome.php',
     'App\\Enums\\CallingMode' => $baseDir . '/app/Enums/CallingMode.php',

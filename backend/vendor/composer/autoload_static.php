@@ -538,6 +538,7 @@ class ComposerStaticInit869ee0ca651a02743b3c70acd2fa4053
         'App\\Console\\Commands\\DetectStaleCallAttemptsCommand' => __DIR__ . '/../..' . '/app/Console/Commands/DetectStaleCallAttemptsCommand.php',
         'App\\Console\\Commands\\ProcessScheduledCampaignsCommand' => __DIR__ . '/../..' . '/app/Console/Commands/ProcessScheduledCampaignsCommand.php',
         'App\\Console\\Commands\\SyncEpbxBalanceCommand' => __DIR__ . '/../..' . '/app/Console/Commands/SyncEpbxBalanceCommand.php',
+        'App\\Console\\Commands\\SyncFacebookInboxCommand' => __DIR__ . '/../..' . '/app/Console/Commands/SyncFacebookInboxCommand.php',
         'App\\Enums\\CallAttemptStatus' => __DIR__ . '/../..' . '/app/Enums/CallAttemptStatus.php',
         'App\\Enums\\CallOutcome' => __DIR__ . '/../..' . '/app/Enums/CallOutcome.php',
         'App\\Enums\\CallingMode' => __DIR__ . '/../..' . '/app/Enums/CallingMode.php',
