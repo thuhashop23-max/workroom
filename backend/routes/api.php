@@ -213,6 +213,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     // Unified Omnichannel Inbox
     Route::middleware('permission:inbox.view')->group(function () {
         Route::post('/conversations/sync-names', [ConversationController::class, 'syncNames']);
+        Route::post('/conversations/sync-inbox', [ConversationController::class, 'syncInboxFromGraph']);
         Route::get('/conversations', [ConversationController::class, 'index']);
         Route::get('/conversations/{conversation}', [ConversationController::class, 'show']);
         Route::get('/conversations/{conversation}/latest-messages', [ConversationController::class, 'latestMessages']);
