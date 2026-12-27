@@ -44,6 +44,19 @@ export const SocialConnectionsPage = () => {
     const [webhookModalOpen, setWebhookModalOpen] = useState(false);
     const [webhookLogs, setWebhookLogs] = useState([]);
     const [webhookLoading, setWebhookLoading] = useState(false);
+    const [syncingInbox, setSyncingInbox] = useState(false);
+
+    const handleSyncInbox = async () => {
+        setSyncingInbox(true);
+        try {
+            const res = await api.post('/conversations/sync-inbox');
+            alert(res.data?.message || 'Facebook messages synced!');
+        } catch (err) {
+            alert(err.response?.data?.message || 'Failed to sync Facebook messages.');
+        } finally {
+            setSyncingInbox(false);
+        }
+    };
 
     const openWebhookLogs = async () => {
         setWebhookModalOpen(true);
@@ -194,6 +207,16 @@ export const SocialConnectionsPage = () => {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        icon={RefreshCw}
+                        loading={syncingInbox}
+                        onClick={handleSyncInbox}
+                        title="Pull recent messages directly from Facebook Graph API into Unified Inbox"
+                    >
+                        Sync FB Messages
+                    </Button>
                     <Button
                         variant="secondary"
                         size="sm"

@@ -837,6 +837,188 @@ class ConversationController extends Controller
     }
 
     /**
+     * Direct Graph API sync: pull recent conversations & messages from all connected Facebook Pages
+     * into Unified Inbox (works even when Meta Webhooks are delayed or under Standard Access).
+     */
+    public function syncInboxFromGraph(): JsonResponse
+    {
+        $accounts = SocialAccount::where('platform', 'facebook_page')
+            ->where('is_active', true)
+            ->get();
+
+        if ($accounts->isEmpty()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No active Facebook Page connected yet. Go to Social Channels first.',
+            ], 422);
+        }
+
+        $version = config('services.meta.graph_version', 'v19.0');
+        $totalConversations = 0;
+        $totalMessages = 0;
+        $errors = [];
+
+        foreach ($accounts as $account) {
+            try {
+                $res = Http::timeout(20)->get("https://graph.facebook.com/{$version}/{$account->account_id}/conversations", [
+                    'fields' => 'id,updated_time,participants,messages.limit(15){id,message,from,created_time,attachments}',
+                    'limit' => 25,
+                    'access_token' => $account->access_token,
+                ]);
+
+                if (! $res->successful()) {
+                    $metaErr = $res->json('error.message') ?? ('HTTP ' . $res->status());
+                    $errors[] = "{$account->name}: {$metaErr}";
+                    continue;
+                }
+
+                $threads = $res->json('data') ?? [];
+                foreach ($threads as $thread) {
+                    $threadId = (string) ($thread['id'] ?? '');
+                    if (! $threadId) {
+                        continue;
+                    }
+
+                    $participants = $thread['participants']['data'] ?? [];
+                    $customerParticipant = null;
+                    foreach ($participants as $p) {
+                        if ((string) ($p['id'] ?? '') !== (string) $account->account_id) {
+                            $customerParticipant = $p;
+                            break;
+                        }
+                    }
+
+                    if (! $customerParticipant || empty($customerParticipant['id'])) {
+                        continue;
+                    }
+
+                    $psid = (string) $customerParticipant['id'];
+                    $customerName = trim((string) ($customerParticipant['name'] ?? '')) ?: ('Facebook Customer (' . substr($psid, -4) . ')');
+
+                    $identity = \App\Models\CustomerChannelIdentity::where('platform', 'facebook_page')
+                        ->where('social_account_id', $account->id)
+                        ->where('platform_customer_id', $psid)
+                        ->first();
+
+                    if ($identity && $identity->customer) {
+                        $customer = $identity->customer;
+                        if (str_starts_with($customer->name, 'Facebook Customer') && ! str_starts_with($customerName, 'Facebook Customer')) {
+                            $customer->update(['name' => $customerName]);
+                        }
+                    } else {
+                        $customer = \App\Models\Customer::create([
+                            'name' => $customerName,
+                        ]);
+                        $identity = \App\Models\CustomerChannelIdentity::create([
+                            'customer_id' => $customer->id,
+                            'social_account_id' => $account->id,
+                            'platform' => 'facebook_page',
+                            'platform_customer_id' => $psid,
+                            'profile_name' => $customerName,
+                        ]);
+                    }
+
+                    $updatedAt = ! empty($thread['updated_time']) ? Carbon::parse($thread['updated_time']) : now();
+                    $conversation = Conversation::firstOrCreate(
+                        [
+                            'social_account_id' => $account->id,
+                            'customer_id' => $customer->id,
+                            'platform' => 'facebook_page',
+                        ],
+                        [
+                            'channel_conversation_id' => $threadId,
+                            'status' => 'pending',
+                            'ai_mode' => 'auto',
+                            'is_human_takeover' => false,
+                            'last_message_at' => $updatedAt,
+                            'unread_count' => 1,
+                        ]
+                    );
+
+                    if ($conversation->wasRecentlyCreated) {
+                        $totalConversations++;
+                    } elseif (! $conversation->channel_conversation_id) {
+                        $conversation->update(['channel_conversation_id' => $threadId]);
+                    }
+
+                    $msgs = array_reverse($thread['messages']['data'] ?? []);
+                    $latestMsgTime = $conversation->last_message_at;
+
+                    foreach ($msgs as $m) {
+                        $mid = (string) ($m['id'] ?? '');
+                        if (! $mid || Message::where('platform_message_id', $mid)->exists()) {
+                            continue;
+                        }
+
+                        $fromId = (string) ($m['from']['id'] ?? '');
+                        $isFromPage = $fromId === (string) $account->account_id;
+                        $text = trim((string) ($m['message'] ?? ''));
+                        $attachments = $m['attachments']['data'] ?? [];
+
+                        if ($text === '' && ! empty($attachments)) {
+                            $text = '📎 [Attachment]';
+                        }
+                        if ($text === '') {
+                            continue;
+                        }
+
+                        $sentAt = ! empty($m['created_time']) ? Carbon::parse($m['created_time']) : now();
+                        $newMsg = Message::create([
+                            'conversation_id' => $conversation->id,
+                            'sender_type' => $isFromPage ? 'moderator' : 'customer',
+                            'platform_message_id' => $mid,
+                            'text' => $text,
+                            'message_type' => ! empty($attachments) ? 'image' : 'text',
+                            'delivery_status' => $isFromPage ? 'sent' : 'delivered',
+                            'sent_at' => $sentAt,
+                            'created_at' => $sentAt,
+                        ]);
+
+                        foreach ($attachments as $att) {
+                            $fileUrl = $att['image_data']['url'] ?? ($att['video_data']['url'] ?? ($att['file_url'] ?? null));
+                            if ($fileUrl) {
+                                MessageAttachment::create([
+                                    'message_id' => $newMsg->id,
+                                    'file_url' => $fileUrl,
+                                    'file_type' => $att['mime_type'] ?? 'image',
+                                    'file_name' => $att['name'] ?? 'attachment',
+                                ]);
+                            }
+                        }
+
+                        $totalMessages++;
+                        if (! $latestMsgTime || $sentAt->gt($latestMsgTime)) {
+                            $latestMsgTime = $sentAt;
+                        }
+                    }
+
+                    if ($latestMsgTime && (! $conversation->last_message_at || $latestMsgTime->gt($conversation->last_message_at))) {
+                        $conversation->update(['last_message_at' => $latestMsgTime]);
+                    }
+                }
+            } catch (\Throwable $e) {
+                $errors[] = "{$account->name}: {$e->getMessage()}";
+            }
+        }
+
+        if (! empty($errors) && $totalConversations === 0 && $totalMessages === 0) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Facebook sync failed: ' . implode(' | ', $errors),
+                'errors' => $errors,
+            ], 422);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Synced {$totalConversations} new conversation(s) and {$totalMessages} message(s) from Facebook." . (! empty($errors) ? ' Warnings: ' . implode(' | ', $errors) : ''),
+            'conversations_synced' => $totalConversations,
+            'messages_synced' => $totalMessages,
+            'errors' => $errors,
+        ]);
+    }
+
+    /**
      * Active Synchronization of remote messages from Meta Graph API.
      * Ensures any replies sent from Facebook Page Inbox / Meta Business Suite
      * or messages that arrived while webhook was offline/standby are immediately imported.
