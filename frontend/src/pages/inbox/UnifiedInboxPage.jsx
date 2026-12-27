@@ -1673,7 +1673,7 @@ export const UnifiedInboxPage = () => {
     return (
         <div
             ref={containerRef}
-            className="w-full h-full flex-1 flex flex-col md:flex-row bg-white dark:bg-[#10131C] border-0 md:border border-[#E2E5EC] dark:border-[#262B3B] rounded-none md:rounded-2xl overflow-hidden shadow-2xl relative min-h-0"
+            className="w-full h-full max-h-full flex-1 flex flex-col md:flex-row bg-white dark:bg-[#11141D] border-0 md:border border-[#E7E9EF] dark:border-[#1E2330] rounded-none md:rounded-2xl overflow-hidden elevated-card relative min-h-0"
         >
             {/* COLUMN 1: Conversation List (Left Panel - Resizable & Slimmer) */}
             {(!isMobile || mobileView === 'list') && (

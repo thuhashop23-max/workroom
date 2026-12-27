@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, FolderKanban, Upload, ShieldBan,
   Megaphone, PlusCircle, FileAudio, PhoneCall,
@@ -87,6 +87,8 @@ export default function DashboardLayout() {
   const { user, epbxMode, logout, hasPermission } = useAuth();
   const { dark, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isInboxRoute = location.pathname.startsWith('/inbox');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -295,7 +297,13 @@ export default function DashboardLayout() {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main
+          className={
+            isInboxRoute
+              ? 'flex-1 w-full h-[calc(100dvh-64px)] max-h-[calc(100dvh-64px)] p-0 md:p-3 overflow-hidden flex flex-col min-h-0'
+              : 'flex-1 p-4 lg:p-8 max-w-[1440px] w-full mx-auto'
+          }
+        >
           <Outlet />
         </main>
       </div>
