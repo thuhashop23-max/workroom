@@ -1060,9 +1060,30 @@ export const UnifiedInboxPage = () => {
             fetchConversations(true, false);
         }, 2500);
 
+        // Silent automatic Facebook Graph API sync (every 12 seconds) so new messages
+        // arrive automatically even without manual sync or pending Meta App Review
+        let fbSyncRunning = false;
+        const runAutoFbSync = async () => {
+            if (fbSyncRunning || document.hidden) return;
+            fbSyncRunning = true;
+            try {
+                const res = await api.post('/conversations/sync-inbox');
+                if ((res.data?.conversations_synced || 0) > 0 || (res.data?.messages_synced || 0) > 0) {
+                    fetchConversations(true, false);
+                }
+            } catch {
+                // Silent background sync
+            } finally {
+                fbSyncRunning = false;
+            }
+        };
+        runAutoFbSync();
+        const fbSyncInterval = setInterval(runAutoFbSync, 12000);
+
         return () => {
             clearInterval(threadInterval);
             clearInterval(listInterval);
+            clearInterval(fbSyncInterval);
         };
     }, []);
 
