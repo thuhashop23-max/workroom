@@ -28,6 +28,7 @@ class MetaOAuthController extends Controller
                 'has_app_secret' => $cfg['app_secret'] !== '',
                 'redirect_uri' => $cfg['redirect_uri'],
                 'scopes' => $cfg['scopes'],
+                'instagram_scopes' => $cfg['instagram_scopes'] ?? [],
             ],
         ]);
     }
@@ -83,7 +84,7 @@ class MetaOAuthController extends Controller
             $url = $this->metaOAuthService->buildAuthorizationUrl(
                 (int) $request->user()->id,
                 $validated['return_path'] ?? '/connector/destinations',
-                (bool) ($validated['include_instagram'] ?? false),
+                (bool) ($validated['include_instagram'] ?? true),
                 $request->getSchemeAndHttpHost()
             );
 

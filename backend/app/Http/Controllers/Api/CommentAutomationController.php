@@ -353,6 +353,86 @@ class CommentAutomationController extends Controller
             }
         }
 
+        // Sync Instagram Business media & comments
+        $igPostsSynced = 0;
+        $igCommentsSynced = 0;
+        if (! $request->filled('platform') || $request->platform === 'all' || $request->platform === 'instagram_business') {
+            $igQuery = SocialAccount::where('status', 'connected')->where('platform', 'instagram_business');
+            if ($request->filled('social_account_id')) {
+                $igQuery->where('id', $request->social_account_id);
+            }
+            foreach ($igQuery->get() as $igAccount) {
+                if (! $igAccount->access_token || str_starts_with($igAccount->access_token, 'EAAXMOCK')) {
+                    continue;
+                }
+                try {
+                    $mediaRes = Http::timeout(12)->get("https://graph.facebook.com/{$version}/{$igAccount->account_id}/media", [
+                        'fields' => 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp',
+                        'limit' => 25,
+                        'access_token' => $igAccount->access_token,
+                    ]);
+                    if ($mediaRes->successful()) {
+                        foreach ($mediaRes->json('data') ?? [] as $m) {
+                            $mId = (string) ($m['id'] ?? '');
+                            if ($mId === '') {
+                                continue;
+                            }
+                            $igPost = SocialPost::updateOrCreate(
+                                [
+                                    'social_account_id' => $igAccount->id,
+                                    'platform_post_id' => $mId,
+                                ],
+                                [
+                                    'message' => ! empty($m['caption']) ? trim((string) $m['caption']) : ('Instagram ' . ($m['media_type'] ?? 'Post') . ' #' . $mId),
+                                    'media_url' => $m['thumbnail_url'] ?? $m['media_url'] ?? null,
+                                    'permalink' => $m['permalink'] ?? null,
+                                    'published_at' => isset($m['timestamp']) ? Carbon::parse($m['timestamp']) : now(),
+                                    'is_auto_reply_enabled' => true,
+                                ]
+                            );
+                            $igPostsSynced++;
+
+                            // Pull comments for this IG post/Reel
+                            try {
+                                $cmtRes = Http::timeout(10)->get("https://graph.facebook.com/{$version}/{$mId}/comments", [
+                                    'fields' => 'id,text,username,timestamp,from',
+                                    'limit' => 30,
+                                    'access_token' => $igAccount->access_token,
+                                ]);
+                                if ($cmtRes->successful()) {
+                                    foreach ($cmtRes->json('data') ?? [] as $c) {
+                                        if (empty($c['id'])) {
+                                            continue;
+                                        }
+                                        $username = (string) ($c['username'] ?? $c['from']['username'] ?? 'Instagram User');
+                                        $isOwned = ! empty($igAccount->username) && strtolower(ltrim($username, '@')) === strtolower(ltrim($igAccount->username, '@'));
+
+                                        SocialComment::updateOrCreate(
+                                            [
+                                                'social_post_id' => $igPost->id,
+                                                'platform_comment_id' => (string) $c['id'],
+                                            ],
+                                            [
+                                                'customer_name' => $username,
+                                                'platform_user_id' => (string) ($c['from']['id'] ?? ''),
+                                                'message' => (string) ($c['text'] ?? ''),
+                                                'is_page_owned' => $isOwned,
+                                            ]
+                                        );
+                                        $igCommentsSynced++;
+                                    }
+                                }
+                            } catch (\Throwable) {
+                                // Non-blocking per media
+                            }
+                        }
+                    }
+                } catch (\Throwable $igEx) {
+                    Log::warning("Instagram sync failed for account {$igAccount->id}: " . $igEx->getMessage());
+                }
+            }
+        }
+
         $ytSummary = ['videos_synced' => 0, 'comments_synced' => 0, 'channels_count' => 0];
         if (! $request->filled('platform') || $request->platform === 'all' || $request->platform === 'youtube_channel') {
             $ytSummary = $this->youtubeService->syncAllActiveChannels();
@@ -362,6 +442,9 @@ class CommentAutomationController extends Controller
         if ($syncedCount > 0 || $accounts->count() > 0) {
             $parts[] = "{$syncedCount} Facebook posts";
         }
+        if ($igPostsSynced > 0 || $igCommentsSynced > 0) {
+            $parts[] = "{$igPostsSynced} Instagram posts & {$igCommentsSynced} Instagram comments";
+        }
         if ($ytSummary['channels_count'] > 0) {
             $parts[] = "{$ytSummary['videos_synced']} YouTube videos & {$ytSummary['comments_synced']} YouTube comments";
         }
@@ -369,10 +452,11 @@ class CommentAutomationController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => ! empty($parts)
-                ? 'Successfully synchronized ' . implode(' and ', $parts) . '.'
-                : 'No connected Facebook or YouTube channels found to sync.',
-            'synced_count' => $syncedCount + $ytSummary['videos_synced'],
+                ? 'Successfully synchronized ' . implode(', ', $parts) . '.'
+                : 'No connected Facebook, Instagram, or YouTube channels found to sync.',
+            'synced_count' => $syncedCount + $igPostsSynced + $ytSummary['videos_synced'],
             'facebook_synced' => $syncedCount,
+            'instagram' => ['posts_synced' => $igPostsSynced, 'comments_synced' => $igCommentsSynced],
             'youtube' => $ytSummary,
         ]);
     }
@@ -457,6 +541,27 @@ class CommentAutomationController extends Controller
             }
         }
 
+        // Publish live to Instagram Graph API (/{comment_id}/replies) if Instagram Business account
+        if ($status === 'published' && $account && $account->platform === 'instagram_business' && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
+            $version = config('services.meta.graph_version', 'v19.0');
+            $commentId = $comment->platform_comment_id;
+            if ($commentId) {
+                $igRes = Http::timeout(15)->post("https://graph.facebook.com/{$version}/{$commentId}/replies", [
+                    'message' => $replyText,
+                    'access_token' => $account->access_token,
+                ]);
+                if (! $igRes->successful()) {
+                    $err = $igRes->json('error.message') ?? ('Instagram comment reply HTTP ' . $igRes->status());
+                    Log::warning('Failed to publish comment reply to Instagram: ' . $err);
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Instagram reply failed: ' . $err,
+                    ], 422);
+                }
+                $platformReplyId = (string) ($igRes->json('id') ?? $platformReplyId);
+            }
+        }
+
         $comment->update([
             'intent' => $aiDecision['intent'],
             'reply_status' => $status === 'published' ? 'replied' : 'requires_approval',
@@ -473,7 +578,7 @@ class CommentAutomationController extends Controller
         ]);
 
         // Publish live to Meta Graph API if active Facebook connection
-        if ($status === 'published' && $account && $account->platform !== 'youtube_channel' && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
+        if ($status === 'published' && $account && $account->platform === 'facebook_page' && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
             $version = config('services.meta.graph_version', 'v19.0');
             $commentId = $comment->platform_comment_id;
             if ($commentId) {
@@ -548,6 +653,25 @@ class CommentAutomationController extends Controller
             }
         }
 
+        if ($account && $account->platform === 'instagram_business' && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
+            $version = config('services.meta.graph_version', 'v19.0');
+            $commentId = $comment->platform_comment_id;
+            if ($commentId) {
+                $igRes = Http::timeout(15)->post("https://graph.facebook.com/{$version}/{$commentId}/replies", [
+                    'message' => $validated['reply_text'],
+                    'access_token' => $account->access_token,
+                ]);
+                if (! $igRes->successful()) {
+                    $err = $igRes->json('error.message') ?? ('Instagram comment reply HTTP ' . $igRes->status());
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Instagram reply failed: ' . $err,
+                    ], 422);
+                }
+                $platformReplyId = (string) ($igRes->json('id') ?? $platformReplyId);
+            }
+        }
+
         $comment->update([
             'reply_status' => 'replied',
             'reply_text' => $validated['reply_text'],
@@ -563,7 +687,7 @@ class CommentAutomationController extends Controller
         ]);
 
         // Publish live to Meta Graph API if active Facebook connection
-        if ($account && $account->platform !== 'youtube_channel' && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
+        if ($account && $account->platform === 'facebook_page' && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
             $version = config('services.meta.graph_version', 'v19.0');
             $commentId = $comment->platform_comment_id;
             if ($commentId) {

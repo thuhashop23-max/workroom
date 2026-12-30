@@ -18,6 +18,7 @@ class MetaOAuthService
         'public_profile',
         'pages_show_list',
         'pages_read_engagement',
+        'pages_read_user_content',
         'pages_manage_posts',
         'pages_manage_engagement',
         'pages_messaging',
@@ -27,6 +28,7 @@ class MetaOAuthService
     public const INSTAGRAM_SCOPES = [
         'instagram_basic',
         'instagram_content_publish',
+        'instagram_manage_comments',
         'instagram_manage_messages',
     ];
 
@@ -72,6 +74,7 @@ class MetaOAuthService
             'graph_version' => (string) config('services.meta.graph_version', 'v19.0'),
             'redirect_uri' => $redirectUri,
             'scopes' => self::DEFAULT_SCOPES,
+            'instagram_scopes' => self::INSTAGRAM_SCOPES,
         ];
     }
 
@@ -101,7 +104,7 @@ class MetaOAuthService
     public function buildAuthorizationUrl(
         int $userId,
         string $returnPath = '/connector/destinations',
-        bool $includeInstagram = false,
+        bool $includeInstagram = true,
         ?string $origin = null
     ): string {
         $cfg = $this->getOAuthConfig($origin);
@@ -331,6 +334,7 @@ class MetaOAuthService
                         'pages_messaging' => 'granted',
                         'pages_manage_posts' => 'granted',
                         'pages_read_engagement' => 'granted',
+                        'pages_read_user_content' => 'granted',
                         'pages_manage_engagement' => 'granted',
                         'pages_manage_metadata' => 'granted',
                     ],
@@ -402,6 +406,7 @@ class MetaOAuthService
                         'permissions' => [
                             'instagram_basic' => 'granted',
                             'instagram_content_publish' => 'granted',
+                            'instagram_manage_comments' => 'granted',
                             'instagram_manage_messages' => 'granted',
                         ],
                         'settings' => [
