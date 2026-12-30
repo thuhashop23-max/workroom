@@ -587,6 +587,7 @@ class ComposerStaticInit869ee0ca651a02743b3c70acd2fa4053
         'App\\Jobs\\DispatchCampaignBatchJob' => __DIR__ . '/../..' . '/app/Jobs/DispatchCampaignBatchJob.php',
         'App\\Jobs\\ProcessCallAttemptJob' => __DIR__ . '/../..' . '/app/Jobs/ProcessCallAttemptJob.php',
         'App\\Jobs\\ProcessStudentImportJob' => __DIR__ . '/../..' . '/app/Jobs/ProcessStudentImportJob.php',
+        'App\\Jobs\\PublishSocialPostJob' => __DIR__ . '/../..' . '/app/Jobs/PublishSocialPostJob.php',
         'App\\Jobs\\SimulateMockWebhookJob' => __DIR__ . '/../..' . '/app/Jobs/SimulateMockWebhookJob.php',
         'App\\Models\\ActivityLog' => __DIR__ . '/../..' . '/app/Models/ActivityLog.php',
         'App\\Models\\AiSetting' => __DIR__ . '/../..' . '/app/Models/AiSetting.php',

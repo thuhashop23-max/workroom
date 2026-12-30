@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\PublishSocialPostJob;
 use App\Models\PublishedPost;
 use App\Models\PublishedPostTarget;
 use App\Models\SocialAccount;
@@ -12,12 +13,17 @@ use App\Services\SocialPublisherService;
 use App\Services\YouTubeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class SocialPublisherController extends Controller
 {
+    public const MAX_UPLOAD_BYTES = 5368709120; // 5 GB
+    public const MAX_UPLOAD_KB = 5242880; // 5 GB in KB
+    public const ASYNC_PUBLISH_THRESHOLD_BYTES = 26214400; // 25 MB
+
     public function __construct(
         protected SocialPublisherService $publisherService,
         protected YouTubeService $youtubeService
@@ -246,7 +252,116 @@ class SocialPublisherController extends Controller
     }
 
     /**
-     * Upload media and create/publish a multi-platform post.
+     * Receive a chunk of a large media upload (supports up to 5 GB cleanly through proxies/Cloudflare).
+     */
+    public function uploadChunk(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'upload_id' => ['required', 'string', 'max:80', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'chunk_index' => 'required|integer|min:0',
+            'total_chunks' => 'required|integer|min:1|max:5000',
+            'total_size' => 'required|integer|min:1|max:' . self::MAX_UPLOAD_BYTES,
+            'filename' => 'required|string|max:255',
+            'mime_type' => 'nullable|string|max:120',
+            'chunk' => 'required|file|max:65536', // Up to 64 MB per chunk
+        ]);
+
+        $ext = strtolower(pathinfo($validated['filename'], PATHINFO_EXTENSION));
+        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'mp4', 'mov', 'webm', 'm4v', 'mkv', 'avi'];
+        if (! in_array($ext, $allowedExts, true)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unsupported file type. Allowed: JPG, PNG, WEBP, GIF, MP4, MOV, WEBM, M4V, MKV, AVI.',
+            ], 422);
+        }
+
+        $chunksDir = public_path('uploads/publisher/chunks');
+        if (! File::isDirectory($chunksDir)) {
+            File::makeDirectory($chunksDir, 0755, true, true);
+        }
+
+        $partPath = $chunksDir . DIRECTORY_SEPARATOR . $validated['upload_id'] . '.part';
+        $chunkIndex = (int) $validated['chunk_index'];
+        $totalChunks = (int) $validated['total_chunks'];
+
+        $mode = $chunkIndex === 0 ? 'wb' : 'ab';
+        $in = fopen($request->file('chunk')->getRealPath(), 'rb');
+        $out = fopen($partPath, $mode);
+
+        if (! $in || ! $out) {
+            if (is_resource($in)) fclose($in);
+            if (is_resource($out)) fclose($out);
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Failed to write uploaded chunk on server.',
+            ], 500);
+        }
+
+        stream_copy_to_stream($in, $out);
+        fclose($in);
+        fclose($out);
+
+        clearstatcache(true, $partPath);
+        $currentSize = filesize($partPath) ?: 0;
+        if ($currentSize > self::MAX_UPLOAD_BYTES) {
+            @unlink($partPath);
+            return response()->json([
+                'status' => 'error',
+                'message' => 'File exceeds the 5 GB maximum upload limit.',
+            ], 422);
+        }
+
+        if ($chunkIndex < $totalChunks - 1) {
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'done' => false,
+                    'chunk_index' => $chunkIndex,
+                    'received_bytes' => $currentSize,
+                ],
+            ]);
+        }
+
+        // Final chunk received -> move into uploads/publisher
+        $targetDir = public_path('uploads/publisher');
+        if (! File::isDirectory($targetDir)) {
+            File::makeDirectory($targetDir, 0755, true, true);
+        }
+
+        $finalFilename = 'pub_' . time() . '_' . Str::random(8) . '.' . $ext;
+        $finalPath = $targetDir . DIRECTORY_SEPARATOR . $finalFilename;
+        if (! @rename($partPath, $finalPath)) {
+            File::move($partPath, $finalPath);
+        }
+
+        $videoExts = ['mp4', 'mov', 'webm', 'm4v', 'mkv', 'avi'];
+        $mime = (string) ($validated['mime_type'] ?? (mime_content_type($finalPath) ?: ''));
+        $mediaType = (str_starts_with($mime, 'video/') || in_array($ext, $videoExts, true)) ? 'video' : 'image';
+        $mediaUrl = url("uploads/publisher/{$finalFilename}");
+
+        $uploadToken = 'upl_' . Str::random(36);
+        Cache::put("publisher_upload:{$uploadToken}", [
+            'user_id' => $request->user()?->id,
+            'media_path' => $finalPath,
+            'media_url' => $mediaUrl,
+            'media_type' => $mediaType,
+            'size_bytes' => $currentSize,
+        ], now()->addHours(2));
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'done' => true,
+                'upload_token' => $uploadToken,
+                'media_type' => $mediaType,
+                'media_url' => $mediaUrl,
+                'size_bytes' => $currentSize,
+            ],
+        ], 201);
+    }
+
+    /**
+     * Upload media and create/publish a multi-platform post (supports up to 5 GB).
      */
     public function store(Request $request): JsonResponse
     {
@@ -257,7 +372,8 @@ class SocialPublisherController extends Controller
             'youtube_visibility' => 'nullable|in:public,unlisted,private',
             'youtube_is_short' => 'nullable|boolean',
             'targets' => 'required|string', // JSON array from FormData
-            'media' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,mp4,mov,webm,m4v|max:102400',
+            'media' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,mp4,mov,webm,m4v,mkv,avi|max:' . self::MAX_UPLOAD_KB,
+            'upload_token' => 'nullable|string|max:100',
             'publish_now' => 'nullable|boolean',
         ]);
 
@@ -272,23 +388,38 @@ class SocialPublisherController extends Controller
         $mediaType = 'text';
         $mediaUrl = null;
         $mediaPath = null;
+        $mediaSize = 0;
 
-        if ($request->hasFile('media') && $request->file('media')->isValid()) {
+        if (! empty($validated['upload_token'])) {
+            $cached = Cache::pull('publisher_upload:' . $validated['upload_token']);
+            if (! is_array($cached) || empty($cached['media_path']) || ! file_exists($cached['media_path'])) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Uploaded media session expired or missing. Please upload the file again.',
+                ], 422);
+            }
+            $mediaType = $cached['media_type'];
+            $mediaPath = $cached['media_path'];
+            $mediaUrl = $cached['media_url'];
+            $mediaSize = (int) ($cached['size_bytes'] ?? filesize($mediaPath) ?: 0);
+        } elseif ($request->hasFile('media') && $request->file('media')->isValid()) {
             $file = $request->file('media');
             $mime = (string) $file->getMimeType();
-            $mediaType = str_starts_with($mime, 'video/') ? 'video' : 'image';
+            $ext = strtolower($file->getClientOriginalExtension() ?: (str_starts_with($mime, 'video/') ? 'mp4' : 'jpg'));
+            $videoExts = ['mp4', 'mov', 'webm', 'm4v', 'mkv', 'avi'];
+            $mediaType = (str_starts_with($mime, 'video/') || in_array($ext, $videoExts, true)) ? 'video' : 'image';
 
             $targetDir = public_path('uploads/publisher');
             if (! File::isDirectory($targetDir)) {
                 File::makeDirectory($targetDir, 0755, true, true);
             }
 
-            $ext = strtolower($file->getClientOriginalExtension() ?: ($mediaType === 'video' ? 'mp4' : 'jpg'));
             $filename = 'pub_' . time() . '_' . Str::random(8) . '.' . $ext;
             $file->move($targetDir, $filename);
 
             $mediaPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
             $mediaUrl = url("uploads/publisher/{$filename}");
+            $mediaSize = filesize($mediaPath) ?: 0;
         }
 
         if ($mediaType === 'text' && empty(trim((string) ($validated['caption'] ?? '')))) {
@@ -330,21 +461,33 @@ class SocialPublisherController extends Controller
         }
 
         $publishNow = $request->has('publish_now') ? $request->boolean('publish_now') : true;
+        $queuedForBackground = false;
+
         if ($publishNow) {
-            $post = $this->publisherService->publishPost($post);
+            // Queue large video uploads (> 25 MB) so the browser never times out while uploading to YouTube/Facebook
+            if ($mediaType === 'video' && $mediaSize > self::ASYNC_PUBLISH_THRESHOLD_BYTES) {
+                $post->update(['status' => 'publishing']);
+                PublishSocialPostJob::dispatch($post->id);
+                $post->load('targetResults');
+                $queuedForBackground = true;
+            } else {
+                $post = $this->publisherService->publishPost($post);
+            }
         } else {
             $post->load('targetResults');
         }
 
         return response()->json([
             'status' => 'success',
-            'message' => $publishNow
-                ? ($post->status === 'published'
-                    ? 'Published to all selected platforms!'
-                    : ($post->status === 'partial'
-                        ? 'Published with some warnings/failures. Check platform statuses below.'
-                        : 'Publishing finished with errors. Check platform details below.'))
-                : 'Draft saved successfully.',
+            'message' => $queuedForBackground
+                ? 'Video uploaded! Publishing to selected platforms in the background — status will update automatically below.'
+                : ($publishNow
+                    ? ($post->status === 'published'
+                        ? 'Published to all selected platforms!'
+                        : ($post->status === 'partial'
+                            ? 'Published with some warnings/failures. Check platform statuses below.'
+                            : 'Publishing finished with errors. Check platform details below.'))
+                    : 'Draft saved successfully.'),
             'data' => $post,
         ], 201);
     }
@@ -354,6 +497,21 @@ class SocialPublisherController extends Controller
      */
     public function publish(PublishedPost $publishedPost): JsonResponse
     {
+        $mediaSize = ($publishedPost->media_path && file_exists($publishedPost->media_path))
+            ? (filesize($publishedPost->media_path) ?: 0)
+            : 0;
+
+        if ($publishedPost->media_type === 'video' && $mediaSize > self::ASYNC_PUBLISH_THRESHOLD_BYTES) {
+            $publishedPost->update(['status' => 'publishing']);
+            PublishSocialPostJob::dispatch($publishedPost->id);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Large video retry queued in the background — status will update automatically.',
+                'data' => $publishedPost->fresh(['targetResults']),
+            ]);
+        }
+
         $post = $this->publisherService->publishPost($publishedPost);
 
         return response()->json([

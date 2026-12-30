@@ -59,6 +59,7 @@ return array(
     'App\\Jobs\\DispatchCampaignBatchJob' => $baseDir . '/app/Jobs/DispatchCampaignBatchJob.php',
     'App\\Jobs\\ProcessCallAttemptJob' => $baseDir . '/app/Jobs/ProcessCallAttemptJob.php',
     'App\\Jobs\\ProcessStudentImportJob' => $baseDir . '/app/Jobs/ProcessStudentImportJob.php',
+    'App\\Jobs\\PublishSocialPostJob' => $baseDir . '/app/Jobs/PublishSocialPostJob.php',
     'App\\Jobs\\SimulateMockWebhookJob' => $baseDir . '/app/Jobs/SimulateMockWebhookJob.php',
     'App\\Models\\ActivityLog' => $baseDir . '/app/Models/ActivityLog.php',
     'App\\Models\\AiSetting' => $baseDir . '/app/Models/AiSetting.php',

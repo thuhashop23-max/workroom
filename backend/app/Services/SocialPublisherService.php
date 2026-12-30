@@ -100,17 +100,44 @@ class SocialPublisherService
                 $res = Http::timeout(60)->post("https://graph.facebook.com/{$version}/{$pageId}/photos", $payload);
             }
         } elseif ($post->media_type === 'video') {
-            $payload = [
-                'description' => $caption,
-                'title' => $post->title ?: mb_substr($caption, 0, 80),
-                'access_token' => $token,
-            ];
+            $videoTitle = $post->title ?: mb_substr($caption, 0, 80);
             if ($post->media_path && file_exists($post->media_path)) {
+                $fileSize = filesize($post->media_path) ?: 0;
+                // Use Facebook Resumable Chunked Upload for large videos (> 50 MB, supports up to 10 GB)
+                if ($fileSize > 52428800) {
+                    $postId = $this->uploadLargeVideoToFacebook(
+                        $version,
+                        $pageId,
+                        $token,
+                        $post->media_path,
+                        $fileSize,
+                        $videoTitle,
+                        $caption
+                    );
+                    $target->update([
+                        'status' => 'published',
+                        'platform_post_id' => $postId,
+                        'permalink' => $postId ? "https://www.facebook.com/{$postId}" : null,
+                        'published_at' => now(),
+                    ]);
+                    return;
+                }
+
+                $payload = [
+                    'description' => $caption,
+                    'title' => $videoTitle,
+                    'access_token' => $token,
+                ];
                 $res = Http::timeout(180)
                     ->attach('source', fopen($post->media_path, 'r'), basename($post->media_path))
                     ->post("https://graph-video.facebook.com/{$version}/{$pageId}/videos", $payload);
             } else {
-                $payload['file_url'] = $post->media_url;
+                $payload = [
+                    'description' => $caption,
+                    'title' => $videoTitle,
+                    'file_url' => $post->media_url,
+                    'access_token' => $token,
+                ];
                 $res = Http::timeout(180)->post("https://graph-video.facebook.com/{$version}/{$pageId}/videos", $payload);
             }
         } else {
@@ -134,12 +161,104 @@ class SocialPublisherService
         ]);
     }
 
+    /**
+     * Stream large videos (up to 5+ GB) to a Facebook Page using Meta's official Resumable Chunked Upload API.
+     */
+    protected function uploadLargeVideoToFacebook(
+        string $version,
+        string $pageId,
+        string $token,
+        string $filePath,
+        int $fileSize,
+        string $title,
+        string $description
+    ): string {
+        $endpoint = "https://graph-video.facebook.com/{$version}/{$pageId}/videos";
+
+        // 1. Start upload session
+        $startRes = Http::timeout(30)->post($endpoint, [
+            'upload_phase' => 'start',
+            'file_size' => $fileSize,
+            'access_token' => $token,
+        ]);
+
+        if (! $startRes->successful() || empty($startRes->json('upload_session_id'))) {
+            $err = $startRes->json('error.message') ?? ('Facebook resumable start HTTP ' . $startRes->status());
+            throw new \RuntimeException($err);
+        }
+
+        $sessionId = (string) $startRes->json('upload_session_id');
+        $videoId = (string) ($startRes->json('video_id') ?? '');
+        $startOffset = (int) ($startRes->json('start_offset') ?? 0);
+        $endOffset = (int) ($startRes->json('end_offset') ?? $fileSize);
+
+        // 2. Transfer chunks sequentially
+        $handle = fopen($filePath, 'rb');
+        if (! $handle) {
+            throw new \RuntimeException('Could not open video file for Facebook chunked upload.');
+        }
+
+        try {
+            while ($startOffset < $endOffset && $startOffset < $fileSize) {
+                $chunkLen = min($endOffset - $startOffset, 16 * 1024 * 1024); // Cap each chunk at 16 MB for low RAM
+                fseek($handle, $startOffset);
+                $chunkData = fread($handle, $chunkLen);
+                if ($chunkData === false || $chunkData === '') {
+                    break;
+                }
+
+                $xferRes = Http::timeout(180)
+                    ->attach('video_file_chunk', $chunkData, 'chunk.bin')
+                    ->post($endpoint, [
+                        'upload_phase' => 'transfer',
+                        'upload_session_id' => $sessionId,
+                        'start_offset' => $startOffset,
+                        'access_token' => $token,
+                    ]);
+
+                if (! $xferRes->successful()) {
+                    $err = $xferRes->json('error.message') ?? ('Facebook chunk transfer HTTP ' . $xferRes->status());
+                    throw new \RuntimeException($err);
+                }
+
+                $startOffset = (int) ($xferRes->json('start_offset') ?? $fileSize);
+                $endOffset = (int) ($xferRes->json('end_offset') ?? $fileSize);
+            }
+        } finally {
+            fclose($handle);
+        }
+
+        // 3. Finish & publish
+        $finishRes = Http::timeout(60)->post($endpoint, [
+            'upload_phase' => 'finish',
+            'upload_session_id' => $sessionId,
+            'title' => $title,
+            'description' => $description,
+            'access_token' => $token,
+        ]);
+
+        if (! $finishRes->successful()) {
+            $err = $finishRes->json('error.message') ?? ('Facebook resumable finish HTTP ' . $finishRes->status());
+            throw new \RuntimeException($err);
+        }
+
+        return (string) ($finishRes->json('video_id') ?? $videoId);
+    }
+
     protected function publishToInstagram(PublishedPost $post, SocialAccount $account, PublishedPostTarget $target): void
     {
         if ($post->media_type === 'text' || empty($post->media_url)) {
             $target->update([
                 'status' => 'skipped',
                 'error_message' => 'Instagram requires an image or video. Text-only posts are skipped.',
+            ]);
+            return;
+        }
+
+        if ($post->media_type === 'video' && $post->media_path && file_exists($post->media_path) && (filesize($post->media_path) ?: 0) > 314572800) {
+            $target->update([
+                'status' => 'skipped',
+                'error_message' => 'Instagram Reels API supports videos up to 300 MB. Larger videos are skipped on Instagram.',
             ]);
             return;
         }
@@ -291,22 +410,55 @@ class SocialPublisherService
             throw new \RuntimeException('YouTube did not return a resumable upload Location URL.');
         }
 
-        // 2. Upload video bytes
+        // 2. Upload video bytes in 16 MB resumable chunks (supports up to 5+ GB with minimal RAM)
+        $chunkSize = 16 * 1024 * 1024; // 16 MB (exact multiple of 256 KB required by Google)
         $stream = fopen($post->media_path, 'rb');
-        $uploadRes = Http::withHeaders([
-            'Content-Type' => $mimeType,
-            'Content-Length' => (string) $fileSize,
-        ])
-            ->timeout(300)
-            ->withBody($stream, $mimeType)
-            ->put($uploadUrl);
+        if (! $stream) {
+            throw new \RuntimeException('Could not open video file for YouTube resumable upload.');
+        }
 
-        if (is_resource($stream)) {
+        $offset = 0;
+        $uploadRes = null;
+
+        try {
+            while ($offset < $fileSize) {
+                $bytesToRead = min($chunkSize, $fileSize - $offset);
+                $chunk = fread($stream, $bytesToRead);
+                if ($chunk === false || $chunk === '') {
+                    break;
+                }
+
+                $actualLen = strlen($chunk);
+                $rangeEnd = $offset + $actualLen - 1;
+
+                $uploadRes = Http::withHeaders([
+                    'Content-Type' => $mimeType,
+                    'Content-Length' => (string) $actualLen,
+                    'Content-Range' => "bytes {$offset}-{$rangeEnd}/{$fileSize}",
+                ])
+                    ->timeout(240)
+                    ->withBody($chunk, $mimeType)
+                    ->put($uploadUrl);
+
+                $status = $uploadRes->status();
+                if ($status === 308) {
+                    $offset += $actualLen;
+                    continue;
+                }
+
+                if ($uploadRes->successful()) {
+                    break;
+                }
+
+                $err = $uploadRes->json('error.message') ?? ('YouTube video chunk upload HTTP ' . $status);
+                throw new \RuntimeException($err);
+            }
+        } finally {
             fclose($stream);
         }
 
-        if (! $uploadRes->successful()) {
-            $err = $uploadRes->json('error.message') ?? ('YouTube video upload HTTP ' . $uploadRes->status());
+        if (! $uploadRes || ! $uploadRes->successful()) {
+            $err = $uploadRes?->json('error.message') ?? 'YouTube video upload did not complete.';
             throw new \RuntimeException($err);
         }
 
@@ -370,6 +522,13 @@ class SocialPublisherService
                 ]);
             }
         } elseif ($post->media_type === 'video') {
+            if ($post->media_path && file_exists($post->media_path) && (filesize($post->media_path) ?: 0) > 52428800) {
+                $target->update([
+                    'status' => 'skipped',
+                    'error_message' => 'Telegram Bot API supports video uploads up to 50 MB. Larger videos are skipped on Telegram.',
+                ]);
+                return;
+            }
             if ($post->media_path && file_exists($post->media_path)) {
                 $res = Http::timeout(180)
                     ->attach('video', fopen($post->media_path, 'r'), basename($post->media_path))
