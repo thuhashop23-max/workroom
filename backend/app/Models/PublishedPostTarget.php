@@ -10,6 +10,7 @@ class PublishedPostTarget extends Model
     protected $fillable = [
         'published_post_id',
         'platform',
+        'post_format',
         'social_account_id',
         'account_name',
         'status',

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Send, Upload, X, Image as ImageIcon, Film, FileText,
+  Send, Upload, X, Image as ImageIcon, Film, FileText, Video, Clapperboard,
   CheckCircle2, XCircle, AlertTriangle, Clock, ExternalLink,
   RefreshCw, Trash2, Youtube, Plus, Loader2, Hash
 } from 'lucide-react';
@@ -81,6 +81,7 @@ export function SocialPublisherPage() {
   const [retryingId, setRetryingId] = useState(null);
 
   // Composer state
+  const [postFormat, setPostFormat] = useState('post'); // 'post' | 'video' | 'reel'
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
   const [hashtags, setHashtags] = useState('');
@@ -90,6 +91,33 @@ export function SocialPublisherPage() {
   const [selectedTargets, setSelectedTargets] = useState([]);
   const [youtubeVisibility, setYoutubeVisibility] = useState('public');
   const [youtubeIsShort, setYoutubeIsShort] = useState(false);
+
+  const getDefaultTargetFormat = (platform, globalFmt) => {
+    if (platform === 'youtube') return globalFmt === 'reel' ? 'reel' : 'video';
+    if (platform === 'instagram_business') return globalFmt === 'post' ? 'post' : 'reel';
+    if (platform === 'telegram') return globalFmt === 'post' ? 'post' : 'video';
+    return globalFmt; // facebook_page supports 'post' | 'video' | 'reel'
+  };
+
+  const handleGlobalFormatChange = (nextFormat) => {
+    setPostFormat(nextFormat);
+    setYoutubeIsShort(nextFormat === 'reel');
+    setSelectedTargets((prev) =>
+      prev.map((t) => ({
+        ...t,
+        format: getDefaultTargetFormat(t.platform, nextFormat),
+      }))
+    );
+  };
+
+  const setTargetFormat = (platform, id, nextFmt) => {
+    setSelectedTargets((prev) =>
+      prev.map((t) => (t.platform === platform && t.id === id ? { ...t, format: nextFmt } : t))
+    );
+    if (platform === 'youtube') {
+      setYoutubeIsShort(nextFmt === 'reel');
+    }
+  };
 
   // Connect YouTube Modal
   const [ytModalOpen, setYtModalOpen] = useState(false);
@@ -164,9 +192,26 @@ export function SocialPublisherPage() {
     }
     if (mediaPreview) URL.revokeObjectURL(mediaPreview);
     const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v|mkv|avi)$/i.test(file.name);
+    const objUrl = URL.createObjectURL(file);
     setMediaFile(file);
     setMediaKind(isVideo ? 'video' : 'image');
-    setMediaPreview(URL.createObjectURL(file));
+    setMediaPreview(objUrl);
+
+    if (!isVideo) {
+      handleGlobalFormatChange('post');
+    } else {
+      // Auto-detect vertical short video (<= 90s) as Reel/Shorts, otherwise standard Video
+      const probe = document.createElement('video');
+      probe.preload = 'metadata';
+      probe.onloadedmetadata = () => {
+        const isVerticalShort = probe.videoHeight > probe.videoWidth && (!probe.duration || probe.duration <= 90);
+        handleGlobalFormatChange(isVerticalShort ? 'reel' : 'video');
+      };
+      probe.onerror = () => {
+        handleGlobalFormatChange(postFormat === 'reel' ? 'reel' : 'video');
+      };
+      probe.src = objUrl;
+    }
   };
 
   const clearMedia = () => {
@@ -174,6 +219,8 @@ export function SocialPublisherPage() {
     setMediaFile(null);
     setMediaPreview(null);
     setMediaKind('text');
+    setPostFormat('post');
+    setYoutubeIsShort(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -182,12 +229,14 @@ export function SocialPublisherPage() {
     setSelectedTargets((prev) => {
       const exists = prev.some((t) => `${t.platform}:${t.id}` === key);
       if (exists) return prev.filter((t) => `${t.platform}:${t.id}` !== key);
-      return [...prev, { platform, id, name }];
+      return [...prev, { platform, id, name, format: getDefaultTargetFormat(platform, postFormat) }];
     });
   };
 
-  const isTargetSelected = (platform, id) =>
-    selectedTargets.some((t) => t.platform === platform && t.id === id);
+  const getSelectedTarget = (platform, id) =>
+    selectedTargets.find((t) => t.platform === platform && t.id === id);
+
+  const isTargetSelected = (platform, id) => Boolean(getSelectedTarget(platform, id));
 
   const hasYoutubeSelected = selectedTargets.some((t) => t.platform === 'youtube');
   const hasInstagramSelected = selectedTargets.some((t) => t.platform === 'instagram_business');
@@ -264,8 +313,9 @@ export function SocialPublisherPage() {
       fd.append('title', title);
       fd.append('caption', caption);
       fd.append('hashtags', hashtags);
+      fd.append('post_format', postFormat);
       fd.append('youtube_visibility', youtubeVisibility);
-      fd.append('youtube_is_short', youtubeIsShort ? '1' : '0');
+      fd.append('youtube_is_short', youtubeIsShort || postFormat === 'reel' ? '1' : '0');
       fd.append('publish_now', publishNow ? '1' : '0');
       fd.append('targets', JSON.stringify(selectedTargets));
       if (uploadToken) {
@@ -384,8 +434,19 @@ export function SocialPublisherPage() {
     if (selectedTargets.length === allAvailableTargets.length) {
       setSelectedTargets([]);
     } else {
-      setSelectedTargets(allAvailableTargets);
+      setSelectedTargets(
+        allAvailableTargets.map((t) => ({
+          ...t,
+          format: getDefaultTargetFormat(t.platform, postFormat),
+        }))
+      );
     }
+  };
+
+  const formatBadgeLabel = (platform, fmt) => {
+    if (fmt === 'reel') return platform === 'youtube' ? 'Shorts' : 'Reel';
+    if (fmt === 'video') return 'Video';
+    return 'Post';
   };
 
   return (
@@ -417,6 +478,65 @@ export function SocialPublisherPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Media & Caption Composer */}
         <Card className="lg:col-span-7 p-6 space-y-5">
+          {/* Publish Format Selector: Post / Video / Reel & Shorts */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#647084] dark:text-[#8B93A9]">
+                Publish Format (Post / Video / Reels &amp; Shorts)
+              </label>
+              <span className="text-[11px] text-[#8B93A9]">Per-channel override available on the right</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {[
+                {
+                  id: 'post',
+                  label: 'Post',
+                  desc: 'Text or Photo Feed Post',
+                  icon: FileText,
+                  disabled: false,
+                },
+                {
+                  id: 'video',
+                  label: 'Video',
+                  desc: 'FB Video & YT Video',
+                  icon: Video,
+                  disabled: mediaKind === 'image',
+                },
+                {
+                  id: 'reel',
+                  label: 'Reel / Shorts',
+                  desc: 'FB/IG Reel & YT #Shorts',
+                  icon: Clapperboard,
+                  disabled: mediaKind === 'image',
+                },
+              ].map((opt) => {
+                const Icon = opt.icon;
+                const active = postFormat === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={opt.disabled}
+                    onClick={() => handleGlobalFormatChange(opt.id)}
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                      active
+                        ? 'border-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/14 ring-1 ring-[#E81140]/30'
+                        : 'border-[#E7E9EF] dark:border-[#1E2330] bg-[#F8F9FB] dark:bg-[#0B0D13]/60 hover:border-[#D2D6E0] dark:hover:border-[#2E3548]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#E81140] dark:text-[#FF5D88]' : 'text-[#647084] dark:text-[#8B93A9]'}`} />
+                      <span className={`text-xs font-bold ${active ? 'text-[#E81140] dark:text-[#FF5D88]' : 'text-[#0C0E14] dark:text-white'}`}>
+                        {opt.label}
+                      </span>
+                    </div>
+                    <p className="text-[10.5px] text-[#647084] dark:text-[#8B93A9] mt-1 leading-tight">{opt.desc}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Media Dropzone */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#647084] dark:text-[#8B93A9] mb-2">
@@ -585,26 +705,53 @@ export function SocialPublisherPage() {
                   <div className="space-y-1.5">
                     <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8B93A9]">Facebook Pages</p>
                     {accounts.facebook.map((acc) => {
-                      const active = isTargetSelected('facebook_page', acc.id);
+                      const targetObj = getSelectedTarget('facebook_page', acc.id);
+                      const active = Boolean(targetObj);
+                      const curFmt = targetObj?.format || postFormat;
                       return (
-                        <button
-                          key={`fb-${acc.id}`}
-                          type="button"
-                          onClick={() => toggleTarget('facebook_page', acc.id, acc.name)}
-                          className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all ${
-                            active
-                              ? 'border-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/12'
-                              : 'border-[#E7E9EF] dark:border-[#1E2330] hover:border-[#D2D6E0] dark:hover:border-[#2E3548]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <PlatformIcon platform="facebook_page" />
-                            <span className="text-xs font-semibold text-[#0C0E14] dark:text-white truncate">{acc.name}</span>
-                          </div>
-                          <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-[#E81140] bg-[#E81140] text-white' : 'border-[#D2D6E0] dark:border-[#2E3548]'}`}>
-                            {active && <CheckCircle2 className="w-3 h-3" />}
-                          </span>
-                        </button>
+                        <div key={`fb-${acc.id}`} className="space-y-1.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleTarget('facebook_page', acc.id, acc.name)}
+                            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all ${
+                              active
+                                ? 'border-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/12'
+                                : 'border-[#E7E9EF] dark:border-[#1E2330] hover:border-[#D2D6E0] dark:hover:border-[#2E3548]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <PlatformIcon platform="facebook_page" />
+                              <span className="text-xs font-semibold text-[#0C0E14] dark:text-white truncate">{acc.name}</span>
+                            </div>
+                            <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-[#E81140] bg-[#E81140] text-white' : 'border-[#D2D6E0] dark:border-[#2E3548]'}`}>
+                              {active && <CheckCircle2 className="w-3 h-3" />}
+                            </span>
+                          </button>
+                          {active && (
+                            <div className="flex items-center gap-1 pl-2">
+                              <span className="text-[10px] text-[#8B93A9] mr-1">Publish as:</span>
+                              {[
+                                { id: 'post', label: 'Post' },
+                                { id: 'video', label: 'Video', disabled: mediaKind === 'image' },
+                                { id: 'reel', label: 'Reel', disabled: mediaKind !== 'video' },
+                              ].map((f) => (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  disabled={f.disabled}
+                                  onClick={() => setTargetFormat('facebook_page', acc.id, f.id)}
+                                  className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                    curFmt === f.id
+                                      ? 'bg-blue-600 text-white border-blue-600'
+                                      : 'bg-white dark:bg-[#11141D] text-[#4A5464] dark:text-[#98A1B5] border-[#E7E9EF] dark:border-[#262B3B] hover:border-blue-400'
+                                  }`}
+                                >
+                                  {f.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -615,26 +762,52 @@ export function SocialPublisherPage() {
                   <div className="space-y-1.5">
                     <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8B93A9]">Instagram Business</p>
                     {accounts.instagram.map((acc) => {
-                      const active = isTargetSelected('instagram_business', acc.id);
+                      const targetObj = getSelectedTarget('instagram_business', acc.id);
+                      const active = Boolean(targetObj);
+                      const curFmt = targetObj?.format || (mediaKind === 'video' ? 'reel' : 'post');
                       return (
-                        <button
-                          key={`ig-${acc.id}`}
-                          type="button"
-                          onClick={() => toggleTarget('instagram_business', acc.id, acc.name)}
-                          className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all ${
-                            active
-                              ? 'border-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/12'
-                              : 'border-[#E7E9EF] dark:border-[#1E2330] hover:border-[#D2D6E0] dark:hover:border-[#2E3548]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <PlatformIcon platform="instagram_business" />
-                            <span className="text-xs font-semibold text-[#0C0E14] dark:text-white truncate">{acc.name}</span>
-                          </div>
-                          <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-[#E81140] bg-[#E81140] text-white' : 'border-[#D2D6E0] dark:border-[#2E3548]'}`}>
-                            {active && <CheckCircle2 className="w-3 h-3" />}
-                          </span>
-                        </button>
+                        <div key={`ig-${acc.id}`} className="space-y-1.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleTarget('instagram_business', acc.id, acc.name)}
+                            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all ${
+                              active
+                                ? 'border-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/12'
+                                : 'border-[#E7E9EF] dark:border-[#1E2330] hover:border-[#D2D6E0] dark:hover:border-[#2E3548]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <PlatformIcon platform="instagram_business" />
+                              <span className="text-xs font-semibold text-[#0C0E14] dark:text-white truncate">{acc.name}</span>
+                            </div>
+                            <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-[#E81140] bg-[#E81140] text-white' : 'border-[#D2D6E0] dark:border-[#2E3548]'}`}>
+                              {active && <CheckCircle2 className="w-3 h-3" />}
+                            </span>
+                          </button>
+                          {active && (
+                            <div className="flex items-center gap-1 pl-2">
+                              <span className="text-[10px] text-[#8B93A9] mr-1">Publish as:</span>
+                              {[
+                                { id: 'post', label: 'Post', disabled: mediaKind === 'video' },
+                                { id: 'reel', label: 'Reel', disabled: mediaKind !== 'video' },
+                              ].map((f) => (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  disabled={f.disabled}
+                                  onClick={() => setTargetFormat('instagram_business', acc.id, f.id)}
+                                  className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                                    curFmt === f.id
+                                      ? 'bg-pink-600 text-white border-pink-600'
+                                      : 'bg-white dark:bg-[#11141D] text-[#4A5464] dark:text-[#98A1B5] border-[#E7E9EF] dark:border-[#262B3B] hover:border-pink-400'
+                                  }`}
+                                >
+                                  {f.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -645,34 +818,60 @@ export function SocialPublisherPage() {
                   <div className="space-y-1.5">
                     <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#8B93A9]">YouTube Channels</p>
                     {accounts.youtube.map((yt) => {
-                      const active = isTargetSelected('youtube', yt.id);
+                      const targetObj = getSelectedTarget('youtube', yt.id);
+                      const active = Boolean(targetObj);
+                      const curFmt = targetObj?.format || (youtubeIsShort ? 'reel' : 'video');
                       return (
-                        <div key={`yt-${yt.id}`} className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleTarget('youtube', yt.id, yt.channel_title)}
-                            className={`flex-1 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all ${
-                              active
-                                ? 'border-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/12'
-                                : 'border-[#E7E9EF] dark:border-[#1E2330] hover:border-[#D2D6E0] dark:hover:border-[#2E3548]'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <PlatformIcon platform="youtube" />
-                              <span className="text-xs font-semibold text-[#0C0E14] dark:text-white truncate">{yt.channel_title}</span>
+                        <div key={`yt-${yt.id}`} className="space-y-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleTarget('youtube', yt.id, yt.channel_title)}
+                              className={`flex-1 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition-all ${
+                                active
+                                  ? 'border-[#E81140] bg-[#FFF1F4] dark:bg-[#E81140]/12'
+                                  : 'border-[#E7E9EF] dark:border-[#1E2330] hover:border-[#D2D6E0] dark:hover:border-[#2E3548]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <PlatformIcon platform="youtube" />
+                                <span className="text-xs font-semibold text-[#0C0E14] dark:text-white truncate">{yt.channel_title}</span>
+                              </div>
+                              <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-[#E81140] bg-[#E81140] text-white' : 'border-[#D2D6E0] dark:border-[#2E3548]'}`}>
+                                {active && <CheckCircle2 className="w-3 h-3" />}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveYoutube(yt.id)}
+                              title="Disconnect channel"
+                              className="p-2 rounded-lg text-[#8B93A9] hover:text-[#E81140] hover:bg-[#FFF1F4] dark:hover:bg-[#E81140]/10"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          {active && (
+                            <div className="flex items-center gap-1 pl-2">
+                              <span className="text-[10px] text-[#8B93A9] mr-1">Publish as:</span>
+                              {[
+                                { id: 'video', label: 'Video' },
+                                { id: 'reel', label: 'Shorts' },
+                              ].map((f) => (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  onClick={() => setTargetFormat('youtube', yt.id, f.id)}
+                                  className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold border transition-colors cursor-pointer ${
+                                    curFmt === f.id
+                                      ? 'bg-red-600 text-white border-red-600'
+                                      : 'bg-white dark:bg-[#11141D] text-[#4A5464] dark:text-[#98A1B5] border-[#E7E9EF] dark:border-[#262B3B] hover:border-red-400'
+                                  }`}
+                                >
+                                  {f.label}
+                                </button>
+                              ))}
                             </div>
-                            <span className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-[#E81140] bg-[#E81140] text-white' : 'border-[#D2D6E0] dark:border-[#2E3548]'}`}>
-                              {active && <CheckCircle2 className="w-3 h-3" />}
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveYoutube(yt.id)}
-                            title="Disconnect channel"
-                            className="p-2 rounded-lg text-[#8B93A9] hover:text-[#E81140] hover:bg-[#FFF1F4] dark:hover:bg-[#E81140]/10"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          )}
                         </div>
                       );
                     })}
@@ -825,6 +1024,11 @@ export function SocialPublisherPage() {
                     <div className="flex items-center gap-2">
                       <StatusPill status={post.status} />
                       <span className="text-[11px] text-[#8B93A9] uppercase font-medium">{post.media_type}</span>
+                      {post.post_format && (
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-[#FFF1F4] text-[#E81140] dark:bg-[#E81140]/15 dark:text-[#FF5D88]">
+                          {post.post_format === 'reel' ? 'Reel / Shorts' : post.post_format}
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-1.5">
                       {['draft', 'failed', 'partial'].includes(post.status) && (
@@ -861,6 +1065,11 @@ export function SocialPublisherPage() {
                       >
                         <PlatformIcon platform={t.platform} className="w-3.5 h-3.5" />
                         <span className="font-medium text-[#0C0E14] dark:text-white">{t.account_name}</span>
+                        {t.post_format && (
+                          <span className="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-white dark:bg-[#171B26] border border-[#E7E9EF] dark:border-[#262B3B] text-[#647084] dark:text-[#CBD5E1]">
+                            {formatBadgeLabel(t.platform, t.post_format)}
+                          </span>
+                        )}
                         <StatusPill status={t.status} />
                         {t.permalink && (
                           <a

@@ -130,4 +130,78 @@ class SocialPublisherChunkUploadTest extends TestCase
             File::cleanDirectory($chunkDir);
         }
     }
+
+    public function test_publishes_facebook_reel_and_youtube_shorts_with_per_target_format(): void
+    {
+        $fb = \App\Models\SocialAccount::create([
+            'platform' => 'facebook_page',
+            'account_id' => '99881122',
+            'name' => 'Test Reel Page',
+            'access_token' => 'EAAP_REAL_TOKEN_TEST',
+            'is_active' => true,
+            'status' => 'connected',
+        ]);
+
+        $yt = YoutubeAccount::create([
+            'channel_id' => 'UC_REEL_TEST_2',
+            'channel_title' => 'Shorts Channel',
+            'client_id' => 'cid',
+            'client_secret' => 'csec',
+            'refresh_token' => 'rtok',
+            'access_token' => 'atok',
+            'token_expires_at' => now()->addHour(),
+            'is_active' => true,
+        ]);
+
+        Http::fake([
+            'graph.facebook.com/*/99881122/video_reels*' => Http::sequence()
+                ->push(['video_id' => 'fb_reel_555', 'upload_url' => 'https://rupload.facebook.com/video-upload/v19.0/fb_reel_555'], 200)
+                ->push(['success' => true, 'post_id' => 'fb_reel_555'], 200),
+            'rupload.facebook.com/video-upload/*' => Http::response(['success' => true], 200),
+            'oauth2.googleapis.com/token' => Http::response([
+                'access_token' => 'ya29.fresh',
+                'expires_in' => 3600,
+            ], 200),
+            'www.googleapis.com/upload/youtube/v3/videos*' => Http::response(
+                [],
+                200,
+                ['Location' => 'https://upload.example.test/yt-shorts-1']
+            ),
+            'upload.example.test/yt-shorts-1' => Http::response([
+                'id' => 'yt_short_999',
+            ], 200),
+        ]);
+
+        $videoFile = UploadedFile::fake()->createWithContent('vertical.mp4', str_repeat('V', 2048));
+
+        $res = $this->withToken($this->adminToken)
+            ->post('/api/publisher/posts', [
+                'title' => 'Vertical Promo',
+                'caption' => 'Check this out!',
+                'post_format' => 'reel',
+                'media' => $videoFile,
+                'publish_now' => '1',
+                'targets' => json_encode([
+                    ['platform' => 'facebook_page', 'id' => $fb->id, 'name' => $fb->name, 'format' => 'reel'],
+                    ['platform' => 'youtube', 'id' => $yt->id, 'name' => $yt->channel_title, 'format' => 'reel'],
+                ]),
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.post_format', 'reel')
+            ->assertJsonPath('data.status', 'published');
+
+        $results = collect($res->json('data.target_results'));
+        $fbRes = $results->firstWhere('platform', 'facebook_page');
+        $ytRes = $results->firstWhere('platform', 'youtube');
+
+        $this->assertSame('reel', $fbRes['post_format']);
+        $this->assertSame('https://www.facebook.com/reel/fb_reel_555', $fbRes['permalink']);
+        $this->assertSame('reel', $ytRes['post_format']);
+        $this->assertSame('https://www.youtube.com/shorts/yt_short_999', $ytRes['permalink']);
+
+        $postId = $res->json('data.id');
+        if ($postId) {
+            $this->withToken($this->adminToken)->deleteJson("/api/publisher/posts/{$postId}")->assertOk();
+        }
+    }
 }

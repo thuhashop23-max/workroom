@@ -14,6 +14,7 @@ class PublishedPost extends Model
         'caption',
         'hashtags',
         'media_type',
+        'post_format',
         'media_url',
         'media_path',
         'youtube_visibility',
