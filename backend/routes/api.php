@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AiContentStudioController;
 use App\Http\Controllers\Api\AnalyticsReportController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CallCenterController;
@@ -324,5 +325,28 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/publisher/posts', [SocialPublisherController::class, 'store']);
         Route::post('/publisher/posts/{publishedPost}/publish', [SocialPublisherController::class, 'publish']);
         Route::delete('/publisher/posts/{publishedPost}', [SocialPublisherController::class, 'destroy']);
+
+        // === AI Content Studio (OpenAI Daily Static Posts + Image Prompts + 1-Click Publish) ===
+        Route::get('/ai-studio/config', [AiContentStudioController::class, 'getConfig']);
+        Route::post('/ai-studio/config', [AiContentStudioController::class, 'saveConfig']);
+        Route::post('/ai-studio/test-connection', [AiContentStudioController::class, 'testConnection']);
+
+        Route::get('/ai-studio/profiles', [AiContentStudioController::class, 'profiles']);
+        Route::post('/ai-studio/profiles', [AiContentStudioController::class, 'storeProfile']);
+        Route::put('/ai-studio/profiles/{profile}', [AiContentStudioController::class, 'updateProfile']);
+        Route::delete('/ai-studio/profiles/{profile}', [AiContentStudioController::class, 'destroyProfile']);
+
+        Route::get('/ai-studio/references', [AiContentStudioController::class, 'references']);
+        Route::post('/ai-studio/references', [AiContentStudioController::class, 'storeReference']);
+        Route::post('/ai-studio/references/{reference}/refresh', [AiContentStudioController::class, 'refreshReference']);
+        Route::delete('/ai-studio/references/{reference}', [AiContentStudioController::class, 'destroyReference']);
+
+        Route::get('/ai-studio/suggestions', [AiContentStudioController::class, 'suggestions']);
+        Route::post('/ai-studio/suggestions/generate', [AiContentStudioController::class, 'generateSuggestions']);
+        Route::put('/ai-studio/suggestions/{suggestion}', [AiContentStudioController::class, 'updateSuggestion']);
+        Route::post('/ai-studio/suggestions/{suggestion}/upload-image', [AiContentStudioController::class, 'uploadImage']);
+        Route::post('/ai-studio/suggestions/{suggestion}/generate-image', [AiContentStudioController::class, 'generateImage']);
+        Route::post('/ai-studio/suggestions/{suggestion}/publish', [AiContentStudioController::class, 'publishSuggestion']);
+        Route::delete('/ai-studio/suggestions/{suggestion}', [AiContentStudioController::class, 'destroySuggestion']);
     });
 });
