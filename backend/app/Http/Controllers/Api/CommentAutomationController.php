@@ -8,6 +8,7 @@ use App\Models\CommentReply;
 use App\Models\SocialAccount;
 use App\Models\SocialComment;
 use App\Models\SocialPost;
+use App\Services\YouTubeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -16,10 +17,10 @@ use Illuminate\Support\Facades\Log;
 
 class CommentAutomationController extends Controller
 {
-    public function __construct() {}
+    public function __construct(protected YouTubeService $youtubeService) {}
 
     /**
-     * List all social posts with mapped products and comment counts.
+     * List all social posts (Facebook & YouTube) with comment counts.
      */
     public function posts(Request $request): JsonResponse
     {
@@ -30,12 +31,19 @@ class CommentAutomationController extends Controller
             $query->where('social_account_id', $request->social_account_id);
         }
 
+        if ($request->filled('platform') && $request->platform !== 'all') {
+            $query->whereHas('socialAccount', function ($q) use ($request) {
+                $q->where('platform', $request->platform);
+            });
+        }
+
         $posts = $query->orderByDesc('published_at')->paginate($request->integer('per_page', 50));
 
-        // On-the-fly enrichment for incomplete posts on the active page
+        // On-the-fly enrichment for incomplete Facebook posts on the active page
         $version = config('services.meta.graph_version', 'v19.0');
         $incomplete = $posts->filter(function ($p) {
-            return str_starts_with((string) $p->message, 'Facebook Post #') || empty($p->media_url);
+            return $p->socialAccount?->platform === 'facebook_page'
+                && (str_starts_with((string) $p->message, 'Facebook Post #') || empty($p->media_url));
         })->take(12);
 
         foreach ($incomplete as $p) {
@@ -345,10 +353,27 @@ class CommentAutomationController extends Controller
             }
         }
 
+        $ytSummary = ['videos_synced' => 0, 'comments_synced' => 0, 'channels_count' => 0];
+        if (! $request->filled('platform') || $request->platform === 'all' || $request->platform === 'youtube_channel') {
+            $ytSummary = $this->youtubeService->syncAllActiveChannels();
+        }
+
+        $parts = [];
+        if ($syncedCount > 0 || $accounts->count() > 0) {
+            $parts[] = "{$syncedCount} Facebook posts";
+        }
+        if ($ytSummary['channels_count'] > 0) {
+            $parts[] = "{$ytSummary['videos_synced']} YouTube videos & {$ytSummary['comments_synced']} YouTube comments";
+        }
+
         return response()->json([
             'status' => 'success',
-            'message' => "Successfully synchronized {$syncedCount} posts from Facebook.",
-            'synced_count' => $syncedCount,
+            'message' => ! empty($parts)
+                ? 'Successfully synchronized ' . implode(' and ', $parts) . '.'
+                : 'No connected Facebook or YouTube channels found to sync.',
+            'synced_count' => $syncedCount + $ytSummary['videos_synced'],
+            'facebook_synced' => $syncedCount,
+            'youtube' => $ytSummary,
         ]);
     }
 
@@ -387,7 +412,13 @@ class CommentAutomationController extends Controller
             $query->where('reply_status', $request->reply_status);
         }
 
-        $comments = $query->orderByDesc('created_at')->paginate($request->integer('per_page', 20));
+        if ($request->filled('platform') && $request->platform !== 'all') {
+            $query->whereHas('post.socialAccount', function ($q) use ($request) {
+                $q->where('platform', $request->platform);
+            });
+        }
+
+        $comments = $query->orderByDesc('created_at')->paginate($request->integer('per_page', 30));
 
         return response()->json([
             'status' => 'success',
@@ -401,14 +432,30 @@ class CommentAutomationController extends Controller
     public function replyToComment(Request $request, SocialComment $comment): JsonResponse
     {
         $post = $comment->post;
+        $hasCustomReply = $request->filled('reply_text');
         $replyText = trim((string) $request->input('reply_text', 'ধন্যবাদ আপনার কমেন্টের জন্য!'));
         $aiDecision = [
             'reply_text' => $replyText,
-            'intent' => 'manual_reply',
+            'intent' => $hasCustomReply ? 'manual_reply' : 'auto_reply',
         ];
 
-        // Determine if auto publish or manual approval
-        $status = $post->manual_approval_required ? 'draft' : 'published';
+        // Determine if auto publish or manual approval (explicit manual replies publish immediately)
+        $status = (! $hasCustomReply && $post->manual_approval_required) ? 'draft' : 'published';
+        $platformReplyId = 'mock_reply_' . uniqid();
+        $account = $post->socialAccount;
+
+        // Publish live to YouTube Data API v3 if YouTube channel
+        if ($status === 'published' && $account && $account->platform === 'youtube_channel') {
+            try {
+                $platformReplyId = $this->youtubeService->replyToComment($account, $comment, $replyText);
+            } catch (\Throwable $e) {
+                Log::warning('Failed to publish comment reply to YouTube: ' . $e->getMessage());
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'YouTube reply failed: ' . $e->getMessage(),
+                ], 422);
+            }
+        }
 
         $comment->update([
             'intent' => $aiDecision['intent'],
@@ -419,14 +466,14 @@ class CommentAutomationController extends Controller
         $reply = CommentReply::create([
             'social_comment_id' => $comment->id,
             'reply_text' => $replyText,
-            'sender_type' => 'ai',
+            'sender_type' => $hasCustomReply ? 'moderator' : 'ai',
+            'user_id' => $hasCustomReply ? $request->user()?->id : null,
             'status' => $status,
-            'platform_reply_id' => 'mock_fb_reply_' . uniqid(),
+            'platform_reply_id' => $platformReplyId,
         ]);
 
-        // Publish live to Meta Graph API if active connection
-        $account = $post->socialAccount;
-        if ($status === 'published' && $account && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
+        // Publish live to Meta Graph API if active Facebook connection
+        if ($status === 'published' && $account && $account->platform !== 'youtube_channel' && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
             $version = config('services.meta.graph_version', 'v19.0');
             $commentId = $comment->platform_comment_id;
             if ($commentId) {
@@ -486,6 +533,21 @@ class CommentAutomationController extends Controller
             'reply_text' => 'required|string',
         ]);
 
+        $account = $comment->post?->socialAccount;
+        $platformReplyId = 'pub_reply_' . uniqid();
+
+        if ($account && $account->platform === 'youtube_channel') {
+            try {
+                $platformReplyId = $this->youtubeService->replyToComment($account, $comment, $validated['reply_text']);
+            } catch (\Throwable $e) {
+                Log::warning('Failed to publish approved comment reply to YouTube: ' . $e->getMessage());
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'YouTube reply failed: ' . $e->getMessage(),
+                ], 422);
+            }
+        }
+
         $comment->update([
             'reply_status' => 'replied',
             'reply_text' => $validated['reply_text'],
@@ -497,12 +559,11 @@ class CommentAutomationController extends Controller
             'sender_type' => 'moderator',
             'user_id' => $request->user()->id,
             'status' => 'published',
-            'platform_reply_id' => 'pub_reply_' . uniqid(),
+            'platform_reply_id' => $platformReplyId,
         ]);
 
-        // Publish live to Meta Graph API if active connection
-        $account = $comment->post?->socialAccount;
-        if ($account && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
+        // Publish live to Meta Graph API if active Facebook connection
+        if ($account && $account->platform !== 'youtube_channel' && $account->access_token && ! str_starts_with($account->access_token, 'EAAXMOCK')) {
             $version = config('services.meta.graph_version', 'v19.0');
             $commentId = $comment->platform_comment_id;
             if ($commentId) {

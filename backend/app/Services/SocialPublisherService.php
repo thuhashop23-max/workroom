@@ -311,10 +311,38 @@ class SocialPublisherService
         }
 
         $videoId = (string) $uploadRes->json('id');
+        $permalink = $videoId ? "https://www.youtube.com/watch?v={$videoId}" : null;
+
+        // Also register the newly published YouTube video in SocialPost so comments sync cleanly
+        if ($videoId !== '') {
+            try {
+                $ytSocial = SocialAccount::where('platform', 'youtube_channel')
+                    ->where('account_id', $ytAccount->channel_id)
+                    ->first();
+                if ($ytSocial) {
+                    \App\Models\SocialPost::updateOrCreate(
+                        [
+                            'social_account_id' => $ytSocial->id,
+                            'platform_post_id' => $videoId,
+                        ],
+                        [
+                            'message' => trim($title . ($description !== '' ? "\n\n" . $description : '')),
+                            'media_url' => "https://i.ytimg.com/vi/{$videoId}/hqdefault.jpg",
+                            'permalink' => $permalink,
+                            'published_at' => now(),
+                            'is_auto_reply_enabled' => true,
+                        ]
+                    );
+                }
+            } catch (\Throwable) {
+                // Non-blocking
+            }
+        }
+
         $target->update([
             'status' => 'published',
             'platform_post_id' => $videoId,
-            'permalink' => $videoId ? "https://www.youtube.com/watch?v={$videoId}" : null,
+            'permalink' => $permalink,
             'published_at' => now(),
         ]);
     }

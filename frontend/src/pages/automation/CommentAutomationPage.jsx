@@ -4,7 +4,7 @@ import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
-import { Facebook } from '../../components/common/SocialIcons';
+import { Facebook, YouTube } from '../../components/common/SocialIcons';
 import {
     MessageSquare,
     Sparkles,
@@ -36,6 +36,8 @@ export const CommentAutomationPage = () => {
     const [commentInstructions, setCommentInstructions] = useState('');
     const [savingInstructions, setSavingInstructions] = useState(false);
     const [savedNotice, setSavedNotice] = useState(false);
+    const [platformFilter, setPlatformFilter] = useState('all'); // 'all' | 'facebook_page' | 'youtube_channel'
+    const [manualReplies, setManualReplies] = useState({});
 
     // Infinite scroll for posts
     const [postsPage, setPostsPage] = useState(1);
@@ -47,7 +49,7 @@ export const CommentAutomationPage = () => {
     const hasMorePostsRef = useRef(true);
     const loadingMorePostsRef = useRef(false);
 
-    const fetchData = async (reset = true) => {
+    const fetchData = async (reset = true, activePlatform = platformFilter) => {
         try {
             if (reset) {
                 setLoading(true);
@@ -56,9 +58,11 @@ export const CommentAutomationPage = () => {
                 hasMorePostsRef.current = true;
                 setHasMorePosts(true);
             }
+            const platformQuery = activePlatform && activePlatform !== 'all' ? `&platform=${activePlatform}` : '';
+            const commentsQuery = activePlatform && activePlatform !== 'all' ? `?platform=${activePlatform}` : '';
             const [postsRes, commentsRes, instRes] = await Promise.all([
-                api.get('/posts?page=1&per_page=20'),
-                api.get('/comments'),
+                api.get(`/posts?page=1&per_page=20${platformQuery}`),
+                api.get(`/comments${commentsQuery}`),
                 api.get('/automation/comment-instructions').catch(() => ({ data: { data: { instructions: '' } } })),
             ]);
             const paginated = postsRes.data?.data;
@@ -89,7 +93,8 @@ export const CommentAutomationPage = () => {
 
         try {
             const nextPage = postsPageRef.current + 1;
-            const res = await api.get(`/posts?page=${nextPage}&per_page=20`);
+            const platformQuery = platformFilter && platformFilter !== 'all' ? `&platform=${platformFilter}` : '';
+            const res = await api.get(`/posts?page=${nextPage}&per_page=20${platformQuery}`);
             const paginated = res.data?.data;
             const newItems = paginated?.data || [];
 
@@ -134,14 +139,14 @@ export const CommentAutomationPage = () => {
     const handleSyncPosts = async () => {
         setSyncing(true);
         try {
-            const res = await api.post('/posts/sync');
-            await fetchData(true);
+            const res = await api.post('/posts/sync', { platform: platformFilter });
+            await fetchData(true, platformFilter);
             if (res.data?.message) {
                 alert(res.data.message);
             }
         } catch (err) {
             console.error(err);
-            alert('Failed to sync Facebook feed: ' + (err.response?.data?.message || err.message));
+            alert('Failed to sync social feed: ' + (err.response?.data?.message || err.message));
         } finally {
             setSyncing(false);
         }
@@ -185,16 +190,20 @@ export const CommentAutomationPage = () => {
 - কোনো নির্দিষ্ট সাইজ বা কালার স্টক আউট থাকলে বিনীতভাবে দুঃখ প্রকাশ করুন এবং একই ক্যাটাগরির অন্য ডিজাইন দেখার আমন্ত্রণ জানান।`;
 
     useEffect(() => {
-        fetchData();
-    }, []);
+        fetchData(true, platformFilter);
+    }, [platformFilter]);
 
-    const handleTriggerAiReply = async (comment) => {
+    const handleTriggerAiReply = async (comment, customText = null) => {
         setReplyingCommentId(comment.id);
         try {
-            await api.post(`/comments/${comment.id}/reply`);
-            fetchData();
+            const payload = customText && customText.trim() ? { reply_text: customText.trim() } : {};
+            await api.post(`/comments/${comment.id}/reply`, payload);
+            if (customText) {
+                setManualReplies((prev) => ({ ...prev, [comment.id]: '' }));
+            }
+            fetchData(false, platformFilter);
         } catch (err) {
-            alert('Failed to generate AI comment reply');
+            alert(err.response?.data?.message || 'Failed to publish comment reply');
         } finally {
             setReplyingCommentId(null);
         }
@@ -205,9 +214,9 @@ export const CommentAutomationPage = () => {
             await api.post(`/comments/${comment.id}/approve`, {
                 reply_text: comment.reply_text,
             });
-            fetchData();
+            fetchData(false, platformFilter);
         } catch (err) {
-            alert('Failed to approve reply');
+            alert(err.response?.data?.message || 'Failed to approve reply');
         }
     };
 
@@ -230,15 +239,37 @@ export const CommentAutomationPage = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-extrabold text-[#0C0E14] dark:text-white tracking-tight flex items-center gap-2">
-                        Facebook Comment Automation
+                        Social Comment Automation
                     </h1>
                     <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-1">
-                        AI-powered comment replies contextually grounded in verified MySQL product specs, stock & pricing.
+                        Manage & reply live to Facebook Posts and YouTube Videos / Shorts comments in one unified stream.
                     </p>
                 </div>
-                <Button variant="secondary" size="sm" icon={RefreshCw} loading={syncing} onClick={handleSyncPosts}>
-                    Sync Facebook Feed
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex items-center p-1 rounded-xl bg-[#F4F5F7] dark:bg-[#10131C] border border-[#E2E5EC] dark:border-[#262B3B]">
+                        {[
+                            { id: 'all', label: 'All Platforms' },
+                            { id: 'facebook_page', label: 'Facebook' },
+                            { id: 'youtube_channel', label: 'YouTube' },
+                        ].map((tab) => (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setPlatformFilter(tab.id)}
+                                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                                    platformFilter === tab.id
+                                        ? 'bg-[#E81140] text-white shadow-xs'
+                                        : 'text-[#647084] dark:text-[#8B93A9] hover:text-[#0C0E14] dark:hover:text-white'
+                                }`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                    <Button variant="secondary" size="sm" icon={RefreshCw} loading={syncing} onClick={handleSyncPosts}>
+                        Sync Feed & Comments
+                    </Button>
+                </div>
             </div>
 
             {/* AI Comment Reply Custom Prompt & Multi-line Instructions Box */}
@@ -295,13 +326,14 @@ export const CommentAutomationPage = () => {
             <div className="space-y-4">
                 <div className="flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-[#374151] dark:text-[#CBD5E1]">
-                        Synchronized Facebook Posts {totalPostsCount > 0 ? `(${posts.length} of ${totalPostsCount})` : `(${posts.length})`}
+                        Synchronized Posts & Videos {totalPostsCount > 0 ? `(${posts.length} of ${totalPostsCount})` : `(${posts.length})`}
                     </h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {posts.map((post) => {
-                        const isVideo = post.permalink?.includes('/reel/') || post.permalink?.includes('/videos/');
+                        const isYoutube = post.social_account?.platform === 'youtube_channel';
+                        const isVideo = isYoutube || post.permalink?.includes('/reel/') || post.permalink?.includes('/videos/');
                         const isPlaceholderTitle = !post.message || post.message.startsWith('Facebook Post #');
 
                         return (
@@ -324,19 +356,21 @@ export const CommentAutomationPage = () => {
                                             />
                                         ) : null}
                                         <div className={`post-media-fallback ${post.media_url ? 'hidden' : 'flex'} flex-col items-center justify-center w-full h-full p-2 bg-gradient-to-br from-slate-900 to-slate-950 text-[#647084] dark:text-[#8B93A9] text-center`}>
-                                            {isVideo ? (
+                                            {isYoutube ? (
+                                                <YouTube className="w-6 h-6 text-red-500 mb-0.5" />
+                                            ) : isVideo ? (
                                                 <Video className="w-6 h-6 text-[#E81140] dark:text-[#FF5D88] mb-0.5" />
                                             ) : (
                                                 <Facebook className="w-6 h-6 text-blue-700 dark:text-blue-400 mb-0.5" />
                                             )}
-                                            <span className="text-[9px] font-mono text-[#647084] dark:text-[#8B93A9]">Facebook</span>
+                                            <span className="text-[9px] font-mono text-[#647084] dark:text-[#8B93A9]">{isYoutube ? 'YouTube' : 'Facebook'}</span>
                                         </div>
 
                                         {/* Video / Reel badge overlay */}
                                         {isVideo && (
                                             <div className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/80 backdrop-blur-xs text-[9px] font-bold text-rose-300 flex items-center gap-1 shadow-sm">
                                                 <Film className="w-2.5 h-2.5 text-[#C70D36] dark:text-rose-400" />
-                                                <span>Reel</span>
+                                                <span>{isYoutube ? 'YouTube' : 'Reel'}</span>
                                             </div>
                                         )}
                                     </div>
@@ -345,8 +379,8 @@ export const CommentAutomationPage = () => {
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-1.5 min-w-0 truncate">
-                                                <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-400 flex items-center gap-1 truncate">
-                                                    <Facebook className="w-3 h-3 shrink-0" /> {post.social_account?.name || 'Facebook Page'}
+                                                <span className={`text-[11px] font-semibold flex items-center gap-1 truncate ${isYoutube ? 'text-red-600 dark:text-red-400' : 'text-blue-700 dark:text-blue-400'}`}>
+                                                    {isYoutube ? <YouTube className="w-3 h-3 shrink-0" /> : <Facebook className="w-3 h-3 shrink-0" />} {post.social_account?.name || (isYoutube ? 'YouTube Channel' : 'Facebook Page')}
                                                 </span>
                                                 {post.permalink && (
                                                     <a
@@ -354,7 +388,7 @@ export const CommentAutomationPage = () => {
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="text-[10px] text-[#647084] dark:text-[#8B93A9] hover:text-[#C70D36] dark:text-[#FF5D88] inline-flex items-center gap-0.5 transition-colors shrink-0 ml-1"
-                                                        title="View post on Facebook"
+                                                        title={isYoutube ? 'Watch on YouTube' : 'View post on Facebook'}
                                                     >
                                                         <span>View</span>
                                                         <ExternalLink className="w-2.5 h-2.5" />
@@ -429,17 +463,24 @@ export const CommentAutomationPage = () => {
 
             {/* Real-time Comments Stream */}
             <Card
-                title="Customer Comments & Automated Decisions"
-                subtitle="Live stream of incoming Facebook post comments and their automated replies"
+                title="Customer Comments & Live Replies"
+                subtitle="Unified stream of incoming Facebook & YouTube comments — reply manually or with AI directly to the platform"
             >
                 <div className="divide-y divide-[#E2E5EC] dark:divide-[#262B3B]/60">
                     {comments.length === 0 ? (
                         <p className="py-8 text-center text-xs text-[#647084] dark:text-[#8B93A9]">No comments found.</p>
                     ) : (
-                        comments.map((cmt) => (
+                        comments.map((cmt) => {
+                            const isYtComment = cmt.post?.social_account?.platform === 'youtube_channel';
+                            return (
                             <div key={cmt.id} className="py-4 space-y-2">
                                 <div className="flex items-start justify-between">
                                     <div className="flex items-center gap-2">
+                                        {isYtComment ? (
+                                            <YouTube className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                                        ) : (
+                                            <Facebook className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                                        )}
                                         <span className="text-xs font-semibold text-[#171B26] dark:text-[#E9EBF0]">{cmt.customer_name}</span>
                                         <span className="text-[10px] text-[#647084] dark:text-[#8B93A9]">
                                             {new Date(cmt.created_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
@@ -476,15 +517,19 @@ export const CommentAutomationPage = () => {
                                                     }}
                                                 />
                                             ) : null}
-                                            <div className={`post-thumb-fallback ${cmt.post.media_url ? 'hidden' : 'flex'} items-center justify-center w-full h-full text-blue-700 dark:text-blue-400`}>
-                                                <Facebook className="w-4 h-4" />
+                                            <div className={`post-thumb-fallback ${cmt.post.media_url ? 'hidden' : 'flex'} items-center justify-center w-full h-full ${isYtComment ? 'text-red-600' : 'text-blue-700 dark:text-blue-400'}`}>
+                                                {isYtComment ? <YouTube className="w-4 h-4" /> : <Facebook className="w-4 h-4" />}
                                             </div>
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex items-center justify-between gap-1">
                                                 <span className="text-[10px] font-bold text-[#647084] dark:text-[#8B93A9] truncate flex items-center gap-1">
-                                                    <Facebook className="w-2.5 h-2.5 text-blue-700 dark:text-blue-400" />
-                                                    <span>{cmt.post.social_account?.name || 'Facebook Post'}</span>
+                                                    {isYtComment ? (
+                                                        <YouTube className="w-2.5 h-2.5 text-red-600" />
+                                                    ) : (
+                                                        <Facebook className="w-2.5 h-2.5 text-blue-700 dark:text-blue-400" />
+                                                    )}
+                                                    <span>{cmt.post.social_account?.name || (isYtComment ? 'YouTube Video' : 'Facebook Post')}</span>
                                                 </span>
                                                 {cmt.post.permalink && (
                                                     <a
@@ -499,7 +544,7 @@ export const CommentAutomationPage = () => {
                                                 )}
                                             </div>
                                             <p className="text-[11px] text-[#374151] dark:text-[#CBD5E1] truncate">
-                                                {cmt.post.message || 'Facebook Post'}
+                                                {cmt.post.message || (isYtComment ? 'YouTube Video' : 'Facebook Post')}
                                             </p>
                                         </div>
                                     </div>
@@ -513,7 +558,7 @@ export const CommentAutomationPage = () => {
                                     <div className="mt-2 ml-4 p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B]/80 text-xs">
                                         <div className="flex items-center justify-between text-[11px] font-semibold text-[#E81140] dark:text-[#FF5D88] mb-1">
                                             <span className="flex items-center gap-1">
-                                                <Sparkles className="w-3.5 h-3.5" /> Published NexFlow AI Reply
+                                                <Sparkles className="w-3.5 h-3.5" /> Published {isYtComment ? 'YouTube' : 'Facebook'} Reply
                                             </span>
                                             {cmt.reply_status === 'requires_approval' && (
                                                 <Button
@@ -528,20 +573,46 @@ export const CommentAutomationPage = () => {
                                         <p className="text-[#374151] dark:text-[#CBD5E1]">{cmt.reply_text}</p>
                                     </div>
                                 ) : (
-                                    <div className="pt-1 flex items-center justify-end">
-                                        <Button
-                                            variant="secondary"
-                                            size="xs"
-                                            loading={replyingCommentId === cmt.id}
-                                            icon={Sparkles}
-                                            onClick={() => handleTriggerAiReply(cmt)}
-                                        >
-                                            Generate AI Reply
-                                        </Button>
+                                    <div className="pt-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                        <input
+                                            type="text"
+                                            value={manualReplies[cmt.id] || ''}
+                                            onChange={(e) => setManualReplies((prev) => ({ ...prev, [cmt.id]: e.target.value }))}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' && (manualReplies[cmt.id] || '').trim()) {
+                                                    e.preventDefault();
+                                                    handleTriggerAiReply(cmt, manualReplies[cmt.id]);
+                                                }
+                                            }}
+                                            placeholder={`Reply live on ${isYtComment ? 'YouTube' : 'Facebook'}...`}
+                                            className="flex-1 bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-1.5 text-xs text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] focus:outline-none focus:border-[#E81140]"
+                                        />
+                                        <div className="flex items-center justify-end gap-1.5 shrink-0">
+                                            <Button
+                                                variant="primary"
+                                                size="xs"
+                                                loading={replyingCommentId === cmt.id}
+                                                disabled={!(manualReplies[cmt.id] || '').trim()}
+                                                icon={Send}
+                                                onClick={() => handleTriggerAiReply(cmt, manualReplies[cmt.id])}
+                                            >
+                                                Send Reply
+                                            </Button>
+                                            <Button
+                                                variant="secondary"
+                                                size="xs"
+                                                loading={replyingCommentId === cmt.id}
+                                                icon={Sparkles}
+                                                onClick={() => handleTriggerAiReply(cmt)}
+                                            >
+                                                Quick Reply
+                                            </Button>
+                                        </div>
                                     </div>
                                 )}
                             </div>
-                        ))
+                            );
+                        })
                     )}
                 </div>
             </Card>

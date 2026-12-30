@@ -36,6 +36,13 @@ return [
         'app_secret' => env('META_APP_SECRET'),
         'verify_token' => env('META_WEBHOOK_VERIFY_TOKEN', 'nexflow_secure_webhook_token_2026'),
         'graph_version' => env('META_GRAPH_VERSION', 'v19.0'),
+        'oauth_redirect_uri' => env('META_OAUTH_REDIRECT_URI'),
+    ],
+
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'youtube_redirect_uri' => env('GOOGLE_YOUTUBE_REDIRECT_URI'),
     ],
 
 ];

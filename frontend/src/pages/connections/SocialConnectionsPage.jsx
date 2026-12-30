@@ -4,7 +4,8 @@ import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
-import { Facebook, Instagram, WhatsApp } from '../../components/common/SocialIcons';
+import { Facebook, Instagram, WhatsApp, YouTube, GoogleLogo } from '../../components/common/SocialIcons';
+import { YoutubeConnectModal } from '../../components/social/YoutubeConnectModal';
 import {
     Share2,
     CheckCircle2,
@@ -45,6 +46,21 @@ export const SocialConnectionsPage = () => {
     const [webhookLogs, setWebhookLogs] = useState([]);
     const [webhookLoading, setWebhookLoading] = useState(false);
     const [syncingInbox, setSyncingInbox] = useState(false);
+    const [ytModalOpen, setYtModalOpen] = useState(false);
+    const [syncingYoutube, setSyncingYoutube] = useState(false);
+
+    const handleSyncYoutube = async () => {
+        setSyncingYoutube(true);
+        try {
+            const res = await api.post('/oauth/youtube/sync');
+            alert(res.data?.message || 'YouTube videos & comments synced!');
+            fetchAccounts();
+        } catch (err) {
+            alert(err.response?.data?.message || 'Failed to sync YouTube.');
+        } finally {
+            setSyncingYoutube(false);
+        }
+    };
 
     const handleSyncInbox = async () => {
         setSyncingInbox(true);
@@ -117,6 +133,17 @@ export const SocialConnectionsPage = () => {
     };
 
     useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('youtube_connected') === '1') {
+            const ch = params.get('channel') || 'YouTube Channel';
+            const vids = params.get('videos') || 0;
+            const cmts = params.get('comments') || 0;
+            alert(`YouTube channel "${ch}" connected with Google! (${vids} videos & ${cmts} comments synced)`);
+            window.history.replaceState({}, '', window.location.pathname);
+        } else if (params.get('youtube_error')) {
+            alert(params.get('youtube_error'));
+            window.history.replaceState({}, '', window.location.pathname);
+        }
         fetchAccounts();
     }, []);
 
@@ -203,10 +230,19 @@ export const SocialConnectionsPage = () => {
                         Social Media Connections
                     </h1>
                     <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-1">
-                        Connect and monitor official Facebook Pages, Instagram Professional Accounts, and WhatsApp Cloud API numbers.
+                        Connect and monitor Facebook Pages, Instagram Accounts, WhatsApp Cloud API, and YouTube Channels.
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={GoogleLogo}
+                        onClick={() => setYtModalOpen(true)}
+                        title="StreamYard-style Continue with Google to connect YouTube"
+                    >
+                        Connect YouTube
+                    </Button>
                     <Button
                         variant="outline"
                         size="sm"
@@ -254,6 +290,7 @@ export const SocialConnectionsPage = () => {
                         const isFB = acc.platform === 'facebook_page';
                         const isIG = acc.platform === 'instagram_business';
                         const isWA = acc.platform === 'whatsapp_cloud';
+                        const isYT = acc.platform === 'youtube_channel';
                         const isExpired = acc.status === 'expired' || acc.is_token_expired || Boolean(acc.last_error);
 
                         return (
@@ -275,11 +312,11 @@ export const SocialConnectionsPage = () => {
                                                     className={`w-11 h-11 rounded-xl object-cover ring-2 ${isExpired ? 'ring-rose-500/60' : 'ring-slate-800'}`}
                                                 />
                                                 <span
-                                                    className={`absolute -bottom-1 -right-1 p-1 rounded-full text-[#0C0E14] dark:text-white text-[9px] ${
-                                                        isFB ? 'bg-blue-600' : isIG ? 'bg-pink-600' : 'bg-emerald-600'
+                                                    className={`absolute -bottom-1 -right-1 p-1 rounded-full text-white text-[9px] ${
+                                                        isFB ? 'bg-blue-600' : isIG ? 'bg-pink-600' : isYT ? 'bg-red-600' : 'bg-emerald-600'
                                                     }`}
                                                 >
-                                                    {isFB ? <Facebook className="w-2.5 h-2.5" /> : isIG ? <Instagram className="w-2.5 h-2.5" /> : <WhatsApp className="w-2.5 h-2.5" />}
+                                                    {isFB ? <Facebook className="w-2.5 h-2.5" /> : isIG ? <Instagram className="w-2.5 h-2.5" /> : isYT ? <YouTube className="w-2.5 h-2.5" /> : <WhatsApp className="w-2.5 h-2.5" />}
                                                 </span>
                                             </div>
                                             <div className="min-w-0">
@@ -331,7 +368,7 @@ export const SocialConnectionsPage = () => {
                                         </div>
                                         <div>
                                             <span className="text-xs font-bold text-[#171B26] dark:text-[#E9EBF0]">{acc.posts_count || 0}</span>
-                                            <span className="text-[10px] text-[#647084] dark:text-[#8B93A9] block">Posts</span>
+                                            <span className="text-[10px] text-[#647084] dark:text-[#8B93A9] block">{isYT ? 'Videos' : 'Posts'}</span>
                                         </div>
                                         <div>
                                             <span className="text-xs font-bold text-[#171B26] dark:text-[#E9EBF0]">{acc.products_count || 0}</span>
@@ -391,24 +428,40 @@ export const SocialConnectionsPage = () => {
                                             size="xs"
                                             className="bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center justify-center gap-1.5 shadow-md shadow-rose-900/40 w-full"
                                             onClick={() => {
-                                                setTokenModalAccount(acc);
-                                                setNewToken('');
+                                                if (isYT) {
+                                                    setYtModalOpen(true);
+                                                } else {
+                                                    setTokenModalAccount(acc);
+                                                    setNewToken('');
+                                                }
                                             }}
                                         >
-                                            <RefreshCw className="w-3.5 h-3.5" /> Update Token Now
+                                            <RefreshCw className="w-3.5 h-3.5" /> {isYT ? 'Reconnect with Google' : 'Update Token Now'}
                                         </Button>
                                     ) : (
                                         <>
-                                            <Button
-                                                variant="secondary"
-                                                size="xs"
-                                                onClick={() => {
-                                                    setTokenModalAccount(acc);
-                                                    setNewToken('');
-                                                }}
-                                            >
-                                                Update Token
-                                            </Button>
+                                            {isYT ? (
+                                                <Button
+                                                    variant="secondary"
+                                                    size="xs"
+                                                    icon={RefreshCw}
+                                                    loading={syncingYoutube}
+                                                    onClick={handleSyncYoutube}
+                                                >
+                                                    Sync Videos & Comments
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    variant="secondary"
+                                                    size="xs"
+                                                    onClick={() => {
+                                                        setTokenModalAccount(acc);
+                                                        setNewToken('');
+                                                    }}
+                                                >
+                                                    Update Token
+                                                </Button>
+                                            )}
 
                                             {acc.status === 'connected' ? (
                                                 <>
@@ -788,6 +841,13 @@ export const SocialConnectionsPage = () => {
                     )}
                 </div>
             </Modal>
+
+            <YoutubeConnectModal
+                open={ytModalOpen}
+                onClose={() => setYtModalOpen(false)}
+                returnPath="/social-connections"
+                onConnected={fetchAccounts}
+            />
         </div>
     );
 };

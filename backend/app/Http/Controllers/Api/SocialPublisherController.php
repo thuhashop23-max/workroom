@@ -9,6 +9,7 @@ use App\Models\SocialAccount;
 use App\Models\TelegramChannel;
 use App\Models\YoutubeAccount;
 use App\Services\SocialPublisherService;
+use App\Services\YouTubeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -17,7 +18,10 @@ use Illuminate\Support\Str;
 
 class SocialPublisherController extends Controller
 {
-    public function __construct(protected SocialPublisherService $publisherService) {}
+    public function __construct(
+        protected SocialPublisherService $publisherService,
+        protected YouTubeService $youtubeService
+    ) {}
 
     /**
      * List connected Facebook Pages, Instagram accounts & YouTube Channels.
@@ -116,6 +120,14 @@ class SocialPublisherController extends Controller
             ]
         );
 
+        // Mirror into SocialAccount & kick off initial videos/comments sync
+        $this->youtubeService->syncToSocialAccount($yt);
+        try {
+            $this->youtubeService->syncChannelVideosAndComments($yt, 25, 100);
+        } catch (\Throwable) {
+            // Non-blocking
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => "YouTube channel '{$yt->channel_title}' connected successfully.",
@@ -129,7 +141,12 @@ class SocialPublisherController extends Controller
     public function deleteYoutube(YoutubeAccount $youtubeAccount): JsonResponse
     {
         $title = $youtubeAccount->channel_title;
+        $channelId = $youtubeAccount->channel_id;
         $youtubeAccount->delete();
+
+        SocialAccount::where('platform', 'youtube_channel')
+            ->where('account_id', $channelId)
+            ->delete();
 
         return response()->json([
             'status' => 'success',

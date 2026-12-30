@@ -37,6 +37,7 @@ import { CallCenterConfigPage } from './pages/call-center/CallCenterConfigPage';
 import { IpCallPage } from './pages/call-center/IpCallPage';
 import { CallRecordingsPage } from './pages/call-center/CallRecordingsPage';
 import { SocialPublisherPage } from './pages/publisher/SocialPublisherPage';
+import { SocialMediaDestinationsPage } from './pages/connector/SocialMediaDestinationsPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -103,6 +104,7 @@ export function AppRoutes() {
         <Route path="comments" element={<ProtectedRoute permission="comments.manage"><CommentAutomationPage /></ProtectedRoute>} />
         <Route path="saved-messages" element={<ProtectedRoute permission="saved_messages.manage"><SavedMessagesPage /></ProtectedRoute>} />
         <Route path="social-connections" element={<ProtectedRoute permission="channels.manage"><SocialConnectionsPage /></ProtectedRoute>} />
+        <Route path="connector/destinations" element={<ProtectedRoute permission="channels.manage"><SocialMediaDestinationsPage /></ProtectedRoute>} />
         <Route path="publisher" element={<ProtectedRoute permission="channels.manage"><SocialPublisherPage /></ProtectedRoute>} />
         <Route path="ai-calling" element={<ProtectedRoute permission="calls.view"><AiOrderConfirmationPage /></ProtectedRoute>} />
         <Route path="ip-call" element={<ProtectedRoute permission="calls.view"><IpCallPage /></ProtectedRoute>} />

@@ -9,6 +9,7 @@ import api, { extractErrorMessage } from '../../services/api';
 import { useToast } from '../../contexts/ToastContext';
 import { Button, Card, PageHeader, Modal, Input } from '../../components/ui/Primitives';
 import { Facebook, Instagram } from '../../components/common/SocialIcons';
+import { YoutubeConnectModal } from '../../components/social/YoutubeConnectModal';
 
 function TelegramIcon({ className = 'w-4 h-4' }) {
   return (
@@ -79,14 +80,6 @@ export function SocialPublisherPage() {
 
   // Connect YouTube Modal
   const [ytModalOpen, setYtModalOpen] = useState(false);
-  const [ytSaving, setYtSaving] = useState(false);
-  const [ytForm, setYtForm] = useState({
-    channel_title: '',
-    channel_id: '',
-    client_id: '',
-    client_secret: '',
-    refresh_token: '',
-  });
 
   // Connect Telegram Modal
   const [tgModalOpen, setTgModalOpen] = useState(false);
@@ -114,6 +107,18 @@ export function SocialPublisherPage() {
   };
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('youtube_connected') === '1') {
+      const ch = params.get('channel') || 'YouTube Channel';
+      const vids = params.get('videos');
+      const cmts = params.get('comments');
+      const extra = vids || cmts ? ` (${vids || 0} videos, ${cmts || 0} comments synced)` : '';
+      toast.success(`YouTube channel "${ch}" connected with Google!${extra}`);
+      window.history.replaceState({}, '', window.location.pathname);
+    } else if (params.get('youtube_error')) {
+      toast.error(params.get('youtube_error'));
+      window.history.replaceState({}, '', window.location.pathname);
+    }
     fetchAll();
   }, []);
 
@@ -221,22 +226,6 @@ export function SocialPublisherPage() {
       setPosts((prev) => prev.filter((p) => p.id !== postId));
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Failed to delete post.'));
-    }
-  };
-
-  const handleConnectYoutube = async (e) => {
-    e.preventDefault();
-    setYtSaving(true);
-    try {
-      const res = await api.post('/publisher/youtube', ytForm);
-      toast.success(res.data?.message || 'YouTube channel connected!');
-      setYtModalOpen(false);
-      setYtForm({ channel_title: '', channel_id: '', client_id: '', client_secret: '', refresh_token: '' });
-      fetchAll();
-    } catch (err) {
-      toast.error(extractErrorMessage(err, 'Failed to connect YouTube channel.'));
-    } finally {
-      setYtSaving(false);
     }
   };
 
@@ -762,56 +751,13 @@ export function SocialPublisherPage() {
         )}
       </Card>
 
-      {/* Connect YouTube Modal */}
-      <Modal
+      {/* Connect YouTube Modal (StreamYard-style Continue with Google + Manual Fallback) */}
+      <YoutubeConnectModal
         open={ytModalOpen}
         onClose={() => setYtModalOpen(false)}
-        title="Connect YouTube Channel"
-        subtitle="Enter your Google Cloud OAuth 2.0 credentials and permanent refresh token for YouTube Data API v3."
-      >
-        <form onSubmit={handleConnectYoutube} className="space-y-4">
-          <Input
-            label="Channel Name"
-            required
-            value={ytForm.channel_title}
-            onChange={(e) => setYtForm((f) => ({ ...f, channel_title: e.target.value }))}
-            placeholder="e.g. Thuhashop Official"
-          />
-          <Input
-            label="Channel ID (optional — auto-fetched)"
-            value={ytForm.channel_id}
-            onChange={(e) => setYtForm((f) => ({ ...f, channel_id: e.target.value }))}
-            placeholder="UCxxxxxxxxxxxx"
-          />
-          <Input
-            label="Google OAuth Client ID"
-            required
-            value={ytForm.client_id}
-            onChange={(e) => setYtForm((f) => ({ ...f, client_id: e.target.value }))}
-            placeholder="xxxx.apps.googleusercontent.com"
-          />
-          <Input
-            label="Google OAuth Client Secret"
-            type="password"
-            required
-            value={ytForm.client_secret}
-            onChange={(e) => setYtForm((f) => ({ ...f, client_secret: e.target.value }))}
-            placeholder="GOCSPX-..."
-          />
-          <Input
-            label="OAuth Refresh Token"
-            type="password"
-            required
-            value={ytForm.refresh_token}
-            onChange={(e) => setYtForm((f) => ({ ...f, refresh_token: e.target.value }))}
-            placeholder="1//0..."
-          />
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="secondary" onClick={() => setYtModalOpen(false)}>Cancel</Button>
-            <Button type="submit" loading={ytSaving}>Verify & Connect</Button>
-          </div>
-        </form>
-      </Modal>
+        returnPath="/publisher"
+        onConnected={fetchAll}
+      />
 
       {/* Connect Telegram Modal */}
       <Modal
