@@ -49,7 +49,7 @@ return new class extends Migration
             Schema::create('published_post_targets', function (Blueprint $table) {
                 $table->id();
                 $table->foreignId('published_post_id')->constrained('published_posts')->onDelete('cascade');
-                $table->enum('platform', ['facebook_page', 'instagram_business', 'youtube']);
+                $table->enum('platform', ['facebook_page', 'instagram_business', 'youtube', 'telegram']);
                 $table->unsignedBigInteger('social_account_id')->nullable()->index();
                 $table->string('account_name', 255);
                 $table->enum('status', ['pending', 'publishing', 'published', 'failed', 'skipped'])->default('pending')->index();
