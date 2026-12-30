@@ -100,7 +100,28 @@ class SocialPublisherService
                 $res = Http::timeout(60)->post("https://graph.facebook.com/{$version}/{$pageId}/photos", $payload);
             }
         } elseif ($post->media_type === 'video') {
+            $targetFormat = $target->post_format ?: ($post->post_format ?: 'video');
             $videoTitle = $post->title ?: mb_substr($caption, 0, 80);
+
+            // Publish as an official Facebook Page Reel when format = 'reel'
+            if ($targetFormat === 'reel') {
+                $reelId = $this->publishFacebookReel(
+                    $version,
+                    $pageId,
+                    $token,
+                    $post->media_path,
+                    $post->media_url,
+                    $caption
+                );
+                $target->update([
+                    'status' => 'published',
+                    'platform_post_id' => $reelId,
+                    'permalink' => $reelId ? "https://www.facebook.com/reel/{$reelId}" : null,
+                    'published_at' => now(),
+                ]);
+                return;
+            }
+
             if ($post->media_path && file_exists($post->media_path)) {
                 $fileSize = filesize($post->media_path) ?: 0;
                 // Use Facebook Resumable Chunked Upload for large videos (> 50 MB, supports up to 10 GB)
@@ -159,6 +180,87 @@ class SocialPublisherService
             'permalink' => $postId ? "https://www.facebook.com/{$postId}" : null,
             'published_at' => now(),
         ]);
+    }
+
+    /**
+     * Publish a vertical short-form video as an official Facebook Page Reel via /{page-id}/video_reels.
+     */
+    protected function publishFacebookReel(
+        string $version,
+        string $pageId,
+        string $token,
+        ?string $filePath,
+        ?string $mediaUrl,
+        string $description
+    ): string {
+        $reelsEndpoint = "https://graph.facebook.com/{$version}/{$pageId}/video_reels";
+
+        // 1. Initialize Facebook Reels upload session
+        $initRes = Http::timeout(30)->post($reelsEndpoint, [
+            'upload_phase' => 'start',
+            'access_token' => $token,
+        ]);
+
+        if (! $initRes->successful() || empty($initRes->json('video_id'))) {
+            $err = $initRes->json('error.message') ?? ('Facebook Reels init HTTP ' . $initRes->status());
+            throw new \RuntimeException($err);
+        }
+
+        $videoId = (string) $initRes->json('video_id');
+        $uploadUrl = (string) ($initRes->json('upload_url') ?: "https://rupload.facebook.com/video-upload/{$version}/{$videoId}");
+
+        // 2. Upload reel video bytes (or remote file_url)
+        if ($filePath && file_exists($filePath)) {
+            $fileSize = filesize($filePath) ?: 0;
+            $stream = fopen($filePath, 'rb');
+            if (! $stream) {
+                throw new \RuntimeException('Could not open video file for Facebook Reel upload.');
+            }
+            try {
+                $uploadRes = Http::withHeaders([
+                    'Authorization' => "OAuth {$token}",
+                    'offset' => '0',
+                    'file_size' => (string) $fileSize,
+                ])
+                    ->timeout(300)
+                    ->withBody($stream, 'application/octet-stream')
+                    ->post($uploadUrl);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+            }
+        } elseif (! empty($mediaUrl)) {
+            $uploadRes = Http::withHeaders([
+                'Authorization' => "OAuth {$token}",
+                'file_url' => $mediaUrl,
+            ])
+                ->timeout(180)
+                ->post($uploadUrl);
+        } else {
+            throw new \RuntimeException('No video file available for Facebook Reel upload.');
+        }
+
+        if (! $uploadRes->successful()) {
+            $err = $uploadRes->json('error.message') ?? $uploadRes->json('debug_info.message') ?? ('Facebook Reels upload HTTP ' . $uploadRes->status());
+            throw new \RuntimeException($err);
+        }
+
+        // 3. Finish & Publish Reel live
+        $finishRes = Http::timeout(60)->post($reelsEndpoint, [
+            'upload_phase' => 'finish',
+            'video_id' => $videoId,
+            'video_state' => 'PUBLISHED',
+            'description' => $description,
+            'access_token' => $token,
+        ]);
+
+        if (! $finishRes->successful()) {
+            $err = $finishRes->json('error.message') ?? ('Facebook Reels publish HTTP ' . $finishRes->status());
+            throw new \RuntimeException($err);
+        }
+
+        return (string) ($finishRes->json('post_id') ?: $videoId);
     }
 
     /**
@@ -372,9 +474,12 @@ class SocialPublisherService
             'last_error' => null,
         ]);
 
+        $targetFormat = $target->post_format ?: ($post->post_format ?: ($post->youtube_is_short ? 'reel' : 'video'));
+        $isShort = ($targetFormat === 'reel') || (bool) $post->youtube_is_short;
+
         $title = trim((string) ($post->title ?: mb_substr($post->caption ?: 'New Video', 0, 95)));
         $description = $post->fullCaption();
-        if ($post->youtube_is_short && ! str_contains(strtolower($title . ' ' . $description), '#shorts')) {
+        if ($isShort && ! str_contains(strtolower($title . ' ' . $description), '#shorts')) {
             $title = mb_substr($title . ' #Shorts', 0, 100);
         }
 
@@ -463,7 +568,9 @@ class SocialPublisherService
         }
 
         $videoId = (string) $uploadRes->json('id');
-        $permalink = $videoId ? "https://www.youtube.com/watch?v={$videoId}" : null;
+        $permalink = $videoId
+            ? ($isShort ? "https://www.youtube.com/shorts/{$videoId}" : "https://www.youtube.com/watch?v={$videoId}")
+            : null;
 
         // Also register the newly published YouTube video in SocialPost so comments sync cleanly
         if ($videoId !== '') {

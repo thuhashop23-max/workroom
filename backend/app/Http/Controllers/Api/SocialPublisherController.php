@@ -369,6 +369,7 @@ class SocialPublisherController extends Controller
             'title' => 'nullable|string|max:255',
             'caption' => 'nullable|string|max:5000',
             'hashtags' => 'nullable|string|max:1000',
+            'post_format' => 'nullable|in:post,video,reel',
             'youtube_visibility' => 'nullable|in:public,unlisted,private',
             'youtube_is_short' => 'nullable|boolean',
             'targets' => 'required|string', // JSON array from FormData
@@ -429,16 +430,22 @@ class SocialPublisherController extends Controller
             ], 422);
         }
 
+        $defaultFormat = $validated['post_format'] ?? ($mediaType === 'video' ? 'video' : 'post');
+        if ($mediaType !== 'video' && in_array($defaultFormat, ['video', 'reel'], true)) {
+            $defaultFormat = 'post';
+        }
+
         $post = PublishedPost::create([
             'user_id' => $request->user()?->id,
             'title' => $validated['title'] ?? null,
             'caption' => $validated['caption'] ?? '',
             'hashtags' => $validated['hashtags'] ?? null,
             'media_type' => $mediaType,
+            'post_format' => $defaultFormat,
             'media_url' => $mediaUrl,
             'media_path' => $mediaPath,
             'youtube_visibility' => $validated['youtube_visibility'] ?? 'public',
-            'youtube_is_short' => $request->boolean('youtube_is_short', false),
+            'youtube_is_short' => $request->boolean('youtube_is_short', $defaultFormat === 'reel'),
             'targets' => $targets,
             'status' => 'draft',
         ]);
@@ -451,9 +458,18 @@ class SocialPublisherController extends Controller
                 continue;
             }
 
+            $targetFormat = $t['format'] ?? $defaultFormat;
+            if (! in_array($targetFormat, ['post', 'video', 'reel'], true)) {
+                $targetFormat = $defaultFormat;
+            }
+            if ($mediaType !== 'video' && in_array($targetFormat, ['video', 'reel'], true)) {
+                $targetFormat = 'post';
+            }
+
             PublishedPostTarget::create([
                 'published_post_id' => $post->id,
                 'platform' => $platform,
+                'post_format' => $targetFormat,
                 'social_account_id' => $accountId,
                 'account_name' => $name,
                 'status' => 'pending',
