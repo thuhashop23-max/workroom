@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\SocialAccount;
+use App\Models\YoutubeAccount;
+use App\Services\YouTubeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -485,7 +487,9 @@ class SocialAccountController extends Controller
      */
     public function diagnostics(SocialAccount $socialAccount): JsonResponse
     {
-        $inspection = self::inspectMetaToken($socialAccount->access_token, $socialAccount->account_id, $socialAccount->platform);
+        $inspection = $socialAccount->platform === 'youtube_channel'
+            ? app(YouTubeService::class)->inspectConnection($socialAccount)
+            : self::inspectMetaToken($socialAccount->access_token, $socialAccount->account_id, $socialAccount->platform);
         $tokenValid = $inspection['is_valid'];
         $metaError = $inspection['error'];
 
@@ -545,11 +549,13 @@ class SocialAccountController extends Controller
         $results = [];
 
         foreach ($accounts as $acc) {
-            if (! $acc->access_token) {
+            if (! $acc->access_token && $acc->platform !== 'youtube_channel') {
                 continue;
             }
 
-            $inspection = self::inspectMetaToken($acc->access_token, $acc->account_id, $acc->platform);
+            $inspection = $acc->platform === 'youtube_channel'
+                ? app(YouTubeService::class)->inspectConnection($acc)
+                : self::inspectMetaToken($acc->access_token, $acc->account_id, $acc->platform);
 
             if (! $inspection['is_valid']) {
                 $acc->update([
@@ -598,6 +604,10 @@ class SocialAccountController extends Controller
             'is_active' => false,
         ]);
 
+        if ($socialAccount->platform === 'youtube_channel') {
+            YoutubeAccount::where('channel_id', $socialAccount->account_id)->update(['is_active' => false]);
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => "Channel '{$socialAccount->name}' has been disconnected.",
@@ -610,6 +620,35 @@ class SocialAccountController extends Controller
      */
     public function reconnect(Request $request, SocialAccount $socialAccount): JsonResponse
     {
+        if ($socialAccount->platform === 'youtube_channel') {
+            $inspection = app(YouTubeService::class)->inspectConnection($socialAccount);
+            if (! $inspection['is_valid']) {
+                $socialAccount->update([
+                    'status' => 'expired',
+                    'last_error' => $inspection['error'] ?? 'YouTube OAuth token expired.',
+                ]);
+
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Cannot reconnect YouTube: ' . ($inspection['error'] ?? 'Please reconnect using "Continue with Google".'),
+                ], 422);
+            }
+
+            $socialAccount->update([
+                'status' => 'connected',
+                'is_active' => true,
+                'last_error' => null,
+                'last_synced_at' => now(),
+            ]);
+            YoutubeAccount::where('channel_id', $socialAccount->account_id)->update(['is_active' => true, 'last_error' => null]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "YouTube channel '{$socialAccount->name}' reconnected and verified with Google.",
+                'data' => $socialAccount,
+            ]);
+        }
+
         $token = $request->input('access_token') ?: $socialAccount->access_token;
         $inspection = self::inspectMetaToken($token, $socialAccount->account_id, $socialAccount->platform);
 
@@ -660,6 +699,7 @@ class SocialAccountController extends Controller
     {
         $name = $socialAccount->name;
         $platform = $socialAccount->platform;
+        $accountId = $socialAccount->account_id;
 
         // Cascade delete conversations, messages, identities and mappings
         $socialAccount->conversations()->delete();
@@ -667,6 +707,10 @@ class SocialAccountController extends Controller
         $socialAccount->customerIdentities()->delete();
         $socialAccount->assignedUsers()->detach();
         $socialAccount->delete();
+
+        if ($platform === 'youtube_channel') {
+            YoutubeAccount::where('channel_id', $accountId)->delete();
+        }
 
         return response()->json([
             'status' => 'success',

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FollowUpController;
 use App\Http\Controllers\Api\ImportController;
 use App\Http\Controllers\Api\IntegrationController;
+use App\Http\Controllers\Api\MetaOAuthController;
 use App\Http\Controllers\Api\MetaWebhookController;
 use App\Http\Controllers\Api\ModeratorAnalyticsController;
 use App\Http\Controllers\Api\NotificationController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Api\SystemAdminController;
 use App\Http\Controllers\Api\TeamController;
 use App\Http\Controllers\Api\VoiceTemplateController;
 use App\Http\Controllers\Api\WebhookController;
+use App\Http\Controllers\Api\YoutubeOAuthController;
 use Illuminate\Support\Facades\Route;
 
 // Health Check
@@ -59,6 +61,10 @@ Route::post('/webhooks/whatsapp', [MetaWebhookController::class, 'handleFacebook
 // Public ePBX Call Center Webhook & Recording Stream
 Route::match(['get', 'post'], '/webhooks/epbx-callcenter', [CallCenterWebhookController::class, 'handle']);
 Route::get('/call-center/recordings/{uniqueid}', [CallCenterController::class, 'streamRecording']);
+
+// Public Google / YouTube & Meta / Facebook OAuth 2.0 Callbacks (validated via one-time cached state tokens)
+Route::get('/oauth/youtube/callback', [YoutubeOAuthController::class, 'callback']);
+Route::get('/oauth/facebook/callback', [MetaOAuthController::class, 'callback']);
 
 // Authenticated Application Routes
 Route::middleware(['auth:sanctum', 'active'])->group(function () {
@@ -297,6 +303,17 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
 
     // === Multi-Platform Social Publisher (Facebook, Instagram & YouTube) ===
     Route::middleware('permission:channels.manage')->group(function () {
+        Route::get('/oauth/youtube/config', [YoutubeOAuthController::class, 'config']);
+        Route::post('/oauth/youtube/config', [YoutubeOAuthController::class, 'saveConfig']);
+        Route::post('/oauth/youtube/start', [YoutubeOAuthController::class, 'start']);
+        Route::post('/oauth/youtube/sync', [YoutubeOAuthController::class, 'sync']);
+
+        Route::get('/oauth/facebook/config', [MetaOAuthController::class, 'config']);
+        Route::post('/oauth/facebook/config', [MetaOAuthController::class, 'saveConfig']);
+        Route::post('/oauth/facebook/start', [MetaOAuthController::class, 'start']);
+        Route::get('/oauth/facebook/pending/{selectionToken}', [MetaOAuthController::class, 'pendingPages']);
+        Route::post('/oauth/facebook/connect-pages', [MetaOAuthController::class, 'connectPages']);
+
         Route::get('/publisher/accounts', [SocialPublisherController::class, 'accounts']);
         Route::post('/publisher/youtube', [SocialPublisherController::class, 'connectYoutube']);
         Route::delete('/publisher/youtube/{youtubeAccount}', [SocialPublisherController::class, 'deleteYoutube']);

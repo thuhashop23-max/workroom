@@ -17,7 +17,7 @@ return new class extends Migration
         if (! Schema::hasTable('social_accounts')) {
             Schema::create('social_accounts', function (Blueprint $table) {
                 $table->id();
-                $table->enum('platform', ['facebook_page', 'instagram_business', 'whatsapp_cloud']);
+                $table->enum('platform', ['facebook_page', 'instagram_business', 'whatsapp_cloud', 'youtube_channel']);
                 $table->string('account_id')->index(); // Page ID, IG ID, or Phone Number ID
                 $table->string('name');
                 $table->string('username')->nullable();
@@ -102,7 +102,7 @@ return new class extends Migration
                 $table->id();
                 $table->foreignId('customer_id')->constrained('customers')->onDelete('cascade');
                 $table->foreignId('social_account_id')->constrained('social_accounts')->onDelete('cascade');
-                $table->enum('platform', ['facebook_page', 'instagram_business', 'whatsapp_cloud']);
+                $table->enum('platform', ['facebook_page', 'instagram_business', 'whatsapp_cloud', 'youtube_channel']);
                 $table->string('platform_customer_id')->index();
                 $table->string('profile_name')->nullable();
                 $table->json('metadata')->nullable();
@@ -117,7 +117,7 @@ return new class extends Migration
                 $table->id();
                 $table->foreignId('social_account_id')->constrained('social_accounts')->onDelete('cascade');
                 $table->foreignId('customer_id')->constrained('customers')->onDelete('cascade');
-                $table->enum('platform', ['facebook_page', 'instagram_business', 'whatsapp_cloud']);
+                $table->enum('platform', ['facebook_page', 'instagram_business', 'whatsapp_cloud', 'youtube_channel']);
                 $table->string('channel_conversation_id')->nullable()->index();
                 $table->enum('status', ['pending', 'active', 'resolved'])->default('pending');
                 $table->enum('ai_mode', ['auto', 'suggestion_only', 'human_only'])->default('auto');
