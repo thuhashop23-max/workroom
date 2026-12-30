@@ -4,7 +4,7 @@ import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
-import { Facebook, YouTube } from '../../components/common/SocialIcons';
+import { Facebook, Instagram, YouTube } from '../../components/common/SocialIcons';
 import {
     MessageSquare,
     Sparkles,
@@ -242,7 +242,7 @@ export const CommentAutomationPage = () => {
                         Social Comment Automation
                     </h1>
                     <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-1">
-                        Manage & reply live to Facebook Posts and YouTube Videos / Shorts comments in one unified stream.
+                        Manage &amp; reply live to Facebook Posts, Instagram Posts/Reels, and YouTube Videos / Shorts comments in one unified stream.
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -250,6 +250,7 @@ export const CommentAutomationPage = () => {
                         {[
                             { id: 'all', label: 'All Platforms' },
                             { id: 'facebook_page', label: 'Facebook' },
+                            { id: 'instagram_business', label: 'Instagram' },
                             { id: 'youtube_channel', label: 'YouTube' },
                         ].map((tab) => (
                             <button
@@ -333,6 +334,7 @@ export const CommentAutomationPage = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {posts.map((post) => {
                         const isYoutube = post.social_account?.platform === 'youtube_channel';
+                        const isInstagram = post.social_account?.platform === 'instagram_business';
                         const isVideo = isYoutube || post.permalink?.includes('/reel/') || post.permalink?.includes('/videos/');
                         const isPlaceholderTitle = !post.message || post.message.startsWith('Facebook Post #');
 
@@ -358,12 +360,14 @@ export const CommentAutomationPage = () => {
                                         <div className={`post-media-fallback ${post.media_url ? 'hidden' : 'flex'} flex-col items-center justify-center w-full h-full p-2 bg-gradient-to-br from-slate-900 to-slate-950 text-[#647084] dark:text-[#8B93A9] text-center`}>
                                             {isYoutube ? (
                                                 <YouTube className="w-6 h-6 text-red-500 mb-0.5" />
+                                            ) : isInstagram ? (
+                                                <Instagram className="w-6 h-6 text-pink-500 mb-0.5" />
                                             ) : isVideo ? (
                                                 <Video className="w-6 h-6 text-[#E81140] dark:text-[#FF5D88] mb-0.5" />
                                             ) : (
                                                 <Facebook className="w-6 h-6 text-blue-700 dark:text-blue-400 mb-0.5" />
                                             )}
-                                            <span className="text-[9px] font-mono text-[#647084] dark:text-[#8B93A9]">{isYoutube ? 'YouTube' : 'Facebook'}</span>
+                                            <span className="text-[9px] font-mono text-[#647084] dark:text-[#8B93A9]">{isYoutube ? 'YouTube' : isInstagram ? 'Instagram' : 'Facebook'}</span>
                                         </div>
 
                                         {/* Video / Reel badge overlay */}
@@ -379,8 +383,8 @@ export const CommentAutomationPage = () => {
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-1.5 min-w-0 truncate">
-                                                <span className={`text-[11px] font-semibold flex items-center gap-1 truncate ${isYoutube ? 'text-red-600 dark:text-red-400' : 'text-blue-700 dark:text-blue-400'}`}>
-                                                    {isYoutube ? <YouTube className="w-3 h-3 shrink-0" /> : <Facebook className="w-3 h-3 shrink-0" />} {post.social_account?.name || (isYoutube ? 'YouTube Channel' : 'Facebook Page')}
+                                                <span className={`text-[11px] font-semibold flex items-center gap-1 truncate ${isYoutube ? 'text-red-600 dark:text-red-400' : isInstagram ? 'text-pink-600 dark:text-pink-400' : 'text-blue-700 dark:text-blue-400'}`}>
+                                                    {isYoutube ? <YouTube className="w-3 h-3 shrink-0" /> : isInstagram ? <Instagram className="w-3 h-3 shrink-0" /> : <Facebook className="w-3 h-3 shrink-0" />} {post.social_account?.name || (isYoutube ? 'YouTube Channel' : isInstagram ? 'Instagram Business' : 'Facebook Page')}
                                                 </span>
                                                 {post.permalink && (
                                                     <a
@@ -472,12 +476,16 @@ export const CommentAutomationPage = () => {
                     ) : (
                         comments.map((cmt) => {
                             const isYtComment = cmt.post?.social_account?.platform === 'youtube_channel';
+                            const isIgComment = cmt.post?.social_account?.platform === 'instagram_business';
+                            const platformLabel = isYtComment ? 'YouTube' : isIgComment ? 'Instagram' : 'Facebook';
                             return (
                             <div key={cmt.id} className="py-4 space-y-2">
                                 <div className="flex items-start justify-between">
                                     <div className="flex items-center gap-2">
                                         {isYtComment ? (
                                             <YouTube className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                                        ) : isIgComment ? (
+                                            <Instagram className="w-3.5 h-3.5 text-pink-600 shrink-0" />
                                         ) : (
                                             <Facebook className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                                         )}
@@ -517,8 +525,8 @@ export const CommentAutomationPage = () => {
                                                     }}
                                                 />
                                             ) : null}
-                                            <div className={`post-thumb-fallback ${cmt.post.media_url ? 'hidden' : 'flex'} items-center justify-center w-full h-full ${isYtComment ? 'text-red-600' : 'text-blue-700 dark:text-blue-400'}`}>
-                                                {isYtComment ? <YouTube className="w-4 h-4" /> : <Facebook className="w-4 h-4" />}
+                                            <div className={`post-thumb-fallback ${cmt.post.media_url ? 'hidden' : 'flex'} items-center justify-center w-full h-full ${isYtComment ? 'text-red-600' : isIgComment ? 'text-pink-600' : 'text-blue-700 dark:text-blue-400'}`}>
+                                                {isYtComment ? <YouTube className="w-4 h-4" /> : isIgComment ? <Instagram className="w-4 h-4" /> : <Facebook className="w-4 h-4" />}
                                             </div>
                                         </div>
                                         <div className="flex-1 min-w-0">
@@ -526,10 +534,12 @@ export const CommentAutomationPage = () => {
                                                 <span className="text-[10px] font-bold text-[#647084] dark:text-[#8B93A9] truncate flex items-center gap-1">
                                                     {isYtComment ? (
                                                         <YouTube className="w-2.5 h-2.5 text-red-600" />
+                                                    ) : isIgComment ? (
+                                                        <Instagram className="w-2.5 h-2.5 text-pink-600" />
                                                     ) : (
                                                         <Facebook className="w-2.5 h-2.5 text-blue-700 dark:text-blue-400" />
                                                     )}
-                                                    <span>{cmt.post.social_account?.name || (isYtComment ? 'YouTube Video' : 'Facebook Post')}</span>
+                                                    <span>{cmt.post.social_account?.name || `${platformLabel} Post`}</span>
                                                 </span>
                                                 {cmt.post.permalink && (
                                                     <a
@@ -558,7 +568,7 @@ export const CommentAutomationPage = () => {
                                     <div className="mt-2 ml-4 p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B]/80 text-xs">
                                         <div className="flex items-center justify-between text-[11px] font-semibold text-[#E81140] dark:text-[#FF5D88] mb-1">
                                             <span className="flex items-center gap-1">
-                                                <Sparkles className="w-3.5 h-3.5" /> Published {isYtComment ? 'YouTube' : 'Facebook'} Reply
+                                                <Sparkles className="w-3.5 h-3.5" /> Published {platformLabel} Reply
                                             </span>
                                             {cmt.reply_status === 'requires_approval' && (
                                                 <Button
@@ -584,7 +594,7 @@ export const CommentAutomationPage = () => {
                                                     handleTriggerAiReply(cmt, manualReplies[cmt.id]);
                                                 }
                                             }}
-                                            placeholder={`Reply live on ${isYtComment ? 'YouTube' : 'Facebook'}...`}
+                                            placeholder={`Reply live on ${platformLabel}...`}
                                             className="flex-1 bg-[#F4F5F7] dark:bg-[#0C0E14] border border-[#E2E5EC] dark:border-[#262B3B] rounded-lg px-3 py-1.5 text-xs text-[#171B26] dark:text-[#E9EBF0] placeholder-[#8B93A9] focus:outline-none focus:border-[#E81140]"
                                         />
                                         <div className="flex items-center justify-end gap-1.5 shrink-0">

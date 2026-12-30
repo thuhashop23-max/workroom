@@ -130,7 +130,7 @@ export function SocialMediaDestinationsPage() {
     try {
       const res = await api.post('/oauth/facebook/start', {
         return_path: '/connector/destinations',
-        include_instagram: false,
+        include_instagram: true,
       });
       const authUrl = res.data?.data?.auth_url;
       if (!authUrl) throw new Error('Could not build Facebook authorization URL.');
@@ -505,7 +505,7 @@ export function SocialMediaDestinationsPage() {
 
                   <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#E7E9EF] dark:border-[#1E2330]">
                     <div className="flex items-center gap-1.5">
-                      {(isYT || isFB) && (
+                      {(isYT || isFB || isIG) && (
                         <Button
                           variant="secondary"
                           size="xs"

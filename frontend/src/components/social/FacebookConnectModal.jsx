@@ -16,7 +16,7 @@ export function FacebookConnectModal({ open, onClose, returnPath = '/connector/d
     source: 'none',
   });
 
-  const [includeInstagram, setIncludeInstagram] = useState(false);
+  const [includeInstagram, setIncludeInstagram] = useState(true);
   const [showSetupForm, setShowSetupForm] = useState(false);
   const [setupAppId, setSetupAppId] = useState('');
   const [setupAppSecret, setSetupAppSecret] = useState('');

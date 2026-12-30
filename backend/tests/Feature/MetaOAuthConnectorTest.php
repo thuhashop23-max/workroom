@@ -57,8 +57,12 @@ class MetaOAuthConnectorTest extends TestCase
         $authUrl = (string) $startRes->json('data.auth_url');
         $this->assertStringContainsString('facebook.com/', $authUrl);
         $this->assertStringContainsString('pages_manage_posts', $authUrl);
+        $this->assertStringContainsString('pages_read_user_content', $authUrl);
+        $this->assertStringContainsString('pages_manage_engagement', $authUrl);
         $this->assertStringContainsString('pages_messaging', $authUrl);
         $this->assertStringContainsString('instagram_content_publish', $authUrl);
+        $this->assertStringContainsString('instagram_manage_comments', $authUrl);
+        $this->assertStringContainsString('instagram_manage_messages', $authUrl);
 
         parse_str((string) parse_url($authUrl, PHP_URL_QUERY), $queryParams);
         $state = $queryParams['state'] ?? '';
