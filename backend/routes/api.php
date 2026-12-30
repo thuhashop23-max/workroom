@@ -320,6 +320,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('/publisher/telegram', [SocialPublisherController::class, 'connectTelegram']);
         Route::delete('/publisher/telegram/{telegramChannel}', [SocialPublisherController::class, 'deleteTelegram']);
         Route::get('/publisher/posts', [SocialPublisherController::class, 'index']);
+        Route::post('/publisher/upload-chunk', [SocialPublisherController::class, 'uploadChunk']);
         Route::post('/publisher/posts', [SocialPublisherController::class, 'store']);
         Route::post('/publisher/posts/{publishedPost}/publish', [SocialPublisherController::class, 'publish']);
         Route::delete('/publisher/posts/{publishedPost}', [SocialPublisherController::class, 'destroy']);

@@ -57,6 +57,17 @@ function StatusPill({ status }) {
   );
 }
 
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB
+const CHUNK_SIZE_BYTES = 16 * 1024 * 1024; // 16 MB per chunk
+
+function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return '0 B';
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${bytes} B`;
+}
+
 export function SocialPublisherPage() {
   const toast = useToast();
   const fileInputRef = useRef(null);
@@ -65,6 +76,8 @@ export function SocialPublisherPage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadStatusText, setUploadStatusText] = useState('');
   const [retryingId, setRetryingId] = useState(null);
 
   // Composer state
@@ -128,10 +141,29 @@ export function SocialPublisherPage() {
     };
   }, [mediaPreview]);
 
+  useEffect(() => {
+    const hasActivePublishing = posts.some((p) => p.status === 'publishing');
+    if (!hasActivePublishing) return;
+    const timer = setInterval(async () => {
+      try {
+        const res = await api.get('/publisher/posts');
+        setPosts(res.data?.data || []);
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [posts]);
+
   const handleFileChange = (file) => {
     if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      toast.error(`File is ${formatBytes(file.size)}. Maximum allowed video/media size is 5 GB.`);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
     if (mediaPreview) URL.revokeObjectURL(mediaPreview);
-    const isVideo = file.type.startsWith('video/');
+    const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v|mkv|avi)$/i.test(file.name);
     setMediaFile(file);
     setMediaKind(isVideo ? 'video' : 'image');
     setMediaPreview(URL.createObjectURL(file));
@@ -159,6 +191,51 @@ export function SocialPublisherPage() {
 
   const hasYoutubeSelected = selectedTargets.some((t) => t.platform === 'youtube');
   const hasInstagramSelected = selectedTargets.some((t) => t.platform === 'instagram_business');
+  const hasTelegramSelected = selectedTargets.some((t) => t.platform === 'telegram');
+
+  const uploadFileInChunks = async (file) => {
+    const totalChunks = Math.ceil(file.size / CHUNK_SIZE_BYTES);
+    const uploadId = `u_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    let uploadToken = null;
+
+    for (let idx = 0; idx < totalChunks; idx++) {
+      const start = idx * CHUNK_SIZE_BYTES;
+      const end = Math.min(start + CHUNK_SIZE_BYTES, file.size);
+      const blob = file.slice(start, end);
+
+      const chunkFd = new FormData();
+      chunkFd.append('upload_id', uploadId);
+      chunkFd.append('chunk_index', String(idx));
+      chunkFd.append('total_chunks', String(totalChunks));
+      chunkFd.append('total_size', String(file.size));
+      chunkFd.append('filename', file.name);
+      chunkFd.append('mime_type', file.type || 'video/mp4');
+      chunkFd.append('chunk', blob, file.name);
+
+      const res = await api.post('/publisher/upload-chunk', chunkFd, {
+        onUploadProgress: (evt) => {
+          const loadedInChunk = Math.min(evt.loaded || 0, end - start);
+          const totalUploaded = start + loadedInChunk;
+          const pct = Math.min(99, Math.round((totalUploaded / file.size) * 100));
+          setUploadProgress(pct);
+          setUploadStatusText(
+            `Uploading part ${idx + 1}/${totalChunks} — ${pct}% (${formatBytes(totalUploaded)} / ${formatBytes(file.size)})`
+          );
+        },
+      });
+
+      if (res.data?.data?.done && res.data?.data?.upload_token) {
+        uploadToken = res.data.data.upload_token;
+      }
+    }
+
+    if (!uploadToken) {
+      throw new Error('Server did not finalize the chunked upload. Please try again.');
+    }
+    setUploadProgress(100);
+    setUploadStatusText('Upload complete! Publishing to selected destinations...');
+    return uploadToken;
+  };
 
   const handleSubmit = async (publishNow = true) => {
     if (selectedTargets.length === 0) {
@@ -169,9 +246,20 @@ export function SocialPublisherPage() {
       toast.error('Please write a caption or upload an image/video.');
       return;
     }
+    if (mediaFile && mediaFile.size > MAX_UPLOAD_BYTES) {
+      toast.error('Maximum allowed file size is 5 GB.');
+      return;
+    }
 
     setPublishing(true);
+    setUploadProgress(0);
+    setUploadStatusText('');
     try {
+      let uploadToken = null;
+      if (mediaFile && mediaFile.size > CHUNK_SIZE_BYTES) {
+        uploadToken = await uploadFileInChunks(mediaFile);
+      }
+
       const fd = new FormData();
       fd.append('title', title);
       fd.append('caption', caption);
@@ -180,12 +268,26 @@ export function SocialPublisherPage() {
       fd.append('youtube_is_short', youtubeIsShort ? '1' : '0');
       fd.append('publish_now', publishNow ? '1' : '0');
       fd.append('targets', JSON.stringify(selectedTargets));
-      if (mediaFile) fd.append('media', mediaFile);
+      if (uploadToken) {
+        fd.append('upload_token', uploadToken);
+      } else if (mediaFile) {
+        fd.append('media', mediaFile);
+      }
 
-      const res = await api.post('/publisher/posts', fd);
+      const res = await api.post('/publisher/posts', fd, {
+        onUploadProgress: (evt) => {
+          if (!uploadToken && mediaFile && evt.total) {
+            const pct = Math.min(99, Math.round((evt.loaded / evt.total) * 100));
+            setUploadProgress(pct);
+            setUploadStatusText(`Uploading ${pct}% (${formatBytes(evt.loaded)} / ${formatBytes(evt.total)})`);
+          }
+        },
+      });
       const resultPost = res.data?.data;
       if (resultPost?.status === 'published') {
         toast.success(res.data?.message || 'Published to all platforms!');
+      } else if (resultPost?.status === 'publishing') {
+        toast.success(res.data?.message || 'Video uploaded! Publishing in background...');
       } else if (resultPost?.status === 'partial') {
         toast.warning(res.data?.message || 'Published to some platforms with warnings.');
       } else {
@@ -203,6 +305,8 @@ export function SocialPublisherPage() {
       toast.error(extractErrorMessage(err, 'Publishing failed. Please check credentials and try again.'));
     } finally {
       setPublishing(false);
+      setUploadProgress(0);
+      setUploadStatusText('');
     }
   };
 
@@ -316,12 +420,12 @@ export function SocialPublisherPage() {
           {/* Media Dropzone */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#647084] dark:text-[#8B93A9] mb-2">
-              Media (Photo or Video — up to 100 MB)
+              Media (Photo or Video — up to 5 GB)
             </label>
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v"
+              accept="image/*,video/mp4,video/webm,video/quicktime,video/x-m4v,video/x-matroska,video/x-msvideo,.mkv,.avi"
               className="hidden"
               onChange={(e) => handleFileChange(e.target.files?.[0])}
             />
@@ -342,7 +446,7 @@ export function SocialPublisherPage() {
                 </button>
                 <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 text-white text-[11px] font-medium">
                   {mediaKind === 'video' ? <Film className="w-3.5 h-3.5" /> : <ImageIcon className="w-3.5 h-3.5" />}
-                  {mediaFile?.name}
+                  {mediaFile?.name} {mediaFile?.size ? `(${formatBytes(mediaFile.size)})` : ''}
                 </div>
               </div>
             ) : (
@@ -363,7 +467,7 @@ export function SocialPublisherPage() {
                   Click to upload or drag & drop image / video
                 </p>
                 <p className="text-xs text-[#647084] dark:text-[#8B93A9] mt-1">
-                  JPG, PNG, WEBP, GIF, MP4, MOV, WEBM • Max 100 MB
+                  JPG, PNG, WEBP, GIF, MP4, MOV, WEBM, MKV, AVI • Max 5 GB (Chunked Resumable Upload)
                 </p>
               </button>
             )}
@@ -632,7 +736,34 @@ export function SocialPublisherPage() {
                 <span>Instagram requires an <strong>image or video</strong>. Text-only posts will be skipped on Instagram.</span>
               </div>
             )}
+            {hasInstagramSelected && mediaFile && mediaKind === 'video' && mediaFile.size > 314572800 && (
+              <div className="flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-300">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>Instagram Reels max size is <strong>300 MB</strong>. This {formatBytes(mediaFile.size)} video will publish to YouTube/Facebook and skip Instagram.</span>
+              </div>
+            )}
+            {hasTelegramSelected && mediaFile && mediaKind === 'video' && mediaFile.size > 52428800 && (
+              <div className="flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-300">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>Telegram Bot API max video size is <strong>50 MB</strong>. Larger videos will skip Telegram automatically.</span>
+              </div>
+            )}
           </div>
+
+          {publishing && uploadStatusText && (
+            <div className="space-y-1.5 pt-2">
+              <div className="flex items-center justify-between text-[11px] font-medium text-[#4A5464] dark:text-[#CBD5E1]">
+                <span className="truncate">{uploadStatusText}</span>
+                <span className="tabular-nums font-bold text-[#E81140]">{uploadProgress}%</span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-[#E7E9EF] dark:bg-[#1E2330] overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#E81140] to-[#FF5D88] transition-all duration-200"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-col sm:flex-row gap-2.5 pt-4 border-t border-[#E7E9EF] dark:border-[#1E2330]">
             <Button
